@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pcb-readme · Every board deserves a README</title>
+<meta name="description" content="Turn any KiCad board into an interactive showcase page, a README and a share card. Runs in your browser. Open source.">
+<meta property="og:title" content="pcb-readme · Every board deserves a README">
+<meta property="og:description" content="Turn any KiCad board into an interactive showcase page, a README and a share card.">
+<meta property="og:image" content="https://soaviz.github.io/pcb-readme/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="pcb-readme home">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#0e4a36" stroke="#23936a"/><path d="M7 8h5l3 3v5" fill="none" stroke="#23936a" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="8" r="2" fill="#e2bd62"/><circle cx="15" cy="16" r="2" fill="#e2bd62"/></svg>
+    <span>pcb-readme</span>
+  </a>
+  <nav>
+    <button id="lang" class="ghost" type="button" aria-label="Switch language">한국어</button>
+    <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section id="hero">
+    <p class="eyebrow" data-i18n="eyebrow">Open source · runs in your browser</p>
+    <h1 data-i18n="headline">Every board deserves a README.</h1>
+    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, the board facts, a bill of materials, a README and a share card. Nothing is uploaded.</p>
+
+    <label id="drop" class="drop" for="file">
+      <input id="file" type="file" accept=".kicad_pcb" hidden>
+      <strong data-i18n="drop">Drop a .kicad_pcb file here</strong>
+      <span data-i18n="dropSub">or tap to choose one</span>
+    </label>
+
+    <form id="urlform" class="urlform">
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://github.com/owner/repo  or  …/blob/main/board.kicad_pcb" aria-label="GitHub URL">
+      <button type="submit" data-i18n="open">Open</button>
+    </form>
+
+    <div class="gallery">
+      <span class="label" data-i18n="try">Try an open hardware board</span>
+      <div id="chips" class="chips"></div>
+    </div>
+    <ul id="picker" class="picker" hidden></ul>
+  </section>
+
+  <section id="board" hidden>
+    <div class="titlebar">
+      <button id="back" class="ghost" type="button" data-i18n="back">← New board</button>
+      <input id="title" class="title" type="text" aria-label="Board title" spellcheck="false">
+    </div>
+    <p id="source" class="source"></p>
+
+    <div class="layout">
+      <div class="viewer">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Side">
+            <button type="button" data-side="F" class="on" data-i18n="front">Front</button>
+            <button type="button" data-side="B" data-i18n="backSide">Back</button>
+          </div>
+          <div class="seg" role="group" aria-label="Theme">
+            <button type="button" data-theme="real" class="on" data-i18n="real">Board</button>
+            <button type="button" data-theme="layers" data-i18n="layersTheme">Layers</button>
+          </div>
+          <div class="seg" id="ab" role="group" aria-label="Board A or B" hidden>
+            <button type="button" data-ab="A" class="on">A</button>
+            <button type="button" data-ab="B">B</button>
+          </div>
+          <button id="fit" class="ghost" type="button" data-i18n="fit">Fit</button>
+        </div>
+        <div id="stage" class="stage" tabindex="0" aria-label="Board view. Drag to pan, scroll or pinch to zoom."></div>
+        <div id="layers" class="layerbar"></div>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+
+      <div class="panel">
+        <p id="summary" class="summary"></p>
+        <div id="stats" class="stats"></div>
+
+        <div class="compare">
+          <div class="tablewrap" id="cmpWrap" hidden>
+            <table id="cmp"><thead><tr><th></th><th id="cmpA">A</th><th id="cmpB">B</th><th data-i18n="change">Change</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="cmpActions">
+            <label class="filebtn"><input id="file2" type="file" accept=".kicad_pcb" hidden><span data-i18n="compareBtn">Compare with another board</span></label>
+            <button id="cmpSample" class="ghost" type="button" hidden></button>
+            <button id="cmpCopy" class="ghost" type="button" data-i18n="cmpCopy" hidden>Copy comparison</button>
+          </div>
+        </div>
+
+        <div id="cta" class="cta" hidden></div>
+
+        <div class="actions">
+          <button id="copyReadme" type="button" data-i18n="copyReadme">Copy README.md</button>
+          <button id="dlSvg" type="button" class="ghost" data-i18n="dlSvg">board.svg</button>
+          <button id="dlCard" type="button" class="ghost" data-i18n="dlCard">Share card (PNG)</button>
+          <button id="dlBom" type="button" class="ghost" data-i18n="dlBom">BOM.csv</button>
+          <button id="copyLink" type="button" class="ghost" data-i18n="copyLink" hidden>Copy page link</button>
+        </div>
+
+        <h2><span data-i18n="bom">Bill of materials</span> <small id="bomCount"></small></h2>
+        <div class="tablewrap">
+          <table id="bom">
+            <thead><tr><th data-i18n="qty">Qty</th><th data-i18n="value">Value</th><th data-i18n="pkg">Package</th><th data-i18n="refs">References</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <details class="readme">
+          <summary data-i18n="preview">README preview</summary>
+          <pre id="readme"></pre>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="privacy">Files are parsed in your browser. Nothing is uploaded or stored.</p>
+  <p><a href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">MIT licence · source on GitHub</a></p>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

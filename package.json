@@ -1,0 +1,19 @@
+{
+  "name": "pcb-readme",
+  "version": "0.1.0",
+  "description": "Turn any KiCad board into an interactive showcase page, a README and a share card.",
+  "type": "module",
+  "bin": { "pcb-readme": "bin/pcb-readme.js" },
+  "exports": "./src/core.js",
+  "files": ["src", "bin", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": ["kicad", "pcb", "readme", "open-hardware", "bom", "svg", "viewer"],
+  "author": "Eunkyo Lee (https://github.com/soaviz)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/soaviz/pcb-readme.git" },
+  "homepage": "https://soaviz.github.io/pcb-readme/",
+  "engines": { "node": ">=18" }
+}
