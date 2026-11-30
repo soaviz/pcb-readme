@@ -15,6 +15,7 @@ Targets, not promises. Nothing below exists yet unless it is marked done. What w
 - Read the schematic (`.kicad_sch`): sheet names, symbol fields, manufacturer part numbers typed by the designer
 - Passport format 0.2, with a migration note
 - Revision comparison drawn on the board, not only as a table
+- Hardware Galaxy: a relationship graph across boards. Not started.
 - A documented way for an agent to query the passport (a small MCP server or CLI subcommand)
 
 ## Days 61 to 90: sharing

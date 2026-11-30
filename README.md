@@ -10,6 +10,12 @@ Every value is extracted from the board file. No AI model is used, nothing is in
 
 [![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
 
+## Immersive preview
+
+On the branch `feat/immersive-experience` the board wakes up when it opens, and you can focus on a part, light one of its nets, pull the copper layers apart or run an exhibition. Every shape and number still comes from the file. Details: [interaction spec](docs/INTERACTION_SPEC.md).
+
+![Immersive preview: the landing board draws itself, a part is focused, a net is lit, the layers are pulled apart](docs/media/immersive/demo.gif)
+
 ## Why
 
 A software repository explains itself: there is a README, and an agent can read the code. A hardware repository holds a binary-looking design file that neither a visitor nor an AI agent can read without KiCad. So people see a photo, and agents guess.
@@ -33,6 +39,10 @@ Each item below is covered by the tests in `test/`.
 | GitHub loading | Paste a repository or file URL. A failed request shows the reason and a retry button |
 | Consent declaration | Two separate choices, public listing and AI training, written into the exported files only |
 | Command line | The same files from `npx` |
+| Immersive view | The board draws itself in on open. Select a part to focus on it, choose one of its nets to light everything the file connects to it, pull the copper layers apart. Connectivity as drawn, not a simulation |
+| Engineering view | The plain viewer, with no decorative motion |
+| Exhibition mode | A fullscreen presentation that states values read from the file. Sound is off until you turn it on |
+| Hardware identity card | One card, PNG or SVG, with the board facts and the SHA-256 of the file as a bar strip |
 
 ## Roadmap: not built
 
@@ -44,6 +54,7 @@ None of this exists yet. It is listed so nobody assumes it does.
 - Design rule checks or any electrical analysis
 - A GitHub Action that regenerates the files on every push
 - AI-written descriptions. If they are ever added, they will be labelled and kept apart from extracted facts.
+- A relationship graph across boards ("Hardware Galaxy") and revision comparison drawn on the board
 
 ## Use it
 
@@ -136,15 +147,15 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 
 ## Project documents
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
 
 ## Development
 
 ```bash
 git clone https://github.com/soaviz/pcb-readme && cd pcb-readme
-npm test                 # 16 unit tests, no dependencies
+npm test                 # 24 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
-python3 test/e2e.py      # optional: 76 browser checks at four screen widths (needs Playwright)
+python3 test/e2e.py      # optional: 123 browser checks at four screen widths (needs Playwright)
 BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 

@@ -180,7 +180,7 @@ html.exhibiting { overflow: hidden; }
 .exstage svg { display: block; width: 100%; height: 100%; }
 .excaption { grid-column: 1; grid-row: 1; align-self: center; padding: 2rem 1rem 2rem clamp(1.5rem, 6vw, 6rem); min-width: 0; }
 .exkicker { margin: 0 0 1rem; color: var(--signal); font: 500 1.05rem var(--sans); font-stretch: var(--narrow); }
-.exhibit h2 { margin: 0; font: 300 clamp(2rem, 5vw, 4.8rem)/1.02 var(--sans); font-stretch: var(--wide); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
+.exhibit h2 { margin: 0; font: 300 clamp(2rem, 4.3vw, 4.2rem)/1.04 var(--sans); font-stretch: var(--wide); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; }
 .exsub { margin: 1.3rem 0 0; color: var(--soft); font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1.45; max-width: 36ch; overflow-wrap: anywhere; }
 .excaption.in > * { animation: aw-fade 700ms both; }
 .excaption.in > :nth-child(2) { animation-delay: 90ms; } .excaption.in > :nth-child(3) { animation-delay: 180ms; }

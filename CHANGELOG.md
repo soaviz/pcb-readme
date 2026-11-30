@@ -2,6 +2,26 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/). While the version is below 1.0, the hardware passport format may change between minor versions.
 
+## [Unreleased]
+
+Branch `feat/immersive-experience`. Not on the production site.
+
+### Added
+- Immersive layer "Circuit Awakening" in `viz/`: landing hero drawn from the bundled board, awakening sequence on open, Component Focus, Net Pulse, layer stack, Exhibition Mode, Hardware Identity Card.
+- Three modes on the board page: Immersive, Engineering and Exhibition. Engineering is the 0.2.0 viewer.
+- `?mode=immersive|engineering` and `?motion=off|low|full` URL parameters.
+- Archivo typeface, bundled under the SIL Open Font License.
+- The parser records the net of every track segment, arc and via.
+- 8 unit tests and 47 browser checks for the new layer.
+
+### Changed
+- Landing page: new headline, four primary actions, the gallery presented as a museum of six exhibits. All six boards, their repositories and licences are unchanged.
+- Picking a part scrolls the BOM inside its own table and no longer moves the page.
+- Downloaded blob URLs are kept for 60 seconds instead of 2, so a slow browser cannot lose a download.
+
+### Unchanged
+- Passport format 0.1, every export, the command-line tool and all existing URLs. CLI output is byte-identical to 0.2.0 apart from the timestamp.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

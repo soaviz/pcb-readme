@@ -19,9 +19,9 @@ Open an issue with:
 ## Run it
 
 ```bash
-npm test                      # 16 unit tests
+npm test                      # 24 unit tests
 npm start                     # http://localhost:8080
-python3 test/e2e.py           # 76 browser checks, needs Python Playwright
+python3 test/e2e.py           # 123 browser checks, needs Python Playwright
 BROWSER=webkit python3 test/e2e.py
 ```
 
