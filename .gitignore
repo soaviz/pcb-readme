@@ -1,3 +1,5 @@
 node_modules/
 pcb-readme-out/
 .DS_Store
+cta.local.js
+launch-kit/

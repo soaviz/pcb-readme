@@ -145,11 +145,11 @@ python3 test/e2e.py      # optional: 76 browser checks at four screen widths (ne
 
 The bundled sample is [pico-ice](https://github.com/tinyvision-ai-inc/pico-ice) by tinyVision.ai, MIT licence. See [`examples/README.md`](examples/README.md).
 
-The other gallery boards are fetched live from their own repositories and keep their own licences, shown here as each repository states them:
+The other gallery boards are fetched live from their own repositories and keep their own licences, shown here as each repository states them. The review behind this table is in [`docs/THIRD_PARTY_BOARDS.md`](docs/THIRD_PARTY_BOARDS.md):
 
 | Board | Repository | Licence |
 | --- | --- | --- |
-| HackRF One | [greatscottgadgets/hackrf](https://github.com/greatscottgadgets/hackrf) | GPL-2.0 |
+| HackRF One | [greatscottgadgets/hackrf](https://github.com/greatscottgadgets/hackrf) | CERN-OHL-P v2, stated in the board file (the repository's software is GPL-2.0) |
 | RP2040 Stamp | [solderparty/rp2040_stamp_hw](https://github.com/solderparty/rp2040_stamp_hw) | CERN OHL v1.2 |
 | Corne keyboard | [foostan/crkbd](https://github.com/foostan/crkbd) | MIT and CC BY 4.0 (two licence files) |
 | Helios | [0xCB-dev/0xCB-Helios](https://github.com/0xCB-dev/0xCB-Helios) | CERN-OHL-S v2 |

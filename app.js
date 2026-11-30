@@ -90,7 +90,7 @@ const GALLERY = [
     license: { name: 'MIT', url: GH + 'tinyvision-ai-inc/pico-ice/blob/main/LICENSE' }, vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
   { id: 'hackrf-one', title: 'HackRF One', by: 'Great Scott Gadgets', note: { en: 'Software defined radio', ko: '소프트웨어 정의 라디오' }, facts: [4, 418, 498],
     repo: GH + 'greatscottgadgets/hackrf', src: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb',
-    license: { name: 'GPL-2.0', url: GH + 'greatscottgadgets/hackrf/blob/main/COPYING' } },
+    license: { name: 'CERN-OHL-P v2 (stated in the board file)', url: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb' } },
   { id: 'rp2040-stamp', title: 'RP2040 Stamp', by: 'Solder Party', note: { en: '25 mm microcontroller module', ko: '25 mm 마이크로컨트롤러 모듈' }, facts: [4, 38, 81],
     repo: GH + 'solderparty/rp2040_stamp_hw', src: GH + 'solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb',
     license: { name: 'CERN OHL v1.2', url: GH + 'solderparty/rp2040_stamp_hw/blob/main/LICENSE.md' } },
@@ -105,15 +105,9 @@ const GALLERY = [
     license: { name: 'CERN OHL v1.2', url: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/LICENSE' } },
 ];
 
-// Optional call-to-action shown with ?cta=<key>. Concept slots only: no affiliation is implied.
-const CTAS = {
-  modi: {
-    tag: { en: 'Concept only · not affiliated', ko: '콘셉트 전용 · 제휴 관계 없음' },
-    text: { en: 'Still routing this by hand? Send the board to an AI router and compare via count and track length.', ko: '아직 손으로 배선하시나요? AI 라우터에 보드를 보내고 비아 수와 배선 길이를 비교해 보세요.' },
-    label: { en: 'Route with MODI Factory →', ko: 'MODI Factory로 배선하기 →' },
-    url: 'https://www.modifactory.com/',
-  },
-};
+// Optional call-to-action slot. Empty in the public build. A local, uncommitted cta.local.js can
+// fill it for a private demo; it is only requested when the URL carries ?cta=<key>.
+let CTAS = {};
 
 const state = {
   lang: params.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en'),
@@ -722,6 +716,7 @@ function init() {
   $('#retry').onclick = () => { const r = state.retry; if (r) r(); };
   $('#errSample').onclick = () => openSample(GALLERY[0]);
 
+  if (params.get('cta')) import('./cta.local.js').then((m) => { CTAS = m.default || {}; if (state.board) renderPanel(); }).catch(() => {});
   if (params.get('src')) openUrl(params.get('src'));
   else if (params.get('board')) { const g = GALLERY.find((x) => x.id === params.get('board')); if (g) openGallery(g); }
   else if (params.get('sample')) { const g = GALLERY.find((x) => x.id === params.get('sample')); if (g) openSample(g).then(() => { if (params.get('vs') && state.board) $('#cmpSample').click(); }); }

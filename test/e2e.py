@@ -5,7 +5,8 @@ Optional developer tool. Needs Python Playwright and a Chromium-based browser:
     pip install playwright && playwright install chromium
     npm start &                      # serves the app on http://localhost:8080
     python3 test/e2e.py http://localhost:8080/
-Set CHROME=/path/to/chrome to use an installed browser.
+Set CHROME=/path/to/chrome to use an installed browser, or BROWSER=webkit to run on the WebKit engine
+(this is Playwright's WebKit build, not Safari on a Mac or an iPhone).
 No network is needed: requests to GitHub are answered by the test itself.
 """
 import asyncio, io, json, os, struct, sys, zipfile
@@ -45,10 +46,12 @@ async def grab(pg, selector):
 
 async def main():
     async with async_playwright() as p:
-        kw = {'args': ['--no-sandbox']}
-        if os.environ.get('CHROME'):
+        engine = os.environ.get('BROWSER', 'chromium')   # chromium | webkit | firefox
+        kw = {'args': ['--no-sandbox']} if engine == 'chromium' else {}
+        if engine == 'chromium' and os.environ.get('CHROME'):
             kw['executable_path'] = os.environ['CHROME']
-        browser = await p.chromium.launch(**kw)
+        browser = await getattr(p, engine).launch(**kw)
+        print(f'engine: {engine} {browser.version}')
         errors = []
 
         # ---- A. responsive: landing and board page at four widths, both languages
