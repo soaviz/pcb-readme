@@ -282,21 +282,25 @@ export function loadBoard(text, meta = {}) {
   const th = gen ? kid(gen, 'thickness') : null;
   b.thickness = th ? f(th[1]) : null;
 
+  // Tracks and vias name their net by number (KiCad 5 to 8) or by name (newer files). Both resolve to the name.
+  const netIds = new Map();
+  const netRef = (l) => { const n = kid(l, 'net'); return n ? String(n[1] ?? '') : ''; };
   for (const c of root) {
     if (!Array.isArray(c)) continue;
     const k = c[0];
     if (k === 'footprint' || k === 'module') b.footprints.push(readFootprint(c));
     else if (k === 'segment') {
       const a = xy(c, 'start'), e = xy(c, 'end');
-      if (a && e) b.segs.push({ a, b: e, w: strokeW(c, 0.2), layer: layerOf(c) });
+      if (a && e) b.segs.push({ a, b: e, w: strokeW(c, 0.2), layer: layerOf(c), net: netRef(c) });
     } else if (k === 'arc') {
       const a = xy(c, 'start'), m = xy(c, 'mid'), e = xy(c, 'end');
-      if (a && m && e) b.arcs.push({ a, m, b: e, w: strokeW(c, 0.2), layer: layerOf(c) });
+      if (a && m && e) b.arcs.push({ a, m, b: e, w: strokeW(c, 0.2), layer: layerOf(c), net: netRef(c) });
     } else if (k === 'via') {
       const at = kid(c, 'at') || [];
-      b.vias.push({ x: f(at[1]), y: f(at[2]), size: f((kid(c, 'size') || [])[1]) || 0.6, drill: f((kid(c, 'drill') || [])[1]) || 0.3 });
+      b.vias.push({ x: f(at[1]), y: f(at[2]), size: f((kid(c, 'size') || [])[1]) || 0.6, drill: f((kid(c, 'drill') || [])[1]) || 0.3, net: netRef(c) });
     } else if (k === 'net') {
       const name = c[2] ?? c[1];
+      if (c.length > 2) netIds.set(String(c[1]), c[2]);
       if (name && name !== '0') b.nets.add(name);
     } else if (/^gr_(line|rect|circle|arc|poly)$/.test(k)) {
       const g = gfx(c);
@@ -315,6 +319,7 @@ export function loadBoard(text, meta = {}) {
       }
     }
   }
+  for (const list of [b.segs, b.arcs, b.vias]) for (const s of list) s.net = netIds.has(s.net) ? netIds.get(s.net) : (/^\d+$/.test(s.net) ? '' : s.net);
   if (!b.nets.size) {
     for (const fp of b.footprints) for (const p of fp.pads) if (p.net && p.net !== '0') b.nets.add(p.net);
   }

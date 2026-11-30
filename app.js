@@ -1,3 +1,5 @@
+import { createScene } from './viz/SceneController.js';
+import { initHero } from './viz/hero.js';
 import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -14,19 +16,41 @@ const I18N = {
     licNote: 'Each board belongs to its authors. Licences are shown as stated in each repository. Only pico-ice is stored here; the others are fetched from their own repositories when you open them.',
     licLabel: 'Licence', repoLabel: 'Source', licUnknown: 'Licence not declared to this tool. Check with the owner before reuse.',
     statusLabel: 'Honest status', statusTitle: 'What works today, and what does not exist yet', worksTitle: 'Works today', roadTitle: 'Roadmap · not built',
-    works: ['Interactive board view: pan, zoom, front and back, layers, part lookup', 'Board facts computed from the file: size, layers, parts, nets, pads, vias, track length', 'hardware.json passport with components, nets and pads, layers, vias, tracks and the source of the file', 'Exports: README.md, HARDWARE.md, AGENTS.md, BOM.csv, board.svg, all as one zip', 'Project cards sized for GitHub, X, LinkedIn and Threads', 'Comparison of two boards by via count and track length', 'Loading from a GitHub repository or file URL, with error message and retry', 'Command-line tool that writes the same files'],
-    road: ['A collection service or public gallery backend. Consent is only recorded in your exported file today.', 'Schematic reading: circuit function, pin names, manufacturer part numbers', 'Altium, Eagle and EasyEDA import', 'Design rule check or any electrical analysis', 'A GitHub Action that regenerates the files on every push', 'Any AI-generated description. Nothing in this tool is written by a model.'],
+    works: ['Interactive board view: pan, zoom, front and back, layers, part lookup', 'Board facts computed from the file: size, layers, parts, nets, pads, vias, track length', 'hardware.json passport with components, nets and pads, layers, vias, tracks and the source of the file', 'Exports: README.md, HARDWARE.md, AGENTS.md, BOM.csv, board.svg, all as one zip', 'Project cards sized for GitHub, X, LinkedIn and Threads', 'Comparison of two boards by via count and track length', 'Loading from a GitHub repository or file URL, with error message and retry', 'Command-line tool that writes the same files', 'Immersive view: awakening sequence, component focus, net pulse and layer stack, all drawn from the parsed file', 'Exhibition mode and a hardware identity card'],
+    road: ['A collection service or public gallery backend. Consent is only recorded in your exported file today.', 'Schematic reading: circuit function, pin names, manufacturer part numbers', 'Altium, Eagle and EasyEDA import', 'Design rule check or any electrical analysis', 'A GitHub Action that regenerates the files on every push', 'Any AI-generated description. Nothing in this tool is written by a model.', 'Hardware Galaxy relationship graph and animated revision comparison'],
     ppTitle: 'Hardware passport', ppHint: 'Files for your repository. Extracted from the board file. No AI model is used and nothing is inferred.', dlZip: 'Download all (.zip)',
     cardsTitle: 'Project cards', cardsHint: 'PNG images sized for each platform.',
     consentTitle: 'Consent declaration', consentHint: 'Two separate choices. Tick them only for a board you own.',
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
     preview: 'File preview',
-    headline: 'Every board deserves a README.',
-    drop: 'Drop a .kicad_pcb file here', dropSub: 'or tap to choose one', open: 'Open',
-    try: 'Try it now with a real board', tryLabel: 'No install · no sign-up', jump: 'No board at hand? Try one below ↓',
-    tryLede: 'Tap a board. It opens right here, with the facts, the bill of materials and the README ready.',
-    sampleDl: 'Download a sample .kicad_pcb file to test the drop zone', openCard: 'Open →', cardFacts: (l, p, v) => `${l} layers · ${p} parts · ${v} vias`,
+    headline: 'Every circuit has a story.', sub: 'Reveal the hidden architecture of hardware.',
+    drop: 'Upload KiCad PCB', dropSub: 'or drop a .kicad_pcb file anywhere on this page', open: 'Open',
+    explore: 'Explore a real board', viewGh: 'View on GitHub', urlLabel: 'Paste GitHub URL',
+    plate: (g, l, p, v) => `On display: ${g.title} by ${g.by}. ${g.license.name} licence. ${l} copper layers, ${p} components and ${v} vias, drawn from the board file.`,
+    try: 'Digital hardware museum', jump: '',
+    tryLede: 'Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.',
+    sampleDl: 'Download a sample .kicad_pcb file to test the upload', openCard: 'Open exhibit', cardFacts: (l, p, v) => `${l} copper layers, ${p} components, ${v} vias`,
+    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', explode: 'Pull layers apart',
+    keys: 'Keys on the board view: arrows pan, + and - zoom, 0 fits, period and comma step through components, Escape releases.',
+    rdOutline: (w, h) => `Outline, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, ${pl(n, 'track segment')}`, rdParts: (c, p, v) => `${pl(c, 'component')}, ${pl(p, 'pad')}, ${pl(v, 'via')}`, rdSilk: 'Silkscreen', rdReady: 'Select a component to focus on it.',
+    fFront: 'Front side', fBack: 'Back side', fRelease: 'Release', fValue: 'Value', fPackage: 'Footprint', fPads: 'Pads', fNets: 'Nets', fNetsLabel: 'Nets on this component',
+    fMore: (n) => `${n} more`, fPick: 'Choose a net to see everything the file connects to it.', fNoNets: 'No pad of this component is assigned to a net.',
+    fNetInfo: (name, c) => `${name}: ${pl(c.tracks, 'track segment')}, ${pl(c.vias, 'via')} and ${pl(c.pads, 'pad')} on ${pl(c.components, 'component')}. Connectivity as drawn in the file. This is not an electrical simulation.`,
+    fNote: 'What this part does is not written in a board file, so it is not shown.', fPrev: 'Previous', fNext: 'Next',
+    idTitle: 'Hardware identity card', idHint: 'Every field is read from the board file. The bar strip is the SHA-256 of the file.', idPng: 'Identity card (PNG)', idSvg: 'Identity card (SVG)',
+    idAlt: (title) => `Hardware identity card of ${title}`,
+    idLabels: { heading: 'Hardware identity', size: 'Size', layers: 'Copper layers', parts: 'Components', nets: 'Nets', vias: 'Vias', track: 'Track length', source: 'Source', licence: 'Licence', local: 'Local file', notDeclared: 'not declared', hash: 'SHA-256 of the board file', noHash: 'File hash not available in this browser context', footer: (d) => `Read from the board file on ${d}. No value is inferred.` },
+    xpAria: 'Layer stack. Drag or use the arrow keys to turn it.', xpGap: 'Separation',
+    xpLayer: (type, segs, len, zones) => `${type || 'copper'}, ${pl(segs, 'track segment')}, ${len} mm${zones ? `, ${zones} filled ${zones === 1 ? 'zone' : 'zones'}` : ''}`,
+    xpNote: (th) => `Copper layers in the order the file lists them. The spacing is exaggerated for reading${th ? `; the file gives a board thickness of ${th} mm` : ''}.`,
+    exOnDisplay: 'On display', exSource: (repo, lic) => `${repo}${lic ? `. Licence: ${lic}` : ''}`, exLocal: 'A local file. It never left this device.',
+    exOutline: 'Outline', exArea: (a) => `${a} cm² inside the bounding box`, exCopper: 'Copper', exLayers: (n) => pl(n, 'copper layer'),
+    exComponents: 'Components', exParts: (n) => pl(n, 'component'), exPlacement: (smd, tht, f, b) => `${smd} surface-mount and ${tht} through-hole. ${f} on the front, ${b} on the back.`,
+    exMostPads: (i, n) => `Most pads, ${i} of ${n}`, exPart: (val, pkg, pads, nets) => `${val || 'No value'}, ${pkg}. ${pl(pads, 'pad')} on ${pl(nets, 'net')}.`,
+    exConnections: 'Connections', exNets: (n) => pl(n, 'net'), exTracks: (v, len, min) => `${pl(v, 'via')} and ${len} mm of track${min ? `. Narrowest track ${min} mm` : ''}.`,
+    exProvenance: 'Provenance', exExtracted: 'Read from the file. Nothing inferred.', exHash: (h) => `SHA-256 begins ${h}. No circuit function, voltage or signal is claimed.`, exNoClaim: 'No circuit function, voltage or signal is claimed.',
+    exPlay: 'Play', exPause: 'Pause', exPrev: 'Previous', exNext: 'Next', exRestart: 'Restart', exExit: 'Exit', exSoundOn: 'Sound is on', exSoundOff: 'Sound is off',
     back: '← New board', front: 'Front', backSide: 'Back',
     real: 'Board', layersTheme: 'Layers', fit: 'Fit', copyReadme: 'Copy README.md', dlSvg: 'board.svg',
     dlCard: 'Share card (PNG)', dlBom: 'BOM.csv', copyLink: 'Copy page link', bom: 'Bill of materials',
@@ -52,19 +76,41 @@ const I18N = {
     licNote: '각 보드의 권리는 원작자에게 있습니다. 라이선스는 각 저장소에 적힌 대로 표시합니다. pico-ice만 이 저장소에 들어 있고, 나머지는 열 때 원 저장소에서 불러옵니다.',
     licLabel: '라이선스', repoLabel: '출처', licUnknown: '이 도구에 라이선스가 선언되지 않았습니다. 재사용 전에 소유자에게 확인하세요.',
     statusLabel: '있는 그대로의 상태', statusTitle: '지금 되는 것과 아직 없는 것', worksTitle: '지금 작동합니다', roadTitle: '로드맵 · 아직 만들지 않음',
-    works: ['인터랙티브 보드 뷰: 이동, 확대, 앞뒤 전환, 레이어, 부품 조회', '파일에서 계산한 보드 정보: 크기, 층, 부품, 넷, 패드, 비아, 배선 길이', 'hardware.json 패스포트: 부품, 넷과 패드, 레이어, 비아, 배선, 파일 출처', '내보내기: README.md, HARDWARE.md, AGENTS.md, BOM.csv, board.svg, 한 번에 zip', 'GitHub, X, LinkedIn, Threads 크기의 프로젝트 카드', '두 보드를 비아 수와 배선 길이로 비교', 'GitHub 저장소나 파일 주소에서 불러오기, 실패 시 안내와 재시도', '같은 파일을 만드는 명령줄 도구'],
-    road: ['수집 서비스와 공개 갤러리 백엔드. 지금 동의는 내보낸 파일에만 기록됩니다.', '회로도 읽기: 회로 기능, 핀 이름, 제조사 부품 번호', 'Altium, Eagle, EasyEDA 가져오기', '설계 규칙 검사와 전기적 분석', '푸시할 때마다 파일을 다시 만드는 GitHub Action', 'AI가 쓴 설명. 이 도구의 어떤 문장도 모델이 쓰지 않습니다.'],
+    works: ['인터랙티브 보드 뷰: 이동, 확대, 앞뒤 전환, 레이어, 부품 조회', '파일에서 계산한 보드 정보: 크기, 층, 부품, 넷, 패드, 비아, 배선 길이', 'hardware.json 패스포트: 부품, 넷과 패드, 레이어, 비아, 배선, 파일 출처', '내보내기: README.md, HARDWARE.md, AGENTS.md, BOM.csv, board.svg, 한 번에 zip', 'GitHub, X, LinkedIn, Threads 크기의 프로젝트 카드', '두 보드를 비아 수와 배선 길이로 비교', 'GitHub 저장소나 파일 주소에서 불러오기, 실패 시 안내와 재시도', '같은 파일을 만드는 명령줄 도구', '몰입 보기: 깨어남 시퀀스, 부품 포커스, 넷 펄스, 레이어 스택. 모두 파싱한 파일에서 그립니다', '전시 모드와 하드웨어 아이덴티티 카드'],
+    road: ['수집 서비스와 공개 갤러리 백엔드. 지금 동의는 내보낸 파일에만 기록됩니다.', '회로도 읽기: 회로 기능, 핀 이름, 제조사 부품 번호', 'Altium, Eagle, EasyEDA 가져오기', '설계 규칙 검사와 전기적 분석', '푸시할 때마다 파일을 다시 만드는 GitHub Action', 'AI가 쓴 설명. 이 도구의 어떤 문장도 모델이 쓰지 않습니다.', '하드웨어 갤럭시 관계 그래프와 리비전 비교 애니메이션'],
     ppTitle: '하드웨어 패스포트', ppHint: '저장소에 넣을 파일입니다. 보드 파일에서 추출합니다. AI 모델을 쓰지 않고 아무것도 추론하지 않습니다.', dlZip: '모두 받기 (.zip)',
     cardsTitle: '프로젝트 카드', cardsHint: '플랫폼별 크기에 맞춘 PNG 이미지입니다.',
     consentTitle: '동의 선언', consentHint: '서로 독립된 두 가지 선택입니다. 본인 소유 보드에만 체크하세요.',
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
     preview: '파일 미리보기',
-    headline: '모든 보드에는 README가 필요합니다.',
-    drop: '.kicad_pcb 파일을 여기에 놓으세요', dropSub: '또는 눌러서 파일 선택', open: '열기',
-    try: '실제 보드로 바로 테스트', tryLabel: '설치 없음 · 가입 없음', jump: '보드 파일이 없나요? 아래에서 바로 체험 ↓',
-    tryLede: '보드를 누르면 이 화면에서 바로 열립니다. 보드 정보, 부품 목록, README가 함께 준비됩니다.',
-    sampleDl: '드롭 영역 테스트용 샘플 .kicad_pcb 파일 받기', openCard: '열기 →', cardFacts: (l, p, v) => `${l}층 · 부품 ${p}개 · 비아 ${v}개`,
+    headline: '모든 회로에는 이야기가 있습니다.', sub: '하드웨어의 숨은 구조를 드러내 보세요.',
+    drop: 'KiCad PCB 올리기', dropSub: '또는 .kicad_pcb 파일을 이 화면 아무 곳에나 놓으세요', open: '열기',
+    explore: '실제 보드 둘러보기', viewGh: 'GitHub에서 보기', urlLabel: 'GitHub 주소 붙여넣기',
+    plate: (g, l, p, v) => `전시 중: ${g.by}의 ${g.title}. ${g.license.name} 라이선스. 구리 ${l}층, 부품 ${p}개, 비아 ${v}개. 보드 파일에서 그렸습니다.`,
+    try: '디지털 하드웨어 뮤지엄', jump: '',
+    tryLede: '오픈 하드웨어 보드 여섯 점입니다. 모두 각자의 설계 파일에서 그렸습니다. 하나를 열면 이 화면에서 바로 깨어납니다.',
+    sampleDl: '업로드 테스트용 샘플 .kicad_pcb 파일 받기', openCard: '전시 열기', cardFacts: (l, p, v) => `구리 ${l}층, 부품 ${p}개, 비아 ${v}개`,
+    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', explode: '레이어 분리',
+    keys: '보드 화면 단축키: 방향키 이동, +와 - 확대·축소, 0 전체 보기, 마침표와 쉼표로 부품 이동, Esc로 선택 해제.',
+    rdOutline: (w, h) => `외곽선, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, 배선 구간 ${n}개`, rdParts: (c, p, v) => `부품 ${c}개, 패드 ${p}개, 비아 ${v}개`, rdSilk: '실크스크린', rdReady: '부품을 선택하면 가까이 보여 줍니다.',
+    fFront: '앞면', fBack: '뒷면', fRelease: '선택 해제', fValue: '값', fPackage: '풋프린트', fPads: '패드', fNets: '넷', fNetsLabel: '이 부품에 연결된 넷',
+    fMore: (n) => `${n}개 더`, fPick: '넷을 고르면 파일에서 그 넷에 연결된 모든 것을 보여 줍니다.', fNoNets: '이 부품의 패드는 어떤 넷에도 지정되어 있지 않습니다.',
+    fNetInfo: (name, c) => `${name}: 배선 구간 ${c.tracks}개, 비아 ${c.vias}개, 부품 ${c.components}개의 패드 ${c.pads}개. 파일에 그려진 연결만 보여 줍니다. 전기적 시뮬레이션이 아닙니다.`,
+    fNote: '이 부품의 기능은 보드 파일에 적혀 있지 않아 표시하지 않습니다.', fPrev: '이전', fNext: '다음',
+    idTitle: '하드웨어 아이덴티티 카드', idHint: '모든 항목은 보드 파일에서 읽었습니다. 아래 막대는 파일의 SHA-256입니다.', idPng: '아이덴티티 카드 (PNG)', idSvg: '아이덴티티 카드 (SVG)',
+    idAlt: (title) => `${title} 하드웨어 아이덴티티 카드`,
+    idLabels: { heading: '하드웨어 아이덴티티', size: '크기', layers: '구리 층', parts: '부품', nets: '넷', vias: '비아', track: '배선 길이', source: '출처', licence: '라이선스', local: '로컬 파일', notDeclared: '선언되지 않음', hash: '보드 파일의 SHA-256', noHash: '이 브라우저 환경에서는 파일 해시를 계산할 수 없습니다', footer: (d) => `${d}에 보드 파일에서 읽었습니다. 추론한 값은 없습니다.` },
+    xpAria: '레이어 스택. 드래그하거나 방향키로 돌릴 수 있습니다.', xpGap: '간격',
+    xpLayer: (type, segs, len, zones) => `${type || '구리'}, 배선 구간 ${segs}개, ${len} mm${zones ? `, 채움 영역 ${zones}개` : ''}`,
+    xpNote: (th) => `파일에 적힌 순서대로 놓은 구리 층입니다. 보기 쉽게 간격을 과장했습니다${th ? `. 파일에 적힌 보드 두께는 ${th} mm입니다` : ''}.`,
+    exOnDisplay: '전시 중', exSource: (repo, lic) => `${repo}${lic ? `. 라이선스: ${lic}` : ''}`, exLocal: '로컬 파일입니다. 이 기기 밖으로 나가지 않았습니다.',
+    exOutline: '외곽', exArea: (a) => `경계 상자 기준 ${a} cm²`, exCopper: '구리', exLayers: (n) => `구리 ${n}층`,
+    exComponents: '부품', exParts: (n) => `부품 ${n}개`, exPlacement: (smd, tht, f, b) => `표면실장 ${smd}개, 스루홀 ${tht}개. 앞면 ${f}개, 뒷면 ${b}개.`,
+    exMostPads: (i, n) => `패드가 많은 부품 ${i}/${n}`, exPart: (val, pkg, pads, nets) => `${val || '값 없음'}, ${pkg}. 패드 ${pads}개, 넷 ${nets}개.`,
+    exConnections: '연결', exNets: (n) => `넷 ${n}개`, exTracks: (v, len, min) => `비아 ${v}개, 배선 ${len} mm${min ? `. 가장 가는 배선 ${min} mm` : ''}.`,
+    exProvenance: '출처', exExtracted: '파일에서 읽었습니다. 추론은 없습니다.', exHash: (h) => `SHA-256 앞부분 ${h}. 회로 기능, 전압, 신호에 대해서는 아무것도 주장하지 않습니다.`, exNoClaim: '회로 기능, 전압, 신호에 대해서는 아무것도 주장하지 않습니다.',
+    exPlay: '재생', exPause: '일시정지', exPrev: '이전', exNext: '다음', exRestart: '처음부터', exExit: '나가기', exSoundOn: '소리 켜짐', exSoundOff: '소리 꺼짐',
     back: '← 새 보드', front: '앞면', backSide: '뒷면',
     real: '실물', layersTheme: '레이어', fit: '맞춤', copyReadme: 'README.md 복사', dlSvg: 'board.svg',
     dlCard: '공유 카드 (PNG)', dlBom: 'BOM.csv', copyLink: '페이지 링크 복사', bom: '부품 목록 (BOM)',
@@ -83,6 +129,8 @@ const I18N = {
   },
 };
 
+// English count with the right singular or plural noun: pl(1, 'via') -> '1 via'.
+const pl = (n, word, many = word + 's') => `${n} ${String(n) === '1' ? word : many}`;
 const GH = 'https://github.com/';
 const GALLERY = [
   { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai', note: { en: 'RP2040 + iCE40 FPGA dev board', ko: 'RP2040 + iCE40 FPGA 개발 보드' }, facts: [4, 97, 189],
@@ -113,11 +161,13 @@ const state = {
   lang: params.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en'),
   theme: params.get('theme') === 'layers' ? 'layers' : 'real',
   side: params.get('side') === 'B' ? 'B' : 'F',
+  mode: (() => { const m = params.get('mode'); if (m === 'engineering' || m === 'immersive') return m; try { return localStorage.getItem('pcb-readme:mode') === 'engineering' ? 'engineering' : 'immersive'; } catch { return 'immersive'; } })(),
   board: null, other: null, view: 'A', sample: null, link: '', source: { kind: 'local' }, consent: { publicListing: false, aiTraining: false }, retry: null, titleEdited: false, hidden: new Set(), vb: null, vb0: null,
 };
 if (!I18N[state.lang]) state.lang = 'en';
 const t = (k) => I18N[state.lang][k] ?? I18N.en[k] ?? k;
 const cur = () => (state.view === 'B' && state.other ? state.other : state.board);
+let scene = null;
 
 /* ---------- small helpers ---------- */
 let toastTimer;
@@ -137,7 +187,9 @@ function download(name, data, type) {
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  // Keep the blob URL alive well past the click. Revoking it after 2 s could cancel a download that a busy
+  // browser had not started yet.
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast(t('saved'));
 }
 async function copy(text) {
@@ -157,7 +209,9 @@ function applyLang() {
   $('#lang').textContent = t('langBtn');
   renderCards();
   renderStatus();
+  renderPlate();
   if (state.board) { renderPanel(); renderLayerBar(); }
+  if (scene) scene.onLang();
 }
 
 /* ---------- loading ---------- */
@@ -320,7 +374,8 @@ async function show(text, meta) {
   renderLayerBar();
   renderPanel();
   window.scrollTo(0, 0);
-  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); } } catch { /* hash is optional */ }
+  scene.onBoard();
+  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); scene.refreshIdentity(); } } catch { /* hash is optional */ }
 }
 
 /* ---------- viewer ---------- */
@@ -334,6 +389,7 @@ function mount() {
   if (!state.vb) state.vb = [...state.vb0];
   applyView();
   applyHidden();
+  if (scene) scene.onMount();
 }
 function applyView() {
   const svg = $('#stage svg');
@@ -441,6 +497,7 @@ function setupViewer() {
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const hit = el && el.closest && el.closest('.hit');
       highlight(hit ? [hit.dataset.ref] : [], true);
+      scene.onPick(hit ? hit.dataset.ref : null);
     }
   };
   stage.addEventListener('pointerup', up);
@@ -464,10 +521,17 @@ function setupViewer() {
 function highlight(refs, scrollRow = false) {
   const set = new Set(refs);
   for (const h of $$('#stage .hit')) h.classList.toggle('hl', set.has(h.dataset.ref));
+  let scrolled = false;
   for (const tr of $$('#bom tbody tr')) {
     const on = tr.dataset.refs.split(' ').some((r) => set.has(r));
     tr.classList.toggle('on', on);
-    if (on && scrollRow) tr.scrollIntoView({ block: 'nearest' });
+    if (on && scrollRow && !scrolled) {
+      // Scroll inside the table only, so picking a part never moves the page away from the board.
+      const wrap = tr.closest('.tablewrap');
+      const a = tr.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      if (a.top < w.top + 34 || a.bottom > w.bottom) wrap.scrollTop += a.top - w.top - w.height / 2;
+      scrolled = true;
+    }
   }
 }
 
@@ -518,7 +582,7 @@ function renderPanel() {
     tr.dataset.refs = r.refs.join(' ');
     for (const v of [r.qty, r.value || '-', r.package || '-', r.refs.join(', ')]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
     tr.onmouseenter = () => highlight(r.refs);
-    tr.onclick = () => highlight(r.refs);
+    tr.onclick = () => { highlight(r.refs); scene.onPick(r.refs[0], { scroll: true }); };
     body.append(tr);
   }
   $('#bomCount').textContent = `${b.bom.length} ${t('lines')}`;
@@ -642,39 +706,55 @@ function renderStatus() {
   }
 }
 
-/* ---------- try-it gallery ---------- */
+/* ---------- museum gallery ---------- */
+function renderPlate() {
+  const g = GALLERY[0];
+  const p = $('#heroPlate');
+  p.textContent = t('plate')(g, ...g.facts) + ' ';
+  const a = document.createElement('a');
+  a.href = g.repo; a.target = '_blank'; a.rel = 'noopener'; a.textContent = g.repo.replace(GH, '');
+  p.append(a);
+}
 function renderCards() {
   const box = $('#cards');
   box.innerHTML = '';
   for (const g of GALLERY) {
-    const card = document.createElement('div'); card.className = 'card'; card.dataset.id = g.id;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'cardopen';
+    const card = document.createElement('article'); card.className = 'card'; card.dataset.id = g.id;
+    const fig = document.createElement('div'); fig.className = 'fig';
     const img = document.createElement('img');
     img.className = 'shot'; img.loading = 'lazy'; img.width = 640; img.height = 420;
     img.src = `assets/thumbs/${g.id}.png`; img.alt = `${g.title} PCB`;
-    const meta = document.createElement('span'); meta.className = 'meta';
-    const name = document.createElement('span'); name.className = 'name'; name.textContent = g.title;
-    const go = document.createElement('span'); go.className = 'go'; go.textContent = t('openCard');
-    name.append(go);
-    const by = document.createElement('span'); by.className = 'by'; by.textContent = `${g.note[state.lang] || g.note.en} · ${g.by}`;
-    const facts = document.createElement('span'); facts.className = 'facts'; facts.textContent = t('cardFacts')(...g.facts);
-    meta.append(name, by, facts);
-    b.append(img, meta);
-    b.onclick = () => openGallery(g);
-    const lic = document.createElement('div'); lic.className = 'lic';
+    fig.append(img);
+    fig.onclick = () => openGallery(g);
+    const plate = document.createElement('div'); plate.className = 'meta';
+    const name = document.createElement('h3'); name.className = 'name'; name.textContent = g.title;
+    const by = document.createElement('p'); by.className = 'by'; by.textContent = g.by;
+    const note = document.createElement('p'); note.className = 'note'; note.textContent = g.note[state.lang] || g.note.en;
+    const facts = document.createElement('p'); facts.className = 'facts'; facts.textContent = t('cardFacts')(...g.facts);
+    const lic = document.createElement('p'); lic.className = 'lic';
     const ra = document.createElement('a'); ra.href = g.repo; ra.target = '_blank'; ra.rel = 'noopener'; ra.textContent = g.repo.replace(GH, '');
     const la = document.createElement('a'); la.href = g.license.url; la.target = '_blank'; la.rel = 'noopener'; la.textContent = g.license.name;
     lic.append(document.createTextNode(`${t('repoLabel')}: `), ra, document.createElement('br'), document.createTextNode(`${t('licLabel')}: `), la);
-    card.append(b, lic);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cardopen ghost'; b.textContent = t('openCard');
+    b.setAttribute('aria-label', `${t('openCard')}: ${g.title}`);
+    b.onclick = () => openGallery(g);
+    plate.append(name, by, note, facts, lic, b);
+    card.append(fig, plate);
     box.append(card);
   }
 }
 
 /* ---------- wiring ---------- */
 function init() {
-  applyLang();
   setupViewer();
+  scene = createScene({
+    $, $$, state, t, cur, highlight, download, toast, num, slug,
+    view: { get: () => state.vb, set: (vb) => { state.vb = vb; applyView(); }, home: () => state.vb0 },
+  });
+  applyLang();
+  initHero({ el: $('#heroBoard'), section: $('#hero'), perf: scene.perf, src: 'assets/hero/pico-ice.svg' });
+  $('#explore').onclick = () => openSample(GALLERY[0]);
   $('#lang').onclick = () => { state.lang = state.lang === 'ko' ? 'en' : 'ko'; applyLang(); };
   $('#file').onchange = (e) => openFile(e.target.files[0]);
   const drop = $('#drop');
@@ -683,15 +763,16 @@ function init() {
   addEventListener('drop', (e) => openFile(e.dataTransfer.files[0]));
   $('#urlform').onsubmit = (e) => { e.preventDefault(); if ($('#url').value.trim()) openUrl($('#url').value); };
   $('#back').onclick = () => {
+    scene.onLeave();
     state.board = null;
     $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false;
     clearError();
-    document.title = 'pcb-readme · Every board deserves a README';
+    document.title = 'pcb-readme · Hardware context compiler for KiCad boards';
     const keep = new URLSearchParams();
     for (const k of ['cta', 'lang']) if (params.get(k)) keep.set(k, params.get(k));
     history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   };
-  $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; state.titleEdited = true; refreshPreview(); };
+  $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; state.titleEdited = true; refreshPreview(); scene.refreshIdentity(); };
   for (const b of $$('[data-side]')) b.onclick = () => { state.side = b.dataset.side; $$('[data-side]').forEach((x) => x.classList.toggle('on', x === b)); state.vb = null; mount(); };
   for (const b of $$('[data-theme]')) b.onclick = () => { state.theme = b.dataset.theme; $$('[data-theme]').forEach((x) => x.classList.toggle('on', x === b)); mount(); };
   $$('[data-side]').forEach((x) => x.classList.toggle('on', x.dataset.side === state.side));

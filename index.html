@@ -14,7 +14,9 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="viz/immersive.css">
 </head>
 <body>
 <header class="top">
@@ -29,47 +31,54 @@
 </header>
 
 <main>
-  <section id="hero">
-    <p class="eyebrow" data-i18n="eyebrow">Open source hardware context compiler · runs in your browser</p>
-    <h1 data-i18n="headline">Every board deserves a README.</h1>
-    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.</p>
+  <section id="hero" aria-labelledby="heroTitle">
+    <div id="heroBoard" class="heroboard" aria-hidden="true"></div>
+    <div class="herotext">
+      <h1 id="heroTitle" data-i18n="headline">Every circuit has a story.</h1>
+      <p class="subhead" data-i18n="sub">Reveal the hidden architecture of hardware.</p>
 
-    <label id="drop" class="drop" for="file">
-      <input id="file" type="file" accept=".kicad_pcb" hidden>
-      <strong data-i18n="drop">Drop a .kicad_pcb file here</strong>
-      <span data-i18n="dropSub">or tap to choose one</span>
-    </label>
-
-    <form id="urlform" class="urlform">
-      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-             placeholder="https://github.com/owner/repo  or  …/blob/main/board.kicad_pcb" aria-label="GitHub URL">
-      <button type="submit" data-i18n="open">Open</button>
-    </form>
-
-    <div id="error" class="errorbox" role="alert" hidden>
-      <strong id="errTitle"></strong>
-      <p id="errDetail"></p>
-      <div class="errActions">
-        <button id="retry" type="button" data-i18n="retry">Try again</button>
-        <button id="errSample" type="button" class="ghost" data-i18n="errSample">Open the bundled sample instead</button>
+      <div class="heroacts">
+        <label id="drop" class="drop" for="file">
+          <input id="file" class="vh" type="file" accept=".kicad_pcb">
+          <strong data-i18n="drop">Upload KiCad PCB</strong>
+          <span data-i18n="dropSub">or drop a .kicad_pcb file anywhere on this page</span>
+        </label>
+        <button id="explore" type="button" class="ghost" data-i18n="explore">Explore a real board</button>
+        <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener" data-i18n="viewGh">View on GitHub</a>
       </div>
+
+      <form id="urlform" class="urlform">
+        <label for="url" data-i18n="urlLabel">Paste GitHub URL</label>
+        <div class="urlrow">
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo">
+          <button type="submit" data-i18n="open">Open</button>
+        </div>
+      </form>
+
+      <div id="error" class="errorbox" role="alert" hidden>
+        <strong id="errTitle"></strong>
+        <p id="errDetail"></p>
+        <div class="errActions">
+          <button id="retry" type="button" data-i18n="retry">Try again</button>
+          <button id="errSample" type="button" class="ghost" data-i18n="errSample">Open the bundled sample instead</button>
+        </div>
+      </div>
+      <ul id="picker" class="picker" hidden></ul>
     </div>
-    <p class="jump"><a href="#try" data-i18n="jump">No board at hand? Try one below ↓</a></p>
-    <ul id="picker" class="picker" hidden></ul>
+    <p id="heroPlate" class="plate"></p>
   </section>
 
   <section id="try" aria-labelledby="tryTitle">
-    <span class="label" data-i18n="tryLabel">No install · no sign-up</span>
-    <h2 id="tryTitle" data-i18n="try">Try it now with a real board</h2>
-    <p class="trylede" data-i18n="tryLede">Tap a board. It opens right here, with the facts, the bill of materials and the README ready.</p>
+    <h2 id="tryTitle" data-i18n="try">Digital hardware museum</h2>
+    <p class="trylede" data-i18n="tryLede">Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.</p>
     <div id="cards" class="cards"></div>
     <p class="sampledl"><a href="examples/pico-ice/pico-ice.kicad_pcb" download data-i18n="sampleDl">Download a sample .kicad_pcb file to test the drop zone</a></p>
     <p class="licnote" data-i18n="licNote">Each board belongs to its authors. Licences are shown as stated in each repository. Only pico-ice is stored here; the others are fetched from their own repositories when you open them.</p>
   </section>
 
   <section id="status" aria-labelledby="statusTitle">
-    <span class="label" data-i18n="statusLabel">Honest status</span>
     <h2 id="statusTitle" data-i18n="statusTitle">What works today, and what does not exist yet</h2>
+    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.</p>
     <div class="cols">
       <div>
         <h3 data-i18n="worksTitle">Works today</h3>
@@ -86,6 +95,11 @@
     <div class="titlebar">
       <button id="back" class="ghost" type="button" data-i18n="back">← New board</button>
       <input id="title" class="title" type="text" aria-label="Board title" spellcheck="false">
+      <div id="modes" class="seg modes" role="group" aria-label="Experience mode">
+        <button type="button" data-mode="immersive" aria-pressed="true" data-i18n="modeImmersive">Immersive</button>
+        <button type="button" data-mode="engineering" aria-pressed="false" data-i18n="modeEngineering">Engineering</button>
+        <button type="button" data-mode="exhibition" aria-pressed="false" data-i18n="modeExhibition">Exhibition</button>
+      </div>
     </div>
     <p id="source" class="source"></p>
 
@@ -105,8 +119,15 @@
             <button type="button" data-ab="B">B</button>
           </div>
           <button id="fit" class="ghost" type="button" data-i18n="fit">Fit</button>
+          <button id="explode" class="ghost" type="button" aria-pressed="false" data-i18n="explode">Pull layers apart</button>
         </div>
-        <div id="stage" class="stage" tabindex="0" aria-label="Board view. Drag to pan, scroll or pinch to zoom."></div>
+        <div class="stagewrap">
+          <div id="stage" class="stage" tabindex="0" aria-label="Board view. Drag to pan, scroll or pinch to zoom." aria-describedby="keys"></div>
+          <div id="exploded" class="exploded" hidden></div>
+          <p id="readout" class="readout"></p>
+          <aside id="focus" class="focus" aria-live="polite" hidden></aside>
+        </div>
+        <p id="keys" class="keys" data-i18n="keys">Keys on the board view: arrows pan, + and - zoom, 0 fits, period and comma step through components, Escape releases.</p>
         <div id="layers" class="layerbar"></div>
         <div id="tip" class="tip" hidden></div>
       </div>
@@ -114,6 +135,16 @@
       <div class="panel">
         <p id="summary" class="summary"></p>
         <div id="stats" class="stats"></div>
+
+        <section class="block identity" aria-labelledby="idTitle">
+          <h2 id="idTitle" data-i18n="idTitle">Hardware identity card</h2>
+          <p class="hint" data-i18n="idHint">Every field is read from the board file. The bar strip is the SHA-256 of the file.</p>
+          <img id="idCard" class="idcard" alt="" width="1012" height="638">
+          <div class="actions tight">
+            <button id="idPng" type="button" class="ghost" data-i18n="idPng">Identity card (PNG)</button>
+            <button id="idSvg" type="button" class="ghost" data-i18n="idSvg">Identity card (SVG)</button>
+          </div>
+        </section>
 
         <div class="compare">
           <div class="tablewrap" id="cmpWrap" hidden>
@@ -193,6 +224,23 @@
   <p data-i18n="privacy">Files are parsed in your browser. Nothing is uploaded or stored.</p>
   <p><a href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">MIT licence · source on GitHub</a></p>
 </footer>
+<div id="exhibit" class="exhibit" role="dialog" aria-modal="true" aria-labelledby="exTitle" hidden>
+  <div id="exStage" class="exstage" aria-hidden="true"></div>
+  <div class="excaption" aria-live="polite">
+    <p id="exKicker" class="exkicker"></p>
+    <h2 id="exTitle"></h2>
+    <p id="exSub" class="exsub"></p>
+  </div>
+  <div class="exbar">
+    <button id="exPlay" type="button" aria-pressed="true">Pause</button>
+    <button id="exPrev" type="button" class="ghost">Previous</button>
+    <button id="exNext" type="button" class="ghost">Next</button>
+    <button id="exRestart" type="button" class="ghost">Restart</button>
+    <span id="exCount" class="excount"></span>
+    <button id="exSound" type="button" class="ghost" aria-pressed="false">Sound is off</button>
+    <button id="exExit" type="button" class="ghost">Exit</button>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
