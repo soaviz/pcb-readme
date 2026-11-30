@@ -125,7 +125,7 @@ Your file never leaves your device. A board opened from a GitHub URL is fetched 
 
 ## Limits
 
-This is version 0.2. It was built in two days with heavy use of AI coding tools.
+This is version 0.2. It was built on 30 November and 1 December 2026 with heavy use of AI coding tools.
 
 - **KiCad only.** Board files in the formats written by KiCad 5, 6, 7 and 8 have been rendered and checked. Newer formats are untested.
 - **Board only.** The schematic is not read. The BOM comes from the footprints on the board.
