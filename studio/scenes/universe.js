@@ -45,13 +45,15 @@ export async function mount(root, ctx) {
     const pt = (x, y, z) => { const p = proj.project(x, y, z); return `${p[0].toFixed(2)},${p[1].toFixed(2)}`; };
     const vis = blocks.filter((b) => b.c.side === view.side).map((b) => ({ b, d: proj.depth(b.c.box.cx, b.c.box.cy, 0) })).sort((a, b) => a.d - b.d);
     for (const b of blocks) if (b.c.side !== view.side && b.g.parentNode) b.g.remove();
+    const sig = vis.map((v) => v.b.c.index).join(',');
+    const reorder = sig !== lastOrder; lastOrder = sig;
     for (const { b } of vis) {
       const { x0: a, y0: c, x1: d, y1: e } = b.c.box, z = b.h;
       const corners = [[a, c], [d, c], [d, e], [a, e]];
       const sides = corners.map((p, i) => { const q = corners[(i + 1) % 4]; return { pts: `${pt(p[0], p[1], 0)} ${pt(q[0], q[1], 0)} ${pt(q[0], q[1], z)} ${pt(p[0], p[1], z)}`, d: proj.depth((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0) }; }).sort((m, n) => m.d - n.d);
       sides.forEach((s, i) => b.polys[i].setAttribute('points', s.pts));
       b.polys[4].setAttribute('points', corners.map((p) => pt(p[0], p[1], z)).join(' '));
-      blocksG.append(b.g);
+      if (reorder) blocksG.append(b.g);
     }
     for (const [id, t] of labelEl) { const c = model.get(id); const on = c.side === view.side; t.style.display = on ? '' : 'none'; if (!on) continue; const bh = blocks.find((b) => b.c === c).h; const p = proj.project(c.box.cx, c.box.cy, bh); t.setAttribute('x', ((flip ? -1 : 1) * p[0]).toFixed(2)); t.setAttribute('y', (p[1] - 0.6).toFixed(2)); t.setAttribute('transform', flip ? 'scale(-1 1)' : ''); }
     let [bx, by, bw, bh] = projectedBounds(createProjection({ az: view.az, el: view.el, pivot: centre }), [x0 - 2, y0 - 2, x1 + 2, y1 + 2], [0, 2.4]);
@@ -67,6 +69,8 @@ export async function mount(root, ctx) {
     root.dataset.az = view.az.toFixed(0); root.dataset.scale = view.scale.toFixed(2); root.dataset.side = view.side; root.dataset.pivot = view.pivot.map((v) => v.toFixed(2)).join(',');
   }
 
+  let lastOrder = '', calm = 0;
+  const moving = () => { svg.classList.add('moving'); clearTimeout(calm); calm = setTimeout(() => svg.classList.remove('moving'), 220); };
   let tween = null;
   const stop = () => { if (tween) { tween.cancel(); tween = null; } };
   function flyTo(target, duration = 800) {
@@ -93,7 +97,7 @@ export async function mount(root, ctx) {
   svg.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('.block'); if (g) store.select(g.dataset.id, 'universe'); });
   const step = (dir) => { const list = model.components; if (!list.length) return; const s = store.getState(); const i = list.findIndex((c) => c.id === s.entityId); store.select(list[(i + dir + list.length) % list.length].id, 'universe-key'); };
   stage.addEventListener('keydown', (e) => { if (e.key === '.' || e.key === ']') { step(1); e.preventDefault(); } else if (e.key === ',' || e.key === '[') { step(-1); e.preventDefault(); } else if (e.key === 'Escape') { store.clear('universe'); home(); } });
-  const detach = attachOrbit(stage, view, () => { stop(); apply(); });
+  const detach = attachOrbit(stage, view, () => { stop(); moving(); apply(); });
 
   const search = h('input', { type: 'search', id: 'uniSearch', list: 'uniOptions', placeholder: st('uniSearch'), 'aria-label': st('uniSearch'), autocomplete: 'off', spellcheck: 'false' });
   const options = h('datalist', { id: 'uniOptions' });
@@ -118,5 +122,5 @@ export async function mount(root, ctx) {
   const unsub = store.subscribe(paint);
   apply(); paint(store.getState());
   if (ctx.opts.tour && !store.getState().entityId && model.components.length) store.select([...model.components].sort((a, b) => b.pads - a.pads)[0].id, 'tour');
-  return { resize: apply, pause: stop, dispose() { stop(); unsub(); detach(); dustG.replaceChildren(); } };
+  return { resize: apply, pause: stop, dispose() { stop(); clearTimeout(calm); unsub(); detach(); dustG.replaceChildren(); } };
 }

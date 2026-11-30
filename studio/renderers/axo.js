@@ -91,6 +91,9 @@ export function svgToPng(svgText, width, height, scale = 2) {
   });
 }
 
+// Text from a board file that has to go into an attribute of generated markup.
+export const escAttr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 // Small DOM helpers shared by the scenes.
 export const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);

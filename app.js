@@ -25,9 +25,11 @@ const I18N = {
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
     preview: 'File preview',
-    headline: 'Every circuit has a story.', sub: 'Reveal the hidden architecture of hardware.',
+    overline: 'Open-source hardware intelligence', headline: 'Hardware, decoded.', sub: 'Turn any KiCad board into interactive visualizations and AI-readable context.',
+    heroHint: 'Scroll to take the board apart', heroToggle: 'Take apart / assemble', heroReset: 'Reset view', heroRange: 'Explode',
+    heroLbComponents: 'Components, lifted by pad count', heroLbCopper: 'Copper layers, in file order', heroLbLeads: 'Lines mark where each part sits',
     drop: 'Upload KiCad PCB', dropSub: 'or drop a .kicad_pcb file anywhere on this page', open: 'Open',
-    explore: 'Explore a real board', viewGh: 'View on GitHub', urlLabel: 'Paste GitHub URL',
+    explore: 'Explore a board', viewGh: 'View on GitHub', urlLabel: 'Paste GitHub URL',
     plate: (g, l, p, v) => `On display: ${g.title} by ${g.by}. ${g.license.name} licence. ${l} copper layers, ${p} components and ${v} vias, drawn from the board file.`,
     try: 'Digital hardware museum', jump: '',
     tryLede: 'Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.',
@@ -85,9 +87,11 @@ const I18N = {
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
     preview: '파일 미리보기',
-    headline: '모든 회로에는 이야기가 있습니다.', sub: '하드웨어의 숨은 구조를 드러내 보세요.',
+    overline: '오픈소스 하드웨어 인텔리전스', headline: '하드웨어를, 해독하다.', sub: 'KiCad 보드를 인터랙티브 시각화와 AI가 읽을 수 있는 컨텍스트로 바꿉니다.',
+    heroHint: '스크롤하면 보드가 분해됩니다', heroToggle: '분해 / 조립', heroReset: '보기 초기화', heroRange: '분해',
+    heroLbComponents: '부품: 패드 수에 따라 올라갑니다', heroLbCopper: '구리 층: 파일에 적힌 순서', heroLbLeads: '선: 각 부품이 놓이는 자리',
     drop: 'KiCad PCB 올리기', dropSub: '또는 .kicad_pcb 파일을 이 화면 아무 곳에나 놓으세요', open: '열기',
-    explore: '실제 보드 둘러보기', viewGh: 'GitHub에서 보기', urlLabel: 'GitHub 주소 붙여넣기',
+    explore: '보드 둘러보기', viewGh: 'GitHub에서 보기', urlLabel: 'GitHub 주소 붙여넣기',
     plate: (g, l, p, v) => `전시 중: ${g.by}의 ${g.title}. ${g.license.name} 라이선스. 구리 ${l}층, 부품 ${p}개, 비아 ${v}개. 보드 파일에서 그렸습니다.`,
     try: '디지털 하드웨어 뮤지엄', jump: '',
     tryLede: '오픈 하드웨어 보드 여섯 점입니다. 모두 각자의 설계 파일에서 그렸습니다. 하나를 열면 이 화면에서 바로 깨어납니다.',
@@ -768,7 +772,7 @@ function init() {
   });
   for (const b of $$('[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== 'studio' && b.dataset.mode !== 'exhibition') { setUrl('mode', null); setUrl('scene', null); } });
   applyLang();
-  initHero({ el: $('#heroBoard'), section: $('#hero'), perf: scene.perf, src: 'assets/hero/pico-ice.svg' });
+  initHero({ el: $('#heroBoard'), section: $('#hero'), perf: scene.perf, dataSrc: 'assets/hero/pico-ice.hero.json', fallbackSrc: 'assets/hero/pico-ice.svg', ui: { range: $('#heroRange'), toggle: $('#heroToggle'), reset: $('#heroReset') } });
   $('#explore').onclick = () => openSample(GALLERY[0]);
   $('#lang').onclick = () => { state.lang = state.lang === 'ko' ? 'en' : 'ko'; applyLang(); };
   $('#file').onchange = (e) => openFile(e.target.files[0]);

@@ -9,7 +9,7 @@ export function openExploded({ container, svg, board, planes, t, perf, motion, n
   const vb = [x0 - m, y0 - m, x1 - x0 + m * 2, y1 - y0 + m * 2].map(R);
   const style = svg.querySelector('style') ? svg.querySelector('style').outerHTML : '';
   const theme = (svg.getAttribute('class') || '').includes('theme-layers') ? 'layers' : 'real';
-  const grab = (name) => { const g = svg.querySelector(`g.lay[data-layer="${name}"]`); if (!g) return ''; const c = g.cloneNode(true); c.removeAttribute('style'); return c.outerHTML; };
+  const grab = (name) => { const g = svg.querySelector(`g.lay[data-layer="${CSS.escape(name)}"]`); if (!g) return ''; const c = g.cloneNode(true); c.removeAttribute('style'); return c.outerHTML; };
   const subs = [...svg.querySelectorAll('.sub, .ol')].map((e) => { const c = e.cloneNode(true); c.removeAttribute('pathLength'); return c.outerHTML; }).join('');
   const extra = { F: ['F.Pads', 'TH', 'Vias', 'Holes', 'F.Silk'], B: ['B.Pads', 'B.Silk'] };
 

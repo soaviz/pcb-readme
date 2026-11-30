@@ -7,7 +7,8 @@ import { makeIdentityCard, hashBits, IDENTITY_SIZE } from '../viz/identity-card.
 import { createMotionEngine } from '../viz/MotionEngine.js';
 import { createPerformanceManager } from '../viz/PerformanceManager.js';
 import { createCameraDirector } from '../viz/CameraDirector.js';
-import { buildHero } from '../scripts/build-hero.js';
+import { buildHero, buildHeroData } from '../scripts/build-hero.js';
+import { liftOf, blockHeight, isConnectorRef } from '../viz/hero.js';
 
 const root = new URL('..', import.meta.url);
 const board = loadBoard(readFileSync(new URL('examples/pico-ice/pico-ice.kicad_pcb', root), 'utf8'), { filename: 'pico-ice.kicad_pcb' });
@@ -85,6 +86,20 @@ test('identity card states only values read from the file', () => {
 
 test('the hero drawing is the renderer output for the bundled board', () => {
   assert.equal(readFileSync(new URL('assets/hero/pico-ice.svg', root), 'utf8'), buildHero());
+});
+
+test('the exploded hero data is generated from the bundled board, and its rules are monotonic', () => {
+  const text = readFileSync(new URL('assets/hero/pico-ice.hero.json', root), 'utf8');
+  assert.equal(text, buildHeroData(), 'assets/hero/pico-ice.hero.json is stale: run node scripts/build-hero.js');
+  const d = JSON.parse(text);
+  assert.deepEqual(d.copper, board.copper);
+  assert.equal(d.components.length, board.footprints.filter((fp) => fp.pads.length && fp.side === 'F').length);
+  const u6 = d.components.find((c) => c.ref === 'U6');
+  assert.ok(Math.abs((u6.box[0] + u6.box[2]) / 2 - 71.3232) < 0.01 && u6.pads === 65);
+  for (const name of board.copper) assert.ok(d.groups[name] && d.groups[name].startsWith('<g class="lay '), name);
+  assert.ok(liftOf(70) > liftOf(8) && liftOf(8) > liftOf(2) && liftOf(10000) === 16, 'more pads rise higher, with a ceiling');
+  assert.ok(blockHeight([0, 0, 7, 7]) > blockHeight([0, 0, 1, 0.5]) && blockHeight([0, 0, 100, 100]) === 2.4);
+  assert.deepEqual(['J1', 'J12', 'U1', 'JP1', ''].map(isConnectorRef), [true, true, false, false, false]);
 });
 
 test('motion honours reduced motion, device tier and a hidden tab', async () => {

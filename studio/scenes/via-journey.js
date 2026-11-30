@@ -1,7 +1,7 @@
 // Scene I, Via Journey. Where one via sits and which copper layers it joins, as far as the file says.
 // A span is drawn only when the file names both end layers. Otherwise the via is shown flat with "Unknown span".
 // The spacing between layers is illustrative. Nothing electrical is simulated.
-import { createProjection, projectedBounds, splitBoardSvg, attachOrbit, displayHeight, h, button } from '../renderers/axo.js';
+import { createProjection, projectedBounds, splitBoardSvg, attachOrbit, displayHeight, escAttr, h, button } from '../renderers/axo.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = (v) => +v.toFixed(3);
@@ -27,7 +27,7 @@ export async function mount(root, ctx) {
   const filter = h('input', { type: 'search', id: 'viaFilter', placeholder: st('viaFilter'), 'aria-label': st('viaFilter'), spellcheck: 'false' });
   ctx.controls.append(summary, h('div', { class: 'st-row' }, filter, button(st('uniPrev'), () => step(-1), { id: 'viaPrev' }), button(st('uniNext'), () => step(1), { id: 'viaNext' }), button(st('resetView'), () => { Object.assign(view, { az: -32, el: 50, scale: 1 }); apply(); }, { id: 'viaReset' })), info);
 
-  const planeHtml = (l) => `<g class="plane" data-layer="${l.name}">${parts.outline}<g class="nettracks"></g><g class="rings"></g>${l.index === 0 ? `<g class="viadots">${vias.map((v) => `<circle class="viadot" data-via="${v.index}" cx="${R(v.x)}" cy="${R(v.y)}" r="${R(Math.max(0.35, v.drawDiameter / 2))}"/>`).join('')}</g>` : ''}</g>`;
+  const planeHtml = (l) => `<g class="plane" data-layer="${escAttr(l.name)}">${parts.outline}<g class="nettracks"></g><g class="rings"></g>${l.index === 0 ? `<g class="viadots">${vias.map((v) => `<circle class="viadot" data-via="${v.index}" cx="${R(v.x)}" cy="${R(v.y)}" r="${R(Math.max(0.35, v.drawDiameter / 2))}"/>`).join('')}</g>` : ''}</g>`;
   svg.innerHTML = `<g class="planes">${[...layers].reverse().map(planeHtml).join('')}</g><g class="shaft"></g><g class="plabels"></g>`;
   const planeEl = new Map([...svg.querySelectorAll('.plane')].map((g) => [g.dataset.layer, g]));
   const shaft = svg.querySelector('.shaft'), plabels = svg.querySelector('.plabels');

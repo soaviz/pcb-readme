@@ -389,6 +389,22 @@ async def main():
         all_errors += pg.errors
         await ctx.close()
 
+        # ---------------- Q01 hostile file: every string from the file is treated as text ----------------
+        ctx, pg = await studio(browser, query='lang=en&motion=full', sid='constellation', upload='hostile.kicad_pcb')
+        await pg.wait_for_selector('#stCanvas [data-layout="ready"]')
+        await pg.focus('.const-canvas')
+        await pg.locator('.insp-locator .hit').first.click(force=True)
+        for sid in ('anatomy', 'intelligence', 'routing', 'placement', 'dna', 'universe', 'density', 'via', 'exhibition'):
+            await scene(pg, sid)
+            await pg.wait_for_timeout(150)
+        await pg.click('[data-mode="engineering"]'); await pg.click('[data-mode="immersive"]')
+        await pg.wait_for_timeout(300)
+        injected = await pg.evaluate("[window.__pwned === undefined, document.querySelectorAll('#board img:not(#idCard), #board script, #board svg[onload], #board [onerror]').length, document.querySelector('#title').value]")
+        check('Q01 markup and script in board strings never execute and never become elements', injected[0] is True and injected[1] == 0 and injected[2].startswith('<img'), str(injected))
+        check('Q01 hostile strings are shown as plain text', '<img src=x onerror' in await pg.inner_text('#source') or '<img' in await pg.input_value('#title'))
+        all_errors += [e for e in pg.errors if 'Failed to load resource' not in e]
+        await ctx.close()
+
         # ---------------- F02 reduced motion, phone, Korean ----------------
         ctx, pg = await studio(browser, query='sample=pico-ice&lang=en', sid='anatomy', reduced_motion='reduce')
         check('F02 reduced motion: the layer stack opens already apart, without a tween', await ds(pg, 'explode') == '1.00' and await pg.get_attribute('html', 'data-motion') == 'off')

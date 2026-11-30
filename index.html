@@ -33,10 +33,12 @@
 
 <main>
   <section id="hero" aria-labelledby="heroTitle">
+   <div class="herosticky">
     <div id="heroBoard" class="heroboard" aria-hidden="true"></div>
     <div class="herotext">
-      <h1 id="heroTitle" data-i18n="headline">Every circuit has a story.</h1>
-      <p class="subhead" data-i18n="sub">Reveal the hidden architecture of hardware.</p>
+      <p class="overline" data-i18n="overline">Open-source hardware intelligence</p>
+      <h1 id="heroTitle" data-i18n="headline">Hardware, decoded.</h1>
+      <p class="subhead" data-i18n="sub">Turn any KiCad board into interactive visualizations and AI-readable context.</p>
 
       <div class="heroacts">
         <label id="drop" class="drop" for="file">
@@ -44,7 +46,7 @@
           <strong data-i18n="drop">Upload KiCad PCB</strong>
           <span data-i18n="dropSub">or drop a .kicad_pcb file anywhere on this page</span>
         </label>
-        <button id="explore" type="button" class="ghost" data-i18n="explore">Explore a real board</button>
+        <button id="explore" type="button" class="ghost" data-i18n="explore">Explore a board</button>
         <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener" data-i18n="viewGh">View on GitHub</a>
       </div>
 
@@ -66,7 +68,21 @@
       </div>
       <ul id="picker" class="picker" hidden></ul>
     </div>
+    <div class="heroctl" id="heroCtl">
+      <p id="heroHint" class="herohint" data-i18n="heroHint">Scroll to take the board apart</p>
+      <ul class="herolabels" aria-hidden="true">
+        <li data-at="mid" data-i18n="heroLbComponents">Components, lifted by pad count</li>
+        <li data-at="mid" data-i18n="heroLbCopper">Copper layers, in file order</li>
+        <li data-at="far" data-i18n="heroLbLeads">Lines mark where each part sits</li>
+      </ul>
+      <div class="herobtns">
+        <button id="heroToggle" type="button" class="ghost" aria-pressed="false" data-i18n="heroToggle">Take apart / assemble</button>
+        <button id="heroReset" type="button" class="ghost" data-i18n="heroReset">Reset view</button>
+        <label class="herorange"><span data-i18n="heroRange">Explode</span><input id="heroRange" type="range" min="0" max="100" value="0"></label>
+      </div>
+    </div>
     <p id="heroPlate" class="plate"></p>
+   </div>
   </section>
 
   <section id="try" aria-labelledby="tryTitle">

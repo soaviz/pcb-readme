@@ -26,12 +26,17 @@ main { max-width: none; padding: 0; }
 #board { margin: 1.2rem auto 3rem; }
 
 /* ---------- hero ---------- */
-#hero { position: relative; isolation: isolate; overflow: hidden; max-width: none; margin: -58px 0 0; padding: calc(58px + clamp(2.5rem, 9vh, 6rem)) 0 clamp(4.5rem, 10vh, 6.5rem);
-  min-height: 100vh; min-height: 100svh; display: grid; align-content: center; }
-#hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(circle at 1px 1px, #14201a 1px, transparent 1.5px) 0 0 / 28px 28px; mask-image: linear-gradient(90deg, transparent 20%, #000 75%); -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%); }
-#hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+/* The hero is a tall scroll track with a sticky stage: scrolling through it takes the board apart. */
+#hero { position: relative; max-width: none; margin: -58px 0 0; padding: 0; height: 230vh; }
+#hero.hero-static { height: auto; }
+.herosticky { position: sticky; top: 0; isolation: isolate; overflow: hidden; height: 100vh; height: 100svh; min-height: 560px; padding: calc(58px + clamp(1.5rem, 6vh, 5rem)) 0 clamp(4.5rem, 10vh, 6.5rem); display: grid; align-content: center; }
+#hero.hero-static .herosticky { position: relative; }
+.herosticky::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(circle at 1px 1px, #14201a 1px, transparent 1.5px) 0 0 / 28px 28px; mask-image: linear-gradient(90deg, transparent 20%, #000 75%); -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%); }
+
+.herosticky::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, var(--void) 0%, var(--void) 26%, rgba(5, 10, 8, .6) 50%, rgba(5, 10, 8, 0) 70%), radial-gradient(46% 42% at 76% 26%, rgba(35, 147, 106, .13), transparent 70%); }
 .herotext { position: relative; z-index: 2; width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+.overline { margin: 0 0 1rem; color: var(--signal); font: 500 .95rem var(--sans); font-stretch: var(--narrow); }
 #hero h1 { font: 300 clamp(2.5rem, 7.4vw, 6.4rem)/.98 var(--sans); font-stretch: var(--wide); letter-spacing: -.028em; max-width: 9.2em; margin: 0; text-wrap: balance; }
 :lang(ko) #hero h1 { font-weight: 300; letter-spacing: -.04em; line-height: 1.12; font-size: clamp(2.1rem, 6vw, 5rem); }
 #hero .subhead { font: 400 clamp(1.08rem, 2vw, 1.45rem)/1.35 var(--sans); color: var(--soft); max-width: 30ch; margin: 1.5rem 0 2.4rem; }
@@ -53,12 +58,25 @@ main { max-width: none; padding: 0; }
 
 .heroboard { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .heroboard svg { position: absolute; left: 74%; top: 51%; height: 132%; width: auto; opacity: 0; transition: opacity .7s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
-  transform: translate(-50%, -50%) translate(calc(var(--px, 0) * -22px), calc(var(--py, 0) * -14px + var(--sy, 0) * 46px)) rotate(17deg); }
+  transform: translate(-50%, -50%); }
+.heroboard svg { width: 56vw; height: 118%; }
 .heroboard.awake svg, html[data-motion="off"] .heroboard svg { opacity: 1; }
 .heroboard .sub { fill: #07241a; stroke: #1c7355; stroke-width: .18; stroke-linejoin: round; fill-rule: evenodd; }
 .heroboard .trk { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .heroboard .bcu .trk { stroke: #0f5a43; opacity: .6; } .heroboard .icu .trk { stroke: #1a6d70; opacity: .5; } .heroboard .fcu .trk { stroke: #2aa97b; }
-.heroboard .pad, .heroboard .via { fill: var(--copper); } .heroboard .padb { opacity: .35; }
+.heroboard .pad, .heroboard .via { fill: #c9a65a; } .heroboard .padb { opacity: .35; }
+.heroboard .hplane .sub { fill-opacity: .93; }
+.hblock polygon { fill: #10241c; stroke: #2aa97b; stroke-width: .06; stroke-linejoin: round; } .hblock .t { fill: #173328; }
+.hleads line { stroke: #7fd8b4; stroke-width: .05; stroke-dasharray: .25 .2; }
+.heroctl { position: absolute; z-index: 2; right: clamp(1rem, 4vw, 2.5rem); bottom: 3.6rem; display: grid; gap: .5rem; justify-items: end; max-width: min(30rem, 46vw); }
+.herohint { margin: 0; color: var(--soft); font: 500 .9rem var(--sans); font-stretch: var(--narrow); }
+#hero.hero-static .herohint, #hero.hero-static .herorange { display: none; }
+.herolabels { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; justify-items: end; color: var(--muted); font: 400 .82rem var(--sans); font-stretch: var(--narrow); }
+.herolabels li { opacity: 0; transition: opacity .35s; }
+#hero[data-explode="mid"] .herolabels [data-at="mid"], #hero[data-explode="far"] .herolabels li { opacity: 1; }
+.herobtns { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-end; }
+.herobtns .ghost { padding: .4rem .7rem; font-size: .86rem; background: rgba(5, 10, 8, .6); }
+.herorange { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font: 500 .82rem var(--sans); font-stretch: var(--narrow); } .herorange input { width: 110px; accent-color: var(--signal); }
 .heroboard .hole { fill: var(--void); }
 .heroboard .silk { stroke: var(--paper); fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .5; } .heroboard .silk .f, .heroboard .silk text { fill: var(--paper); stroke: none; }
 .heroboard .silkb, .heroboard .zone { display: none; }
@@ -192,12 +210,14 @@ html.exhibiting { overflow: hidden; }
   .cards { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
-  #hero { min-height: 0; padding-bottom: 2rem; align-content: end; }
-  #hero::after { background: linear-gradient(0deg, var(--void) 0%, var(--void) 46%, rgba(5, 10, 8, .5) 72%, rgba(5, 10, 8, .15) 100%); }
-  #hero::before { mask-image: none; -webkit-mask-image: none; }
-  .herotext { padding-top: 38vh; }
-  .heroboard svg { left: 62%; top: 24%; height: auto; width: 62%; min-width: 250px; transform: translate(-50%, -50%) rotate(72deg); }
-  .plate { position: static; margin-top: 2rem; }
+  .herosticky { padding-bottom: 1rem; align-content: end; min-height: 0; }
+  .herosticky::after { background: linear-gradient(0deg, var(--void) 0%, var(--void) 52%, rgba(5, 10, 8, .55) 70%, rgba(5, 10, 8, .1) 100%); }
+  .herosticky::before { mask-image: none; -webkit-mask-image: none; }
+  .heroboard svg { left: 50%; top: 21%; width: 96vw; height: 40%; }
+  .heroctl { position: relative; right: auto; bottom: auto; justify-items: start; max-width: none; margin: .7rem clamp(1rem, 4vw, 2.5rem) 0; } .herolabels { display: none; } .herobtns { justify-content: flex-start; }
+  .heroacts { gap: .45rem; } #hero .drop { padding-block: .5rem; } .heroacts .ghost { padding-block: .5rem; }
+  #hero .subhead { margin-bottom: 1.2rem; } #hero .urlform { margin-top: 1rem; }
+  .plate { position: relative; margin-top: .8rem; bottom: auto; font-size: .76rem; }
   .urlrow { flex-direction: column; }
   .focus { position: static; width: auto; max-height: none; margin-top: .6rem; }
   .readout { position: static; margin: .5rem 0 0; text-shadow: none; }
@@ -210,6 +230,7 @@ html.exhibiting { overflow: hidden; }
   .excaption { grid-column: 1; grid-row: 2; padding: 1.2rem 1.2rem .4rem; }
   .exbar { grid-column: 1; grid-row: 3; padding: .8rem 1.2rem 1.4rem; }
 }
+@media (max-width: 860px) and (max-height: 800px) { .plate { display: none; } #hero .drop span { display: none; } #hero h1 { font-size: 2rem; } #hero .subhead { font-size: 1rem; margin: .8rem 0 .9rem; } .herohint { display: none; } }
 @media (max-width: 520px) {
   .card, .card:hover { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
   .heroacts > * { flex: 1 1 100%; }

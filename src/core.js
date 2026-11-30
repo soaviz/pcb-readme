@@ -563,7 +563,7 @@ export function renderSVG(b, o = {}) {
   const zonePts = b.zones.reduce((a, z) => a + z.pts.length, 0);
   const cuLayer = (name) => {
     const cls = name === 'F.Cu' ? 'fcu' : name === 'B.Cu' ? 'bcu' : 'icu';
-    const parts = [`<g class="lay ${cls}" data-layer="${name}">`];
+    const parts = [`<g class="lay ${cls}" data-layer="${esc(name)}">`];
     if (zonePts <= zoneBudget) for (const z of b.zones) if (z.layer === name) parts.push(`<path class="zone" d="M${z.pts.map((p) => R(p[0]) + ' ' + R(p[1])).join('L')}Z"/>`);
     const byW = new Map();
     for (const s of b.segs) if (s.layer === name) { const k = R(s.w); byW.set(k, (byW.get(k) || '') + `M${R(s.a[0])} ${R(s.a[1])}L${R(s.b[0])} ${R(s.b[1])}`); }

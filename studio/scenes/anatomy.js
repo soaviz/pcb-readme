@@ -1,6 +1,6 @@
 // Scene B, Circuit Anatomy. The copper layers of the board, pulled apart. Every plane is the viewer's own
 // drawing of that layer under an orthographic (affine) transform, so the geometry is exact and exports as SVG.
-import { createProjection, projectedBounds, splitBoardSvg, attachOrbit, displayHeight, svgToPng, h, button } from '../renderers/axo.js';
+import { createProjection, projectedBounds, splitBoardSvg, attachOrbit, displayHeight, svgToPng, escAttr, h, button } from '../renderers/axo.js';
 
 const EXTRA = { F: ['F.Pads', 'TH', 'Vias', 'Holes', 'F.Silk'], B: ['B.Pads', 'B.Silk'] };
 const HOME = { az: -32, el: 52, scale: 1 };
@@ -26,12 +26,15 @@ export async function mount(root, ctx) {
   const planeHtml = (l) => {
     const names = [l.name, ...(l.outer ? EXTRA[l.outer] : [])];
     const hits = parts.hits.filter((x) => (l.outer ? x.side === l.outer : false)).map((x) => x.html).join('');
-    return `<g class="plane pcb theme-${theme} side-${l.outer === 'B' ? 'B' : 'F'}" data-layer="${l.name}">${parts.outline}${names.map((n) => parts.groups[n] || '').join('')}<g class="hits">${hits}</g></g>`;
+    return `<g class="plane pcb theme-${theme} side-${l.outer === 'B' ? 'B' : 'F'}" data-layer="${escAttr(l.name)}">${parts.outline}${names.map((n) => parts.groups[n] || '').join('')}<g class="hits">${hits}</g></g>`;
   };
   svg.innerHTML = `${parts.style}<g class="flipper">${[...layers].reverse().map(planeHtml).join('')}</g>`;
   const flipper = svg.querySelector('.flipper');
   const planeEl = new Map([...svg.querySelectorAll('.plane')].map((g) => [g.dataset.layer, g]));
 
+  let lastOrder = '', calm = 0;
+  // While the view is being turned, zone fills and silkscreen are left out so each frame stays cheap. They return when it rests.
+  const moving = () => { svg.classList.add('moving'); clearTimeout(calm); calm = setTimeout(() => svg.classList.remove('moving'), 220); };
   const zOf = (i) => -displayHeight(i, layers.length, view.explode, 0, gap) * (view.flip ? -1 : 1);
   function apply() {
     const proj = createProjection({ az: view.az, el: view.el, pivot: [(x0 + x1) / 2, (y0 + y1) / 2] });
@@ -39,7 +42,8 @@ export async function mount(root, ctx) {
     layers.forEach((l, i) => { const g = planeEl.get(l.name); g.setAttribute('transform', proj.matrix(zs[i])); g.style.display = hidden.has(l.name) ? 'none' : ''; });
     // paint the far plane first
     const order = layers.map((l, i) => [l, zs[i]]).sort((a, b) => a[1] - b[1]);
-    for (const [l] of order) flipper.append(planeEl.get(l.name));
+    const sig = order.map(([l]) => l.index).join(',');
+    if (sig !== lastOrder) { lastOrder = sig; for (const [l] of order) flipper.append(planeEl.get(l.name)); }   // re-parenting is costly: only when the order changes
     flipper.setAttribute('transform', view.flip ? 'scale(-1 1)' : '');
     let [bx, by, bw, bh] = projectedBounds(proj, [x0 - 2, y0 - 2, x1 + 2, y1 + 2], [Math.min(...zs), Math.max(...zs)]);
     if (view.flip) bx = -(bx + bw);
@@ -74,7 +78,7 @@ export async function mount(root, ctx) {
     legend, h('p', { class: 'hint', text: st('anatNote', board.thickness) }));
 
   svg.addEventListener('click', (e) => { const hit = e.target.closest && e.target.closest('.hit'); if (hit) store.select(`component:${hit.dataset.fp}`, 'anatomy'); });
-  const detach = attachOrbit(stage, view, () => { stop(); apply(); });
+  const detach = attachOrbit(stage, view, () => { stop(); moving(); apply(); });
   function paint(s) {
     for (const x of svg.querySelectorAll('.hit.hl')) x.classList.remove('hl');
     for (const g of planeEl.values()) g.classList.remove('dim');
@@ -85,5 +89,5 @@ export async function mount(root, ctx) {
   const unsub = store.subscribe(paint);
   apply(); paint(store.getState());
   if (!ctx.perf.reduced) explodeTo(1);
-  return { resize: apply, pause: stop, dispose() { stop(); unsub(); detach(); } };
+  return { resize: apply, pause: stop, dispose() { stop(); clearTimeout(calm); unsub(); detach(); } };
 }

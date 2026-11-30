@@ -93,7 +93,7 @@ export function createScene(api) {
     const timers = [];
     const at = (ms, fn) => { const w = motion.wait(ms); w.finished.then((ok) => { if (ok && awake && awake.svg === svg) fn(); }); timers.push(w); };
     order.forEach((name, i) => {
-      const g = svg.querySelector(`g.lay[data-layer="${name}"]`);
+      const g = svg.querySelector(`g.lay[data-layer="${CSS.escape(name)}"]`);
       if (g) g.style.setProperty('--d', `${base + i * step}ms`);
       const l = layers.find((x) => x.name === name);
       at(base + i * step, () => setReadout(t('rdLayer')(name, l ? l.segments : 0)));

@@ -62,7 +62,7 @@
 /* axonometric scenes */
 .axo-stage { flex: 1; min-height: 0; touch-action: none; cursor: grab; outline-offset: -3px; } .axo-stage:active { cursor: grabbing; }
 .axo { width: 100%; height: 100%; display: block; } .axo .plane { transition: opacity .2s; } .axo .plane.dim { opacity: .14; } .axo.exploded .plane > .sub { fill-opacity: .86; }
-.axo .hit { cursor: pointer; }
+.axo .hit { cursor: pointer; } .axo.moving .zone, .axo.moving .silk { display: none; }
 .universe .block { cursor: pointer; } .universe .block polygon { fill: #13251d; stroke: #23936a; stroke-width: .05; stroke-linejoin: round; } .universe .block .t { fill: #1b3329; }
 .universe .block:hover .t { fill: #25493a; } .universe .block.near polygon { stroke: #2fbf88; fill: #173a2c; } .universe .block.sel polygon { fill: #5a4a1c; stroke: var(--gold); } .universe .block.sel .t { fill: #8a7230; }
 .universe .labels text { fill: var(--paper); text-anchor: middle; font-family: var(--sans); font-weight: 500; pointer-events: none; paint-order: stroke; stroke: #050a08; stroke-width: .25px; }
