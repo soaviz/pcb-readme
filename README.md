@@ -6,7 +6,9 @@ Every value is extracted from the board file. No AI model is used, nothing is in
 
 **[Open the live demo →](https://soaviz.github.io/pcb-readme/?sample=pico-ice)**
 
-[![pcb-readme showing the pico-ice board](docs/screenshot.png)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
+[![test](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml/badge.svg)](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1f8a63)](LICENSE) [![version 0.2.0](https://img.shields.io/badge/version-0.2.0-e2bd62)](CHANGELOG.md)
+
+[![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
 
 ## Why
 
@@ -132,6 +134,10 @@ This is version 0.2. It was built in two days with heavy use of AI coding tools.
 
 Issues and pull requests are welcome. If a board renders wrong, please open an issue with a link to the file.
 
+## Project documents
+
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
+
 ## Development
 
 ```bash
@@ -139,6 +145,7 @@ git clone https://github.com/soaviz/pcb-readme && cd pcb-readme
 npm test                 # 16 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
 python3 test/e2e.py      # optional: 76 browser checks at four screen widths (needs Playwright)
+BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 
 ## Credits
