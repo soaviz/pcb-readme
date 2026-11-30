@@ -39,6 +39,9 @@ label:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
 #embedCode { display: block; overflow-wrap: anywhere; color: #bdd0c2; font: .77rem/1.55 var(--mono); margin: .7rem 0; }
 .panel .readme { margin: 0 0 1.5rem; }
 @media (max-width: 680px) {
+  .brand, .top nav { white-space: nowrap; }
+  .top { padding-inline: .8rem; }
+  .top nav .ghost { padding: .45rem .52rem; font-size: .8rem; }
   .intro { grid-template-columns: 1fr; }
   .specimen img { height: 125px; }
 }
