@@ -28,12 +28,13 @@ export function componentBox(fp) {
 // Components that have pads, in natural reference order (C1, C2, C10 ...).
 export function components(board) {
   const out = [];
-  for (const fp of board.footprints) {
+  for (let index = 0; index < board.footprints.length; index++) {
+    const fp = board.footprints[index];
     if (!fp.pads.length || !fp.ref) continue;
     const nets = [...new Set(fp.pads.map((p) => p.net).filter((n) => n && n !== '0'))].sort(natural);
     out.push({
       ref: fp.ref, value: fp.val || '', footprint: fp.name || '', side: fp.side === 'B' ? 'B' : 'F',
-      pads: fp.pads.length, unconnected: fp.pads.filter((p) => !p.net).length, nets, box: componentBox(fp), fp,
+      pads: fp.pads.length, unconnected: fp.pads.filter((p) => !p.net).length, nets, box: componentBox(fp), fp, index,
     });
   }
   return out.sort((a, b) => natural(a.ref, b.ref));

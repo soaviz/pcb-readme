@@ -3,6 +3,7 @@
 import { renderSVG } from '../src/core.js';
 import { createCameraDirector } from './CameraDirector.js';
 import { tourStops, frameBox, layerPlanes } from './GeometryAdapter.js';
+import { createAmbient } from './ambient.js';
 
 const R = (v) => Math.round(v * 1000) / 1000;
 const HOLD = 5200;
@@ -79,25 +80,11 @@ export function openExhibition({ root, board, source, t, perf, motion, num, onCl
     if (!on) { token++; if (hold) { hold.cancel(); hold = null; } camera.cancel(); labels(); } else show(i, { instant: true });
   }
 
-  /* ambient sound: generated in the browser, nothing is downloaded. Starts only from the Sound button. */
-  function soundOn() {
-    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!AC || audio) return;
-    const ctx = new AC();
-    const master = ctx.createGain(); master.gain.value = 0;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
-    lp.connect(master); master.connect(ctx.destination);
-    const oscs = [[55, 'sine', 0.5], [82.41, 'sine', 0.3], [110.4, 'triangle', 0.12]].map(([f, type, g]) => {
-      const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
-      const gn = ctx.createGain(); gn.gain.value = g; o.connect(gn); gn.connect(lp); o.start(); return o;
-    });
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
-    const lg = ctx.createGain(); lg.gain.value = 0.015; lfo.connect(lg); lg.connect(master.gain); lfo.start();
-    master.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 2);
-    audio = { ctx, stop() { try { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.15); setTimeout(() => { for (const o of [...oscs, lfo]) o.stop(); ctx.close(); }, 500); } catch { /* already closed */ } } };
-  }
-  function soundOff() { if (audio) { audio.stop(); audio = null; } }
-  const onVis = () => { if (audio) (document.hidden ? audio.ctx.suspend() : audio.ctx.resume()); };
+  /* ambient sound: see viz/ambient.js. Starts only from the Sound button. */
+  const ambient = createAmbient();
+  const soundOn = () => { ambient.start(); audio = ambient.on ? ambient : null; };
+  const soundOff = () => { ambient.stop(); audio = null; };
+  const onVis = () => ambient.hidden(document.hidden);
 
   const controls = () => [...root.querySelectorAll('.exbar button')];
   function onKey(e) {

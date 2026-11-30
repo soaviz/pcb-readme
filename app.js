@@ -1,5 +1,6 @@
 import { createScene } from './viz/SceneController.js';
 import { initHero } from './viz/hero.js';
+import { createStudio } from './studio/bootstrap.js';
 import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -31,7 +32,7 @@ const I18N = {
     try: 'Digital hardware museum', jump: '',
     tryLede: 'Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.',
     sampleDl: 'Download a sample .kicad_pcb file to test the upload', openCard: 'Open exhibit', cardFacts: (l, p, v) => `${l} copper layers, ${p} components, ${v} vias`,
-    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', explode: 'Pull layers apart',
+    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', modeStudio: 'Studio', explode: 'Pull layers apart',
     keys: 'Keys on the board view: arrows pan, + and - zoom, 0 fits, period and comma step through components, Escape releases.',
     rdOutline: (w, h) => `Outline, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, ${pl(n, 'track segment')}`, rdParts: (c, p, v) => `${pl(c, 'component')}, ${pl(p, 'pad')}, ${pl(v, 'via')}`, rdSilk: 'Silkscreen', rdReady: 'Select a component to focus on it.',
     fFront: 'Front side', fBack: 'Back side', fRelease: 'Release', fValue: 'Value', fPackage: 'Footprint', fPads: 'Pads', fNets: 'Nets', fNetsLabel: 'Nets on this component',
@@ -91,7 +92,7 @@ const I18N = {
     try: '디지털 하드웨어 뮤지엄', jump: '',
     tryLede: '오픈 하드웨어 보드 여섯 점입니다. 모두 각자의 설계 파일에서 그렸습니다. 하나를 열면 이 화면에서 바로 깨어납니다.',
     sampleDl: '업로드 테스트용 샘플 .kicad_pcb 파일 받기', openCard: '전시 열기', cardFacts: (l, p, v) => `구리 ${l}층, 부품 ${p}개, 비아 ${v}개`,
-    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', explode: '레이어 분리',
+    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', modeStudio: '스튜디오', explode: '레이어 분리',
     keys: '보드 화면 단축키: 방향키 이동, +와 - 확대·축소, 0 전체 보기, 마침표와 쉼표로 부품 이동, Esc로 선택 해제.',
     rdOutline: (w, h) => `외곽선, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, 배선 구간 ${n}개`, rdParts: (c, p, v) => `부품 ${c}개, 패드 ${p}개, 비아 ${v}개`, rdSilk: '실크스크린', rdReady: '부품을 선택하면 가까이 보여 줍니다.',
     fFront: '앞면', fBack: '뒷면', fRelease: '선택 해제', fValue: '값', fPackage: '풋프린트', fPads: '패드', fNets: '넷', fNetsLabel: '이 부품에 연결된 넷',
@@ -161,13 +162,13 @@ const state = {
   lang: params.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en'),
   theme: params.get('theme') === 'layers' ? 'layers' : 'real',
   side: params.get('side') === 'B' ? 'B' : 'F',
-  mode: (() => { const m = params.get('mode'); if (m === 'engineering' || m === 'immersive') return m; try { return localStorage.getItem('pcb-readme:mode') === 'engineering' ? 'engineering' : 'immersive'; } catch { return 'immersive'; } })(),
+  mode: (() => { const m = params.get('mode'); if (m === 'engineering' || m === 'immersive' || m === 'studio') return m; try { return localStorage.getItem('pcb-readme:mode') === 'engineering' ? 'engineering' : 'immersive'; } catch { return 'immersive'; } })(),
   board: null, other: null, view: 'A', sample: null, link: '', source: { kind: 'local' }, consent: { publicListing: false, aiTraining: false }, retry: null, titleEdited: false, hidden: new Set(), vb: null, vb0: null,
 };
 if (!I18N[state.lang]) state.lang = 'en';
 const t = (k) => I18N[state.lang][k] ?? I18N.en[k] ?? k;
 const cur = () => (state.view === 'B' && state.other ? state.other : state.board);
-let scene = null;
+let scene = null, studio = null;
 
 /* ---------- small helpers ---------- */
 let toastTimer;
@@ -212,6 +213,7 @@ function applyLang() {
   renderPlate();
   if (state.board) { renderPanel(); renderLayerBar(); }
   if (scene) scene.onLang();
+  if (studio) studio.onLang();
 }
 
 /* ---------- loading ---------- */
@@ -368,14 +370,16 @@ async function show(text, meta) {
   $('#title').value = board.title;
   document.title = `${board.title} · pcb-readme`;
   const keep = new URLSearchParams(meta.query || '');
-  for (const k of ['cta', 'lang', 'vs']) if (params.get(k)) keep.set(k, params.get(k));
+  for (const k of ['cta', 'lang', 'vs', 'scene']) if (params.get(k)) keep.set(k, params.get(k));
+  if (state.mode === 'studio') keep.set('mode', 'studio');
   history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   mount();
   renderLayerBar();
   renderPanel();
   window.scrollTo(0, 0);
   scene.onBoard();
-  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); scene.refreshIdentity(); } } catch { /* hash is optional */ }
+  studio.onBoard();
+  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); scene.refreshIdentity(); studio.onBoard(); } } catch { /* hash is optional */ }
 }
 
 /* ---------- viewer ---------- */
@@ -497,7 +501,7 @@ function setupViewer() {
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const hit = el && el.closest && el.closest('.hit');
       highlight(hit ? [hit.dataset.ref] : [], true);
-      scene.onPick(hit ? hit.dataset.ref : null);
+      scene.onPick(hit ? hit.dataset.ref : null, hit ? { index: Number(hit.dataset.fp) } : undefined);
     }
   };
   stage.addEventListener('pointerup', up);
@@ -625,6 +629,7 @@ function setOther(text, title) {
   if (title && !/\.kicad_pcb$/i.test(title)) state.other.title = title;
   if (state.other.title === state.board.title) state.other.title += ' (B)';
   renderCompare();
+  if (studio) studio.onOther();
 }
 const repoSlug = () => (state.source.repository || '').replace(/^https:\/\/github\.com\//, '');
 function sourceLine() {
@@ -751,7 +756,17 @@ function init() {
   scene = createScene({
     $, $$, state, t, cur, highlight, download, toast, num, slug,
     view: { get: () => state.vb, set: (vb) => { state.vb = vb; applyView(); }, home: () => state.vb0 },
+    onFocus: (index) => { if (studio && studio.model) studio.store.select(index === null ? null : `component:${index}`, 'immersive'); },
+    onStudio: (on) => { if (!studio) return; if (on && state.board) { if (!studio.active) studio.open(studioScene); } else studio.close(); },
   });
+  let studioScene = params.get('scene') || undefined;
+  const setUrl = (k, v) => { const q = new URLSearchParams(location.search); if (v) q.set(k, v); else q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '')); };
+  studio = createStudio({
+    root: $('#studio'), state, num, slug, perf: scene.perf, motion: scene.motion, renderSVG, download, toast, passport, fileText, setOther,
+    setMode: (m) => scene.setMode(m), focusIndex: () => scene.focusIndex,
+    onScene: (id) => { studioScene = id; setUrl('scene', id); setUrl('mode', 'studio'); },
+  });
+  for (const b of $$('[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== 'studio' && b.dataset.mode !== 'exhibition') { setUrl('mode', null); setUrl('scene', null); } });
   applyLang();
   initHero({ el: $('#heroBoard'), section: $('#hero'), perf: scene.perf, src: 'assets/hero/pico-ice.svg' });
   $('#explore').onclick = () => openSample(GALLERY[0]);
@@ -763,6 +778,7 @@ function init() {
   addEventListener('drop', (e) => openFile(e.dataTransfer.files[0]));
   $('#urlform').onsubmit = (e) => { e.preventDefault(); if ($('#url').value.trim()) openUrl($('#url').value); };
   $('#back').onclick = () => {
+    studio.close();
     scene.onLeave();
     state.board = null;
     $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false;
@@ -772,7 +788,7 @@ function init() {
     for (const k of ['cta', 'lang']) if (params.get(k)) keep.set(k, params.get(k));
     history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   };
-  $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; state.titleEdited = true; refreshPreview(); scene.refreshIdentity(); };
+  $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; state.titleEdited = true; refreshPreview(); scene.refreshIdentity(); studio.onPassportChange(); };
   for (const b of $$('[data-side]')) b.onclick = () => { state.side = b.dataset.side; $$('[data-side]').forEach((x) => x.classList.toggle('on', x === b)); state.vb = null; mount(); };
   for (const b of $$('[data-theme]')) b.onclick = () => { state.theme = b.dataset.theme; $$('[data-theme]').forEach((x) => x.classList.toggle('on', x === b)); mount(); };
   $$('[data-side]').forEach((x) => x.classList.toggle('on', x.dataset.side === state.side));
@@ -790,8 +806,8 @@ function init() {
   for (const b of $$('[data-export]')) b.onclick = () => download(b.dataset.export === 'BOM.csv' ? `${slug(state.board.title)}-bom.csv` : b.dataset.export, fileText(b.dataset.export), MIME[b.dataset.export] || 'text/markdown');
   $('#dlZip').onclick = () => download(`${slug(state.board.title)}-hardware-passport.zip`, makeZip([...EXPORTS.map((n) => ({ name: n, data: fileText(n) })), { name: 'board.svg', data: renderSVG(state.board, { theme: state.theme, width: 1200 }) }]));
   for (const b of $$('[data-card]')) b.onclick = async () => { try { download(`${slug(state.board.title)}-${b.dataset.card}.png`, await cardPng(b.dataset.card)); } catch (e) { toast(e.message, true); } };
-  $('#cPublic').onchange = (e) => { state.consent.publicListing = e.target.checked; refreshPreview(); };
-  $('#cTrain').onchange = (e) => { state.consent.aiTraining = e.target.checked; refreshPreview(); };
+  $('#cPublic').onchange = (e) => { state.consent.publicListing = e.target.checked; refreshPreview(); studio.onPassportChange(); };
+  $('#cTrain').onchange = (e) => { state.consent.aiTraining = e.target.checked; refreshPreview(); studio.onPassportChange(); };
   $('#previewSel').onchange = refreshPreview;
   $('#previewSel').onclick = (e) => e.stopPropagation();
   $('#retry').onclick = () => { const r = state.retry; if (r) r(); };

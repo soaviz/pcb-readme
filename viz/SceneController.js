@@ -9,7 +9,7 @@ import { components, frameBox, layerPlanes } from './GeometryAdapter.js';
 import { makeIdentityCard, IDENTITY_SIZE } from './identity-card.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const MODES = ['immersive', 'engineering'];
+const MODES = ['immersive', 'engineering', 'studio'];
 const R = (v) => Math.round(v * 1000) / 1000;
 
 export function createScene(api) {
@@ -20,7 +20,7 @@ export function createScene(api) {
 
   let current = null;            // board the overlays were built for
   let comps = [], byRef = new Map();
-  let focusRef = null, netName = null, showAllNets = false;
+  let focusRef = null, focusComp = null, netName = null, showAllNets = false;
   let awake = null;              // running awakening: { timers: [], svg }
   let exploded = null, exhibit = null, idUrl = null, idTimer = 0;
 
@@ -114,7 +114,7 @@ export function createScene(api) {
   /* ---------- Component Focus ---------- */
   function renderFocus() {
     const box = $('#focus');
-    const c = byRef.get(focusRef);
+    const c = focusComp;
     box.hidden = !c;
     if (!c) { box.replaceChildren(); return; }
     const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -144,12 +144,14 @@ export function createScene(api) {
     box.replaceChildren(head, facts, nets, info, h('p', 'fnote', t('fNote')), nav);
   }
 
-  function focus(ref, { fly = true, scroll = false } = {}) {
-    const c = byRef.get(ref);
+  // `index` (position of the footprint in the file) picks the exact part when several share a reference.
+  function focus(ref, { fly = true, scroll = false, index = null } = {}) {
+    const c = (index !== null && comps.find((x) => x.index === index)) || byRef.get(ref);
     if (!c || !interactive()) return;
     finishAwaken();
-    if (ref !== focusRef) showAllNets = false;
-    focusRef = ref; netName = null;
+    if (c !== focusComp) showAllNets = false;
+    focusRef = c.ref; focusComp = c; netName = null;
+    if (api.onFocus) api.onFocus(c.index);
     api.highlight([ref]);
     drawSpot(c);
     renderFocus();
@@ -158,9 +160,11 @@ export function createScene(api) {
     if (scroll) $('#stage').scrollIntoView({ block: 'nearest', behavior: perf.reduced ? 'auto' : 'smooth' });
     if (fly) camera.flyTo(frame(c.box, 3.2), { duration: 850 });
   }
-  function release({ fly = true } = {}) {
+  // keepSelection: the shared selection survives (used when the person moves on to the studio with a part in focus).
+  function release({ fly = true, keepSelection = false } = {}) {
     if (!focusRef) return;
-    focusRef = null; netName = null;
+    focusRef = null; focusComp = null; netName = null;
+    if (api.onFocus && !keepSelection) api.onFocus(null);
     clearViz();
     renderFocus();
     api.highlight([]);
@@ -170,19 +174,20 @@ export function createScene(api) {
   }
   function step(dir) {
     if (!comps.length || !interactive()) return;
-    const i = focusRef ? comps.findIndex((c) => c.ref === focusRef) : (dir > 0 ? -1 : 0);
-    focus(comps[(i + dir + comps.length) % comps.length].ref);
+    const i = focusComp ? comps.indexOf(focusComp) : (dir > 0 ? -1 : 0);
+    const next = comps[(i + dir + comps.length) % comps.length];
+    focus(next.ref, { index: next.index });
   }
 
   /* ---------- Net Pulse (lazy) ---------- */
   async function showNet(name) {
-    const c = byRef.get(focusRef);
+    const c = focusComp;
     if (!c) return;
     netName = name;
     for (const b of $$('#focus .net[data-net]')) b.setAttribute('aria-pressed', String(b.dataset.net === name));
     if (!name) { drawSpot(c); $('#netInfo').textContent = t('fPick'); camera.flyTo(frame(c.box, 3.2), { duration: 700 }); return; }
     const mod = await import('./net-pulse.js');
-    if (netName !== name || focusRef !== c.ref) return;
+    if (netName !== name || focusComp !== c) return;
     const wave = mod.drawNetPulse({ layer: vizLayer(), board: board(), net: name, from: c.ref, side: state.side, perf });
     vizLayer().append(el('path', { class: 'ring', d: holeOf(c) }));
     $('#netInfo').textContent = t('fNetInfo')(name, wave.counts);
@@ -266,14 +271,15 @@ export function createScene(api) {
     for (const m of MODES) sec.classList.toggle('mode-' + m, state.mode === m);
     for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === (exhibit ? 'exhibition' : state.mode)));
     $('#explode').hidden = !immersive();
+    if (api.onStudio) api.onStudio(state.mode === 'studio');
   }
   function setMode(mode) {
     if (mode === 'exhibition') { openExhibition(); return; }
     if (!MODES.includes(mode) || mode === state.mode) { applyMode(); return; }
     state.mode = mode;
-    try { localStorage.setItem('pcb-readme:mode', mode); } catch { /* storage is optional */ }
+    if (mode !== 'studio') { try { localStorage.setItem('pcb-readme:mode', mode); } catch { /* storage is optional */ } }
     toggleExplode(false);
-    if (mode === 'engineering') { finishAwaken(); release({ fly: false }); camera.cancel(); setReadout(''); }
+    if (mode !== 'immersive') { finishAwaken(); release({ fly: false, keepSelection: mode === 'studio' }); camera.cancel(); setReadout(''); }
     applyMode();
     if (mode === 'immersive' && state.board) awaken();
   }
@@ -284,12 +290,12 @@ export function createScene(api) {
     if (awake) { for (const w of awake.timers) w.cancel(); awake = null; } // the SVG was replaced; nothing left to animate
     if (b !== current) {
       current = b; comps = b ? components(b) : []; byRef = new Map(comps.map((c) => [c.ref, c]));
-      focusRef = null; netName = null; renderFocus();
+      focusRef = null; focusComp = null; netName = null; renderFocus();
       delete $('#stage').dataset.focus;
     }
     if (exploded) { toggleExplode(false); }
-    if (focusRef && interactive()) { const c = byRef.get(focusRef); drawSpot(c); api.highlight([focusRef]); if (netName) showNet(netName); }
-    else if (focusRef) { focusRef = null; netName = null; renderFocus(); }
+    if (focusComp && interactive()) { drawSpot(focusComp); api.highlight([focusRef]); if (netName) showNet(netName); }
+    else if (focusRef) { focusRef = null; focusComp = null; netName = null; renderFocus(); }
     if (!awake && $('#stage').dataset.awake !== 'done') $('#stage').dataset.awake = 'done';
   }
   function onBoard() {
@@ -305,7 +311,7 @@ export function createScene(api) {
   function onLeave() {
     finishAwaken(); camera.cancel(); toggleExplode(false);
     if (exhibit) exhibit.close();
-    focusRef = null; netName = null; current = null; renderFocus(); setReadout('');
+    focusRef = null; focusComp = null; netName = null; current = null; renderFocus(); setReadout('');
   }
   function onLang() {
     if (!state.board) return;
@@ -331,5 +337,5 @@ export function createScene(api) {
   perf.onChange(() => { if (perf.reduced) finishAwaken(); });
   applyMode();
 
-  return { perf, motion, camera, interaction, onMount, onBoard, onPick, onLeave, onLang, setMode, focus, release, refreshIdentity, awaken, finishAwaken };
+  return { get focusIndex() { return focusComp ? focusComp.index : null; }, perf, motion, camera, interaction, onMount, onBoard, onPick, onLeave, onLang, setMode, focus, release, refreshIdentity, awaken, finishAwaken };
 }

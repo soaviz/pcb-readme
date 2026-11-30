@@ -614,14 +614,15 @@ export function renderSVG(b, o = {}) {
 
   if (o.interactive) {
     const hits = ['<g class="hits">'];
-    for (const fp of b.footprints) {
+    for (let fi = 0; fi < b.footprints.length; fi++) {
+      const fp = b.footprints[fi];
       if (!fp.pads.length) continue;
       let a = Infinity, c = Infinity, d = -Infinity, e = -Infinity;
       for (const p of fp.pads) {
         const m = Math.max(p.w, p.h) / 2;
         a = Math.min(a, p.x - m); c = Math.min(c, p.y - m); d = Math.max(d, p.x + m); e = Math.max(e, p.y + m);
       }
-      hits.push(`<rect class="hit" data-ref="${esc(fp.ref)}" data-val="${esc(fp.val)}" data-pkg="${esc(fp.name)}" data-side="${fp.side}" x="${R(a - 0.2)}" y="${R(c - 0.2)}" width="${R(d - a + 0.4)}" height="${R(e - c + 0.4)}" rx=".2" transform="${fpT(fp)}"/>`);
+      hits.push(`<rect class="hit" data-fp="${fi}" data-ref="${esc(fp.ref)}" data-val="${esc(fp.val)}" data-pkg="${esc(fp.name)}" data-side="${fp.side}" x="${R(a - 0.2)}" y="${R(c - 0.2)}" width="${R(d - a + 0.4)}" height="${R(e - c + 0.4)}" rx=".2" transform="${fpT(fp)}"/>`);
     }
     hits.push('</g>');
     out.push(hits.join(''));
