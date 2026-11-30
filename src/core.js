@@ -214,8 +214,12 @@ function readPad(l) {
     front: both || cu.includes('F.Cu'), back: both || cu.includes('B.Cu'),
     rr: rr ? f(rr[1]) : 0.25,
     net: net ? (net[2] ?? net[1] ?? '') : '',
+    netRaw: net ? net.slice(1).map(String) : null,
   };
 }
+
+// Identifier the file itself gives an object: (uuid ...) in KiCad 6 and later, (tstamp ...) before that.
+const sourceId = (l) => { const u = kid(l, 'uuid') || kid(l, 'tstamp'); return u && u[1] ? String(u[1]) : null; };
 
 function readFootprint(l) {
   const at = kid(l, 'at') || [];
@@ -225,6 +229,7 @@ function readFootprint(l) {
     x: f(at[1]), y: f(at[2]), rot: f(at[3]),
     side: layer.startsWith('B') ? 'B' : 'F',
     ref: '', val: '', pads: [], g: [], texts: [], attr: [],
+    uuid: sourceId(l),
   };
   const pendingTexts = [];
   for (const c of l) {
@@ -285,19 +290,28 @@ export function loadBoard(text, meta = {}) {
   // Tracks and vias name their net by number (KiCad 5 to 8) or by name (newer files). Both resolve to the name.
   const netIds = new Map();
   const netRef = (l) => { const n = kid(l, 'net'); return n ? String(n[1] ?? '') : ''; };
+  const netRaw = (l) => { const n = kid(l, 'net'); return n ? n.slice(1).map(String) : null; };
   for (const c of root) {
     if (!Array.isArray(c)) continue;
     const k = c[0];
     if (k === 'footprint' || k === 'module') b.footprints.push(readFootprint(c));
     else if (k === 'segment') {
       const a = xy(c, 'start'), e = xy(c, 'end');
-      if (a && e) b.segs.push({ a, b: e, w: strokeW(c, 0.2), layer: layerOf(c), net: netRef(c) });
+      if (a && e) b.segs.push({ a, b: e, w: strokeW(c, 0.2), layer: layerOf(c), net: netRef(c), netRaw: netRaw(c), uuid: sourceId(c), widthDefault: !kid(c, 'width') });
     } else if (k === 'arc') {
       const a = xy(c, 'start'), m = xy(c, 'mid'), e = xy(c, 'end');
-      if (a && m && e) b.arcs.push({ a, m, b: e, w: strokeW(c, 0.2), layer: layerOf(c), net: netRef(c) });
+      if (a && m && e) b.arcs.push({ a, m, b: e, w: strokeW(c, 0.2), layer: layerOf(c), net: netRef(c), netRaw: netRaw(c), uuid: sourceId(c), widthDefault: !kid(c, 'width') });
     } else if (k === 'via') {
       const at = kid(c, 'at') || [];
-      b.vias.push({ x: f(at[1]), y: f(at[2]), size: f((kid(c, 'size') || [])[1]) || 0.6, drill: f((kid(c, 'drill') || [])[1]) || 0.3, net: netRef(c) });
+      const vl = (kid(c, 'layers') || []).slice(1).filter((x) => typeof x === 'string');
+      const vt = kid(c, 'type');
+      b.vias.push({
+        x: f(at[1]), y: f(at[2]), size: f((kid(c, 'size') || [])[1]) || 0.6, drill: f((kid(c, 'drill') || [])[1]) || 0.3, net: netRef(c),
+        netRaw: netRaw(c), uuid: sourceId(c), sizeDefault: !kid(c, 'size'), drillDefault: !kid(c, 'drill'),
+        // Raw type token as written: "blind", "micro" (KiCad <= 8 put it right after "via"), or (type ...). Absent means the file states none.
+        typeRaw: typeof c[1] === 'string' ? c[1] : (vt && vt[1] ? String(vt[1]) : null),
+        layers: vl.length ? vl : null,
+      });
     } else if (k === 'net') {
       const name = c[2] ?? c[1];
       if (c.length > 2) netIds.set(String(c[1]), c[2]);
@@ -319,7 +333,17 @@ export function loadBoard(text, meta = {}) {
       }
     }
   }
-  for (const list of [b.segs, b.arcs, b.vias]) for (const s of list) s.net = netIds.has(s.net) ? netIds.get(s.net) : (/^\d+$/.test(s.net) ? '' : s.net);
+  // A lone token is a net number when the file declares numbered nets, and a literal name otherwise.
+  // A number the file never declared cannot be resolved: it is kept in netRaw and flagged, never guessed.
+  b.netTable = netIds.size > 0;
+  const resolveNet = (o, token) => {
+    if (token === '' || token == null) return '';
+    if (netIds.has(token)) return netIds.get(token);
+    if (b.netTable && /^\d+$/.test(token)) { o.netUnresolved = true; return ''; }
+    return token;
+  };
+  for (const list of [b.segs, b.arcs, b.vias]) for (const s of list) s.net = resolveNet(s, s.net);
+  for (const fp of b.footprints) for (const p of fp.pads) if (p.netRaw && p.netRaw.length === 1) p.net = resolveNet(p, p.netRaw[0]);
   if (!b.nets.size) {
     for (const fp of b.footprints) for (const p of fp.pads) if (p.net && p.net !== '0') b.nets.add(p.net);
   }
