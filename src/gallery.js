@@ -1,0 +1,21 @@
+const GH = 'https://github.com/';
+export const GALLERY = [
+  { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai', note: { en: 'RP2040 + iCE40 FPGA dev board', ko: 'RP2040 + iCE40 FPGA 개발 보드' }, facts: [4, 97, 189],
+    file: 'examples/pico-ice/pico-ice.kicad_pcb', repo: GH + 'tinyvision-ai-inc/pico-ice', src: GH + 'tinyvision-ai-inc/pico-ice/blob/main/Board/Rev3/pico-ice.kicad_pcb',
+    license: { name: 'MIT', url: GH + 'tinyvision-ai-inc/pico-ice/blob/main/LICENSE' }, vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
+  { id: 'hackrf-one', title: 'HackRF One', by: 'Great Scott Gadgets', note: { en: 'Software defined radio', ko: '소프트웨어 정의 라디오' }, facts: [4, 418, 498],
+    repo: GH + 'greatscottgadgets/hackrf', src: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb',
+    license: { name: 'CERN-OHL-P v2 (stated in the board file)', url: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb' } },
+  { id: 'rp2040-stamp', title: 'RP2040 Stamp', by: 'Solder Party', note: { en: '25 mm microcontroller module', ko: '25 mm 마이크로컨트롤러 모듈' }, facts: [4, 38, 81],
+    repo: GH + 'solderparty/rp2040_stamp_hw', src: GH + 'solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb',
+    license: { name: 'CERN OHL v1.2', url: GH + 'solderparty/rp2040_stamp_hw/blob/main/LICENSE.md' } },
+  { id: 'corne', title: 'Corne keyboard', by: 'foostan', note: { en: 'Split keyboard, panel of two halves', ko: '분리형 키보드, 좌우 패널' }, facts: [2, 178, 452],
+    repo: GH + 'foostan/crkbd', src: GH + 'foostan/crkbd/blob/main/pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb',
+    license: { name: 'MIT and CC BY 4.0 (two licence files)', url: GH + 'foostan/crkbd' } },
+  { id: 'helios', title: 'Helios', by: '0xCB', note: { en: 'RP2040 controller for keyboards', ko: '키보드용 RP2040 컨트롤러' }, facts: [4, 56, 118],
+    repo: GH + '0xCB-dev/0xCB-Helios', src: GH + '0xCB-dev/0xCB-Helios/blob/main/rev1.0/helios.kicad_pcb',
+    license: { name: 'CERN-OHL-S v2', url: GH + '0xCB-dev/0xCB-Helios/blob/main/LICENSE.svg' } },
+  { id: 'rgb-oled', title: 'RGB OLED Pmod', by: 'arturo182', note: { en: 'A small 2-layer display board', ko: '작은 2층 디스플레이 보드' }, facts: [2, 12, 9],
+    repo: GH + 'arturo182/pmod_rgb_oled_0.95in', src: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/rgb_oled_0.95in.kicad_pcb',
+    license: { name: 'CERN OHL v1.2', url: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/LICENSE' } },
+];
