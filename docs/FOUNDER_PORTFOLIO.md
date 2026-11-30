@@ -30,6 +30,17 @@ Each item works on the live site today and is covered by a test.
 - Gallery of six open hardware boards with source and licence
 - Command-line tool, English and Korean interface
 
+## In preview, not released
+
+On the branch `feat/circuit-awakening-studio`. It is not on the live site, and merging it is a separate decision.
+
+- Studio mode: ten scenes over one board with one shared selection and inspector. Graph of components and nets, separated copper layers, a part traced to its exact lines in `hardware.json`, track and placement differences between two revisions, a density map, vias one at a time, a reproducible picture of the board, and a guided run
+- A data layer under it (`src/intelligence/`) that gives every part, net, via and layer an id, states what each file can and cannot support, and labels each value as read from the file, computed, not in the file or illustrative
+- A landing board that comes apart on scroll, generated from the bundled sample
+- No dependency, upload, login or analytics was added
+
+Decisions I made here: build angled views with SVG transforms instead of adding a 3D library; refuse labels that imply electrical behaviour; report the two scenes that miss 60 frames per second on the largest sample board instead of hiding them. Documents: [STUDIO.md](STUDIO.md), [QA_REPORT.md](QA_REPORT.md).
+
 ## Technical structure
 
 One input, several outputs, no server. `src/core.js` parses the S-expression format, builds a board model and renders SVG as text. `src/passport.js` turns the model into the passport files. The browser app, the command-line tool and the tests import the same two modules. Details are in [ARCHITECTURE.md](../ARCHITECTURE.md).
@@ -68,6 +79,16 @@ Results as of 2026-12-01. Commands are in the README.
 | Statistics | Track count, via count and track length match an independent count of the sample file | Unit test |
 | Offline bundle | Sample, comparison and local files work with the network blocked | Local |
 
+The table above is version 0.2.0 on the live site. The preview branch, measured on 2026-11-30 (UTC):
+
+| Check | Result | Where it ran |
+| --- | --- | --- |
+| Unit tests | 39 of 39 pass | Local |
+| Application browser checks | 135 of 135 pass on Chromium 153 and on Playwright WebKit 26.6 | Local |
+| Studio browser checks | 123 of 123 pass on both engines | Local |
+| Six gallery boards through ten scenes | Pass on both engines | Local, board files served from local copies |
+| Frame time | Two of ten scenes fall below 60 frames per second on the largest sample board. Figures in [QA_REPORT.md](QA_REPORT.md) | Local, headless |
+
 Not verified:
 
 - Safari on macOS and Safari on an iPhone. The WebKit result above is Playwright's WebKit build on Linux, not Apple's browser.
@@ -93,7 +114,7 @@ The focus that I have not seen elsewhere is the combination: a provenance-carryi
 Targets, not promises. The full list is in [ROADMAP.md](../ROADMAP.md).
 
 - Days 1 to 30: fix bugs from real boards, read the licence in the title block, check KiCad 9 files, manual Safari and iPhone tests, GitHub Action
-- Days 31 to 60: read the schematic, passport format 0.2, visual revision comparison, an agent query interface
+- Days 31 to 60: read the schematic, passport format 0.2, release decision for the studio after device checks, an agent query interface
 - Days 61 to 90: opt-in gallery by pull request, a public proposal for auditable AI-training consent before any collection is built, first non-KiCad import
 
 ## How to check this document

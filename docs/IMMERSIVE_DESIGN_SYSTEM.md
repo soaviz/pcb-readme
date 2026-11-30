@@ -13,7 +13,7 @@ experience modes and the files they export. The engineering viewer keeps its own
 2. **One bold thing per screen.** On the landing page it is the board waking up. On the board page it is
    the board. Everything around it stays quiet.
 3. **Data and decoration are kept apart.** If a shape or number looks like engineering information, it is
-   read from the file. Motion that is only decoration (parallax, the slow push-in of the exhibition camera,
+   read from the file. Motion that is only decoration (the turn of the hero board, the slow push-in of the exhibition camera,
    the spacing of the layer stack) is named as such where it appears.
 4. **Nothing is inferred.** No voltage, current direction, signal timing, electrical behaviour or component
    function is shown or implied anywhere.
@@ -62,7 +62,7 @@ smaller size and a taller line height, set in `:lang(ko)`.
 ## Layout
 
 - The hero is full height and left aligned. The board stands on the right, tilted 17 degrees, and runs off
-  the top and bottom of the screen. Text never sits on unveiled copper.
+  the top and bottom of the screen. Scrolling turns it to an angled view and takes it apart. Text never sits on unveiled copper.
 - Sections are left aligned to one 1280 px column. The immersive board view widens to 1680 px so the stage
   can use the screen.
 - Corners are 4 px on controls and 2 px on the stage. Exhibits in the museum have no box at all: a hairline

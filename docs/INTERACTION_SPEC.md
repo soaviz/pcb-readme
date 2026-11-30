@@ -15,19 +15,20 @@ Status is given per feature. "Tested" means covered by `test/e2e.py` on Chromium
 | P1 | Net Pulse | Built, tested |
 | P1 | Layer stack (exploded layers) | Built, tested |
 | P1 | Exhibition Mode | Built, tested |
-| P2 | Hardware Galaxy relationship graph | Not built |
-| P2 | Advanced revision visualisation | Not built. The existing A/B comparison table is unchanged. |
+| P2 | Hardware Galaxy relationship graph across boards | Not built. The studio's Hardware Constellation is a graph inside one board. |
+| P2 | Advanced revision visualisation | Built and tested in the studio (Routing Awakening, Placement Evolution). The A/B comparison table is unchanged. See [STUDIO.md](STUDIO.md). |
 
 ## Landing page
 
-- The headline, subheading and four actions (Upload KiCad PCB, Paste GitHub URL, Explore a real board,
-  View on GitHub) are in the HTML and usable before any script or drawing loads.
-- The hero board is fetched afterwards (`assets/hero/pico-ice.svg`, 198 kB) and draws itself in: outline,
-  copper from the back layer to the front, then pads, then silkscreen. About 4 s.
+- The headline "Hardware, decoded.", the subheading and four actions (Upload KiCad PCB, Explore a board,
+  View on GitHub, Paste GitHub URL) are in the HTML and usable before any script or drawing loads.
+- The hero data is fetched afterwards (`assets/hero/pico-ice.hero.json`, 215 kB) and the board draws
+  itself in: outline, copper from the back layer to the front, then pads, then silkscreen. About 4 s.
+- Scrolling takes the board apart and scrolling back assembles it. A slider, a toggle and a reset do the
+  same. The wheel is not captured and the actions are never covered. Rules and limits:
+  [STUDIO.md, Landing hero](STUDIO.md#landing-hero).
 - A file dropped anywhere on the page opens at once, during the animation or after it.
-- Pointer movement shifts the board by at most 22 px (parallax). Only on the `full` tier with a fine
-  pointer. It is decoration.
-- Reduced motion: the finished board is shown immediately, with no parallax.
+- Reduced motion: the assembled board is shown still, and the toggle switches between the two end states.
 
 ## Modes
 

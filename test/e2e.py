@@ -38,6 +38,10 @@ async def overflow(pg):
 
 
 async def grab(pg, selector):
+    # Chrome silently drops a download when more than ten start in under a second from one page (measured:
+    # the eleventh of a burst never begins; with 300 ms between them none is dropped). A person cannot click
+    # that fast, so the harness paces itself instead of tripping the browser's limit.
+    await pg.wait_for_timeout(300)
     async with pg.expect_download() as d:
         await pg.click(selector)
     dl = await d.value
@@ -213,6 +217,9 @@ async def main():
         for _ in range(6):
             await pg.mouse.wheel(0, 260)
         await pg.wait_for_function("Number(document.querySelector('#heroBoard').dataset.progress) > 0.5")
+        # mouse.wheel returns before the browser has scrolled. Let every queued wheel land before the script
+        # sets a scroll position itself, or a late one moves the page after the jump (seen once in 70 runs).
+        await pg.evaluate("() => new Promise((done) => { let last = scrollY, same = 0; const t = setInterval(() => { if (scrollY === last) { if (++same >= 4) { clearInterval(t); done(); } } else { last = scrollY; same = 0; } }, 100); })")
         check('wheel down takes the board apart: layers separate and labels appear', await pg.evaluate(plane, 0) != await pg.evaluate(plane, 3) and await pg.get_attribute('#hero', 'data-explode') in ('mid', 'far') and await pg.evaluate("getComputedStyle(document.querySelector('.herolabels li')).opacity") != '0')
         check('the actions stay usable while the board is apart', await pg.is_visible('#explore') and await pg.is_visible('#drop') and await pg.evaluate("document.elementFromPoint(...(() => { const r = document.querySelector('#explore').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()).id") == 'explore')
         await pg.evaluate("scrollTo(0, document.querySelector('#hero').offsetHeight)")
@@ -225,8 +232,9 @@ async def main():
         await pg.wait_for_function("Math.abs(Number(document.querySelector('#heroBoard').dataset.progress) - 0.8) < 0.03")
         check('the slider drives the same explode value', await pg.get_attribute('#heroToggle', 'aria-pressed') == 'true')
         await pg.click('#heroReset')
-        await pg.wait_for_function("document.querySelector('#heroBoard').dataset.progress === '0.00'", timeout=8000)
+        await pg.wait_for_function("scrollY === 0 && document.querySelector('#heroBoard').dataset.progress === '0.00'", timeout=8000)
         check('reset view assembles the board', await pg.evaluate('scrollY') < 5)
+        check('after a smooth scroll back, every layer is exactly where it started', await pg.evaluate(plane, 0) == t_top0 and await pg.evaluate(plane, 3) == t_bot0 and await pg.get_attribute('#heroBoard svg', 'viewBox') == vb0)
         check('four primary actions are visible at once', all([await pg.is_visible(x) for x in ('#drop', '#explore', '#url', '#hero a[href*="github.com/soaviz/pcb-readme"]')]))
         await pg.set_input_files('#file', {'name': 'mine.kicad_pcb', 'mimeType': 'text/plain', 'buffer': SAMPLE})
         await pg.wait_for_selector('#stage svg')

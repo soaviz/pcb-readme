@@ -65,7 +65,10 @@ timestamp.
 - **Lazy loading.** `net-pulse.js`, `exploded.js` and `exhibition.js` are fetched with `import()` the first
   time they are used.
 - **The hero is generated, not drawn by hand.** `scripts/build-hero.js` renders the bundled board with
-  `renderSVG`. A unit test fails if `assets/hero/pico-ice.svg` differs from that output.
+  `renderSVG` and writes the static drawing and the per-layer data for the exploded view. A unit test
+  fails if either file differs from that output.
+- **The studio builds on this layer.** Its model, scenes and angled renderer are described in
+  [STUDIO.md](STUDIO.md).
 
 ## Data rules
 
@@ -78,7 +81,7 @@ timestamp.
 | Exhibition stops | components sorted by pad count |
 | Identity card bars | SHA-256 of the file text |
 
-Decoration that carries no data: hero parallax, the exhibition push-in, the tilt and spacing of the layer
+Decoration that carries no data: the hero's lift heights and view angle, the exhibition push-in, the tilt and spacing of the layer
 stack, fades.
 
 ## Performance

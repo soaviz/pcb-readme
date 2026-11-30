@@ -4,9 +4,16 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-Branch `feat/immersive-experience`. Not on the production site.
+Branches `feat/immersive-experience` and `feat/circuit-awakening-studio`. Not on the production site.
 
 ### Added
+- Studio mode with ten scenes over one board: Hardware Constellation, Circuit Anatomy, Physical to Intelligence, Routing Awakening, Placement Evolution, Circuit DNA, Circuit Universe, Routing Density, Via Journey and AI Hardware Exhibition. One selection and one inspector are shared by all scenes. `?mode=studio&scene=<id>`.
+- `src/intelligence/`: board-scoped entity ids, capabilities and limitations per file, provenance labels, JSON Pointer evidence into the real `hardware.json`, component and net graph, track comparison of two files, component matching, routing density grid, Circuit DNA.
+- Revision comparison on the board, using the bundled pico-ice Rev2 or any second local file.
+- Landing board that comes apart on scroll, with a slider, a toggle and a reset. Generated from the bundled board by `scripts/build-hero.js`.
+- The parser records ids, raw net tokens and via end layers. Undeclared net numbers are kept as unresolved.
+- Test fixtures for KiCad 5 syntax, named nets, two revisions and hostile strings. 15 more unit tests and a second browser suite, `test/e2e_studio.py`, with 123 checks.
+- Documents: `docs/STUDIO.md`, `docs/QA_REPORT.md`, `docs/RELEASE_NOTES_DRAFT.md`.
 - Immersive layer "Circuit Awakening" in `viz/`: landing hero drawn from the bundled board, awakening sequence on open, Component Focus, Net Pulse, layer stack, Exhibition Mode, Hardware Identity Card.
 - Three modes on the board page: Immersive, Engineering and Exhibition. Engineering is the 0.2.0 viewer.
 - `?mode=immersive|engineering` and `?motion=off|low|full` URL parameters.
@@ -15,9 +22,13 @@ Branch `feat/immersive-experience`. Not on the production site.
 - 8 unit tests and 47 browser checks for the new layer.
 
 ### Changed
+- Landing headline is now "Hardware, decoded." The actions are Upload KiCad PCB, Explore a board, View on GitHub and Paste GitHub URL.
+- Layer names from a board file are escaped in generated markup.
+- CI runs both browser suites on `main` and on `feat/**` branches.
 - Landing page: new headline, four primary actions, the gallery presented as a museum of six exhibits. All six boards, their repositories and licences are unchanged.
 - Picking a part scrolls the BOM inside its own table and no longer moves the page.
-- Downloaded blob URLs are kept for 60 seconds instead of 2, so a slow browser cannot lose a download.
+- Downloaded blob URLs are kept for 60 seconds instead of 2.
+- The landing board returns to exactly its assembled state after a smooth scroll back. A sub-pixel skip could leave it a fraction short.
 
 ### Unchanged
 - Passport format 0.1, every export, the command-line tool and all existing URLs. CLI output is byte-identical to 0.2.0 apart from the timestamp.

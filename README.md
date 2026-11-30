@@ -10,11 +10,19 @@ Every value is extracted from the board file. No AI model is used, nothing is in
 
 [![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
 
-## Immersive preview
+## Studio preview
 
-On the branch `feat/immersive-experience` the board wakes up when it opens, and you can focus on a part, light one of its nets, pull the copper layers apart or run an exhibition. Every shape and number still comes from the file. Details: [interaction spec](docs/INTERACTION_SPEC.md).
+On the branch `feat/circuit-awakening-studio`, not on the live site yet. The landing board comes apart as you scroll, and a new Studio mode shows one board in ten ways: as a graph, as separated copper layers, as the exact lines of its `hardware.json`, as a difference between two revisions, as a density map, one via at a time. Pick a part in one scene and it stays picked in the next. Every shape and number still comes from the file, and each scene says what it cannot know. Details: [studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md).
 
-![Immersive preview: the landing board draws itself, a part is focused, a net is lit, the layers are pulled apart](docs/media/immersive/demo.gif)
+![The landing board separates into copper layers and parts as the page scrolls](docs/media/studio/hero-explode.gif)
+
+| | |
+| --- | --- |
+| ![Hardware Constellation: components and nets as a graph](docs/media/studio/s01-constellation.png) | ![Circuit Anatomy: copper layers pulled apart](docs/media/studio/s02-anatomy.png) |
+| ![Physical to Intelligence: a part and its lines in hardware.json](docs/media/studio/s03-intelligence.png) | ![Routing Awakening: track difference between two revisions](docs/media/studio/s04-routing.png) |
+| ![Circuit Universe: the assembled board with a part in focus](docs/media/studio/s07-universe.png) | ![Routing Density: track length per square](docs/media/studio/s08-density.png) |
+
+The earlier immersive layer (awakening, Component Focus, Net Pulse, layer stack, Exhibition) is part of the same branch: [interaction spec](docs/INTERACTION_SPEC.md).
 
 ## Why
 
@@ -43,6 +51,11 @@ Each item below is covered by the tests in `test/`.
 | Engineering view | The plain viewer, with no decorative motion |
 | Exhibition mode | A fullscreen presentation that states values read from the file. Sound is off until you turn it on |
 | Hardware identity card | One card, PNG or SVG, with the board facts and the SHA-256 of the file as a bar strip |
+| Studio, ten scenes | Hardware Constellation, Circuit Anatomy, Physical to Intelligence, Routing Awakening, Placement Evolution, Circuit DNA, Circuit Universe, Routing Density, Via Journey, AI Hardware Exhibition. One selection and one inspector across all of them. See [docs/STUDIO.md](docs/STUDIO.md) |
+| Revision comparison on the board | Track pieces added, removed and unchanged between two files, and parts that moved, with the matching rule stated |
+| Landing board that comes apart | Scroll, a slider or a button separates the sample board into layers and parts, and puts it back |
+
+The last seven rows (from Immersive view down) are on the preview branches, not on the live site.
 
 ## Roadmap: not built
 
@@ -54,7 +67,8 @@ None of this exists yet. It is listed so nobody assumes it does.
 - Design rule checks or any electrical analysis
 - A GitHub Action that regenerates the files on every push
 - AI-written descriptions. If they are ever added, they will be labelled and kept apart from extracted facts.
-- A relationship graph across boards ("Hardware Galaxy") and revision comparison drawn on the board
+- A relationship graph across boards ("Hardware Galaxy"). The Constellation scene is a graph inside one board only.
+- Simulation of any kind. No scene shows current, voltage, heat or timing.
 
 ## Use it
 
@@ -147,15 +161,16 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 
 ## Project documents
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
 
 ## Development
 
 ```bash
 git clone https://github.com/soaviz/pcb-readme && cd pcb-readme
-npm test                 # 24 unit tests, no dependencies
+npm test                 # 39 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
-python3 test/e2e.py      # optional: 123 browser checks at four screen widths (needs Playwright)
+python3 test/e2e.py      # optional: 135 browser checks at four screen widths (needs Playwright)
+python3 test/e2e_studio.py           # 123 browser checks for the studio
 BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 

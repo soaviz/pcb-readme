@@ -66,7 +66,8 @@ export async function initHero({ el, section, perf, dataSrc, fallbackSrc, ui = {
 
   function render(progress) {
     const p = ease(clamp(progress));
-    if (Math.abs(p - shown) < 0.0005) return;
+    // Skip sub-pixel changes, but never at the two ends: the assembled and the fully apart state must be exact.
+    if (p === shown || (p > 0 && p < 1 && Math.abs(p - shown) < 0.0005)) return;
     shown = p;
     const proj = createProjection({ ...viewAt(p), pivot: centre });
     planes.forEach((g, i) => g.setAttribute('transform', proj.matrix(zTop(p) - i * LAYER_GAP * p)));

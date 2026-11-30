@@ -31,6 +31,10 @@ ds = lambda pg, key, sel='#stCanvas .scene-root': pg.evaluate(f"document.querySe
 
 
 async def grab(pg, selector):
+    # Chrome silently drops a download when more than ten start in under a second from one page (measured:
+    # the eleventh of a burst never begins; with 300 ms between them none is dropped). A person cannot click
+    # that fast, so the harness paces itself instead of tripping the browser's limit.
+    await pg.wait_for_timeout(300)
     async with pg.expect_download() as d:
         await pg.click(selector)
     dl = await d.value
