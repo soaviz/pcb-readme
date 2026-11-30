@@ -1,10 +1,16 @@
 # pcb-readme
 
-**KiCad 보드를 위한 하드웨어 컨텍스트 컴파일러입니다.** `.kicad_pcb` 파일을 읽어 사람과 AI 에이전트가 보드를 이해하는 데 필요한 파일을 만듭니다. 하드웨어 패스포트(`hardware.json`), `HARDWARE.md`, `AGENTS.md`, README, BOM, 인터랙티브 뷰, 공유 카드입니다.
+**KiCad PCB 파일에서 저장소에 넣을 문서를 만듭니다.** 보드 배치를 살펴보고 부품을 찾거나 두 설계 버전을 비교하세요. 보드 도면, 부품표, 하드웨어 패스포트를 한 번에 내보낼 수 있습니다. 로컬 파일은 기기에서 처리합니다.
 
-모든 값은 보드 파일에서 추출합니다. AI 모델을 쓰지 않고, 추론하지 않으며, 파일을 어디에도 업로드하지 않습니다.
+[예제 보드 열기](https://soaviz.github.io/pcb-readme/?sample=pico-ice&lang=ko) · [설계 버전 비교](https://soaviz.github.io/pcb-readme/?sample=pico-ice&vs=1&lang=ko) · [생성 파일 보기](docs/example/) · [English](README.md)
 
-**[라이브 데모 열기 →](https://soaviz.github.io/pcb-readme/?sample=pico-ice&lang=ko)**
+## 내 README에 보드 뷰어 연결하기
+
+공개 GitHub 보드를 열고 **내 README에 보드 뷰어 연결 → 마크다운 복사**를 누르세요. 기존 README에 붙이면 누구나 배지를 눌러 해당 보드를 열 수 있습니다. 로컬 보드는 ZIP을 받아 공개할 파일만 골라 저장소에 넣을 수 있습니다.
+
+[![PCB 열기](assets/view-pcb.svg)](https://soaviz.github.io/pcb-readme/?sample=pico-ice&lang=ko)
+
+[갤러리에 보드 기여하기](CONTRIBUTING.md#add-a-board-to-the-gallery)
 
 ## 지금 작동하는 것
 

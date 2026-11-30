@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pcb-readme · Hardware context compiler for KiCad boards</title>
 <meta name="description" content="Compile a KiCad board into a hardware passport (hardware.json), README, AGENTS.md, BOM and share cards. Extracted from the file, never guessed. Runs in your browser. Open source.">
-<meta property="og:title" content="pcb-readme · Give AI agents the facts about your PCB">
+<meta property="og:title" content="pcb-readme · Turn a KiCad board into a README">
 <meta property="og:description" content="Compile a KiCad board into context that people and AI agents can read.">
 <meta property="og:image" content="https://soaviz.github.io/pcb-readme/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -24,18 +24,31 @@
   </a>
   <nav>
     <button id="lang" class="ghost" type="button" aria-label="Switch language">한국어</button>
-    <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">GitHub</a>
+    <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener" data-i18n="star">☆ Star on GitHub</a>
   </nav>
 </header>
 
 <main>
   <section id="hero">
-    <p class="eyebrow" data-i18n="eyebrow">Open source hardware context compiler · runs in your browser</p>
-    <h1 data-i18n="headline">Every board deserves a README.</h1>
-    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.</p>
-
+    <div class="intro">
+      <div class="pitch">
+        <h1 data-i18n="headline">Turn a KiCad board into a README</h1>
+        <p class="lede" data-i18n="lede">Inspect the layout, then export the parts list, board drawing and documentation for your repository. Your file stays in your browser.</p>
+        <div class="start-actions">
+          <button type="button" id="demo" data-i18n="demo">Explore pico-ice →</button>
+          <a href="#try" data-i18n="galleryLink">Browse the boards</a>
+        </div>
+      </div>
+      <figure class="specimen">
+        <figcaption><strong>pico-ice</strong><span>tinyVision.ai</span></figcaption>
+        <img src="assets/thumbs/pico-ice.png" width="640" height="420" alt="pico-ice PCB">
+        <div class="specimen-footer"><code>pico-ice.kicad_pcb</code><span>MIT</span></div>
+      </figure>
+    </div>
+    <div class="import-panel">
+    <h2 data-i18n="openOwn">Open your board</h2>
     <label id="drop" class="drop" for="file">
-      <input id="file" type="file" accept=".kicad_pcb" hidden>
+      <input id="file" type="file" accept=".kicad_pcb" class="accessible-file">
       <strong data-i18n="drop">Drop a .kicad_pcb file here</strong>
       <span data-i18n="dropSub">or tap to choose one</span>
     </label>
@@ -54,14 +67,15 @@
         <button id="errSample" type="button" class="ghost" data-i18n="errSample">Open the bundled sample instead</button>
       </div>
     </div>
-    <p class="jump"><a href="#try" data-i18n="jump">No board at hand? Try one below ↓</a></p>
     <ul id="picker" class="picker" hidden></ul>
+    </div>
   </section>
 
   <section id="try" aria-labelledby="tryTitle">
     <span class="label" data-i18n="tryLabel">No install · no sign-up</span>
     <h2 id="tryTitle" data-i18n="try">Try it now with a real board</h2>
     <p class="trylede" data-i18n="tryLede">Tap a board. It opens right here, with the facts, the bill of materials and the README ready.</p>
+    <a class="contribute" href="https://github.com/soaviz/pcb-readme/blob/main/CONTRIBUTING.md#add-a-board-to-the-gallery" data-i18n="contribute">Contribute a board →</a>
     <div id="cards" class="cards"></div>
     <p class="sampledl"><a href="examples/pico-ice/pico-ice.kicad_pcb" download data-i18n="sampleDl">Download a sample .kicad_pcb file to test the drop zone</a></p>
     <p class="licnote" data-i18n="licNote">Each board belongs to its authors. Licences are shown as stated in each repository. Only pico-ice is stored here; the others are fetched from their own repositories when you open them.</p>
@@ -120,13 +134,13 @@
             <table id="cmp"><thead><tr><th></th><th id="cmpA">A</th><th id="cmpB">B</th><th data-i18n="change">Change</th></tr></thead><tbody></tbody></table>
           </div>
           <div class="cmpActions">
-            <label class="filebtn"><input id="file2" type="file" accept=".kicad_pcb" hidden><span data-i18n="compareBtn">Compare with another board</span></label>
+            <label class="filebtn"><input id="file2" type="file" accept=".kicad_pcb" class="accessible-file"><span data-i18n="compareBtn">Compare with another board</span></label>
             <button id="cmpSample" class="ghost" type="button" hidden></button>
             <button id="cmpCopy" class="ghost" type="button" data-i18n="cmpCopy" hidden>Copy comparison</button>
           </div>
         </div>
 
-        <div id="cta" class="cta" hidden></div>
+
 
         <div class="actions">
           <button id="copyReadme" type="button" data-i18n="copyReadme">Copy README.md</button>
@@ -136,6 +150,14 @@
           <button id="copyLink" type="button" class="ghost" data-i18n="copyLink" hidden>Copy page link</button>
         </div>
 
+        <details class="readme">
+          <summary><span data-i18n="preview">File preview</span>
+            <select id="previewSel" aria-label="File to preview">
+              <option>README.md</option><option>HARDWARE.md</option><option>AGENTS.md</option><option>hardware.json</option>
+            </select>
+          </summary>
+          <pre id="readme"></pre>
+        </details>
         <section class="block" aria-labelledby="ppTitle">
           <h2 id="ppTitle" data-i18n="ppTitle">Hardware passport</h2>
           <p class="hint" data-i18n="ppHint">Files for your repository. Extracted from the board file. No AI model is used and nothing is inferred.</p>
@@ -149,6 +171,12 @@
           </div>
         </section>
 
+        <section id="embed" class="block" aria-labelledby="embedTitle" hidden>
+          <h2 id="embedTitle" data-i18n="embedTitle">Add a board viewer to your README</h2>
+          <p class="hint" data-i18n="embedHint">Paste this Markdown into your repository. Readers can open this board directly.</p>
+          <code id="embedCode"></code>
+          <button id="copyBadge" type="button" class="ghost" data-i18n="copyBadge">Copy Markdown</button>
+        </section>
         <section class="block" aria-labelledby="cardsTitle">
           <h2 id="cardsTitle" data-i18n="cardsTitle">Project cards</h2>
           <p class="hint" data-i18n="cardsHint">PNG images sized for each platform.</p>
@@ -169,6 +197,10 @@
         </section>
 
         <h2><span data-i18n="bom">Bill of materials</span> <small id="bomCount"></small></h2>
+        <label class="bom-filter"><span data-i18n="findPart">Find a part</span>
+          <input type="search" id="partSearch" placeholder="U3, RP2040, QFN">
+        </label>
+        <p class="hint" id="noParts" hidden data-i18n="noParts">No matching parts.</p>
         <div class="tablewrap">
           <table id="bom">
             <thead><tr><th data-i18n="qty">Qty</th><th data-i18n="value">Value</th><th data-i18n="pkg">Package</th><th data-i18n="refs">References</th></tr></thead>
@@ -176,14 +208,7 @@
           </table>
         </div>
 
-        <details class="readme">
-          <summary><span data-i18n="preview">File preview</span>
-            <select id="previewSel" aria-label="File to preview">
-              <option>README.md</option><option>HARDWARE.md</option><option>AGENTS.md</option><option>hardware.json</option>
-            </select>
-          </summary>
-          <pre id="readme"></pre>
-        </details>
+
       </div>
     </div>
   </section>

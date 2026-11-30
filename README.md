@@ -1,14 +1,22 @@
 # pcb-readme
 
-**A hardware context compiler for KiCad boards.** It reads a `.kicad_pcb` file and writes the context that people and AI agents need to understand the board: a hardware passport (`hardware.json`), `HARDWARE.md`, `AGENTS.md`, a README, a bill of materials, an interactive view and share cards.
+**Turn a KiCad PCB into documentation you can commit.** Open a board to inspect its layout, find a component or compare revisions. Export a board drawing, BOM and hardware passport for the next person working on your design. Local files are processed on your device.
 
-Every value is extracted from the board file. No AI model is used, nothing is inferred, and nothing is uploaded.
-
-**[Open the live demo →](https://soaviz.github.io/pcb-readme/?sample=pico-ice)**
+[Try a real board](https://soaviz.github.io/pcb-readme/?sample=pico-ice) · [Compare two revisions](https://soaviz.github.io/pcb-readme/?sample=pico-ice&vs=1) · [See the generated files](docs/example/) · [한국어](README.ko.md)
 
 [![test](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml/badge.svg)](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1f8a63)](LICENSE) [![version 0.2.0](https://img.shields.io/badge/version-0.2.0-e2bd62)](CHANGELOG.md)
 
 [![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
+
+## Put a viewer in your own README
+
+Open your public GitHub board URL, then choose **Copy Markdown** under **Add a board viewer to your README**. Paste the badge into an existing README. It links directly to your interactive board and does not replace your documentation. For a board that only exists on your device, download the ZIP and commit the files you want to share.
+
+Here is a working example for pico-ice:
+
+[![View PCB](assets/view-pcb.svg)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
+
+[Contribute another board to the gallery](CONTRIBUTING.md#add-a-board-to-the-gallery).
 
 ## Why
 
@@ -144,7 +152,7 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 git clone https://github.com/soaviz/pcb-readme && cd pcb-readme
 npm test                 # 16 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
-python3 test/e2e.py      # optional: 76 browser checks at four screen widths (needs Playwright)
+python3 test/e2e.py      # optional: browser checks at four screen widths (needs Playwright)
 BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 

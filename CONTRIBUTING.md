@@ -21,13 +21,15 @@ Open an issue with:
 ```bash
 npm test                      # 16 unit tests
 npm start                     # http://localhost:8080
-python3 test/e2e.py           # 76 browser checks, needs Python Playwright
+python3 test/e2e.py           # browser checks, needs Python Playwright
 BROWSER=webkit python3 test/e2e.py
 ```
 
 ## Add a board to the gallery
 
 The gallery only links to boards whose owner states an open licence. A pull request must include the repository URL, the path of the board file, the licence with a link to where the owner states it, and an entry in `docs/THIRD_PARTY_BOARDS.md`.
+
+Add the record to `src/gallery.js` and its board thumbnail to `assets/thumbs/<id>.png`. Use a stable ID, source file URL, English and Korean descriptions, and the layer, part and via counts shown when you open the board. Verify the new entry via `?board=<id>` before submitting your PR. The board stays in its upstream repository.
 
 ## Style
 

@@ -1,3 +1,4 @@
+import { GALLERY } from './src/gallery.js';
 import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -7,7 +8,7 @@ const params = new URLSearchParams(location.search);
 const I18N = {
   en: {
     eyebrow: 'Open source hardware context compiler · runs in your browser',
-    lede: 'Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.',
+    lede: 'Inspect the layout, then export the parts list, board drawing and documentation for your repository. Your file stays in your browser.',
     retry: 'Try again', errSample: 'Open the bundled sample instead', errTitle: 'The board could not be loaded.',
     errTimeout: 'The request timed out.', errNotFound: 'The file was not found (HTTP 404). Check the URL and that the repository is public.',
     errRate: 'GitHub refused the request (rate limit or access). Wait a minute and try again.', errNetwork: 'The network request failed. Check your connection.',
@@ -22,7 +23,7 @@ const I18N = {
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
     preview: 'File preview',
-    headline: 'Every board deserves a README.',
+    headline: 'Turn a KiCad board into a README',
     drop: 'Drop a .kicad_pcb file here', dropSub: 'or tap to choose one', open: 'Open',
     try: 'Try it now with a real board', tryLabel: 'No install · no sign-up', jump: 'No board at hand? Try one below ↓',
     tryLede: 'Tap a board. It opens right here, with the facts, the bill of materials and the README ready.',
@@ -42,10 +43,20 @@ const I18N = {
     change: 'Change', compareBtn: 'Compare with another board', cmpCopy: 'Copy comparison', cmpSample: 'Compare with Rev2',
     cmpLabels: { vias: 'Vias', trackLength: 'Track length', tracks: 'Track segments', components: 'Components', nets: 'Nets', layers: 'Copper layers' },
     langBtn: '한국어',
+    findPart: 'Find a part', noParts: 'No matching parts.',
+    demo: 'Explore pico-ice →',
+    galleryLink: 'Browse the boards',
+    openOwn: 'Open your board',
+    contribute: 'Contribute a board →',
+    star: '☆ Star on GitHub',
+    embedTitle: 'Add a board viewer to your README',
+    embedHint: 'Paste this Markdown into your repository. Readers can open this board directly.',
+    copyBadge: 'Copy Markdown',
+    viewBoard: 'View PCB',
   },
   ko: {
     eyebrow: '오픈소스 하드웨어 컨텍스트 컴파일러 · 브라우저에서 바로 실행',
-    lede: 'KiCad 보드 파일을 올리면 인터랙티브 뷰, 하드웨어 패스포트(hardware.json), README, AI 에이전트용 AGENTS.md, BOM, 공유 카드가 만들어집니다. 모든 값은 파일에서 추출하며 추측하지 않습니다. 파일은 어디에도 업로드되지 않습니다.',
+    lede: '보드 배치를 살펴보고 부품표, 보드 도면, 저장소용 문서를 내보내세요. 내 파일은 브라우저 안에서 처리합니다.',
     retry: '다시 시도', errSample: '내장 샘플 열기', errTitle: '보드를 불러오지 못했습니다.',
     errTimeout: '요청 시간이 초과됐습니다.', errNotFound: '파일을 찾지 못했습니다 (HTTP 404). 주소와 저장소 공개 여부를 확인하세요.',
     errRate: 'GitHub가 요청을 거부했습니다 (요청 한도 또는 접근 권한). 1분 뒤 다시 시도하세요.', errNetwork: '네트워크 요청이 실패했습니다. 연결 상태를 확인하세요.',
@@ -60,7 +71,7 @@ const I18N = {
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
     preview: '파일 미리보기',
-    headline: '모든 보드에는 README가 필요합니다.',
+    headline: 'KiCad 보드를 README로',
     drop: '.kicad_pcb 파일을 여기에 놓으세요', dropSub: '또는 눌러서 파일 선택', open: '열기',
     try: '실제 보드로 바로 테스트', tryLabel: '설치 없음 · 가입 없음', jump: '보드 파일이 없나요? 아래에서 바로 체험 ↓',
     tryLede: '보드를 누르면 이 화면에서 바로 열립니다. 보드 정보, 부품 목록, README가 함께 준비됩니다.',
@@ -80,34 +91,18 @@ const I18N = {
     change: '변화', compareBtn: '다른 보드와 비교', cmpCopy: '비교표 복사', cmpSample: 'Rev2와 비교',
     cmpLabels: { vias: '비아', trackLength: '배선 길이', tracks: '배선 구간', components: '부품', nets: '넷', layers: '구리 층' },
     langBtn: 'English',
+    findPart: '부품 찾기', noParts: '일치하는 부품이 없습니다.',
+    demo: 'pico-ice 예제 열기 →',
+    galleryLink: '보드 갤러리 보기',
+    openOwn: '내 보드 열기',
+    contribute: '갤러리에 보드 기여하기 →',
+    star: '☆ GitHub에서 스타',
+    embedTitle: '내 README에 보드 뷰어 연결',
+    embedHint: '저장소 README에 아래 마크다운을 붙여 넣으면 독자가 이 보드를 바로 열 수 있습니다.',
+    copyBadge: '마크다운 복사',
+    viewBoard: 'PCB 열기',
   },
 };
-
-const GH = 'https://github.com/';
-const GALLERY = [
-  { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai', note: { en: 'RP2040 + iCE40 FPGA dev board', ko: 'RP2040 + iCE40 FPGA 개발 보드' }, facts: [4, 97, 189],
-    file: 'examples/pico-ice/pico-ice.kicad_pcb', repo: GH + 'tinyvision-ai-inc/pico-ice', src: GH + 'tinyvision-ai-inc/pico-ice/blob/main/Board/Rev3/pico-ice.kicad_pcb',
-    license: { name: 'MIT', url: GH + 'tinyvision-ai-inc/pico-ice/blob/main/LICENSE' }, vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
-  { id: 'hackrf-one', title: 'HackRF One', by: 'Great Scott Gadgets', note: { en: 'Software defined radio', ko: '소프트웨어 정의 라디오' }, facts: [4, 418, 498],
-    repo: GH + 'greatscottgadgets/hackrf', src: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb',
-    license: { name: 'CERN-OHL-P v2 (stated in the board file)', url: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb' } },
-  { id: 'rp2040-stamp', title: 'RP2040 Stamp', by: 'Solder Party', note: { en: '25 mm microcontroller module', ko: '25 mm 마이크로컨트롤러 모듈' }, facts: [4, 38, 81],
-    repo: GH + 'solderparty/rp2040_stamp_hw', src: GH + 'solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb',
-    license: { name: 'CERN OHL v1.2', url: GH + 'solderparty/rp2040_stamp_hw/blob/main/LICENSE.md' } },
-  { id: 'corne', title: 'Corne keyboard', by: 'foostan', note: { en: 'Split keyboard, panel of two halves', ko: '분리형 키보드, 좌우 패널' }, facts: [2, 178, 452],
-    repo: GH + 'foostan/crkbd', src: GH + 'foostan/crkbd/blob/main/pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb',
-    license: { name: 'MIT and CC BY 4.0 (two licence files)', url: GH + 'foostan/crkbd' } },
-  { id: 'helios', title: 'Helios', by: '0xCB', note: { en: 'RP2040 controller for keyboards', ko: '키보드용 RP2040 컨트롤러' }, facts: [4, 56, 118],
-    repo: GH + '0xCB-dev/0xCB-Helios', src: GH + '0xCB-dev/0xCB-Helios/blob/main/rev1.0/helios.kicad_pcb',
-    license: { name: 'CERN-OHL-S v2', url: GH + '0xCB-dev/0xCB-Helios/blob/main/LICENSE.svg' } },
-  { id: 'rgb-oled', title: 'RGB OLED Pmod', by: 'arturo182', note: { en: 'A small 2-layer display board', ko: '작은 2층 디스플레이 보드' }, facts: [2, 12, 9],
-    repo: GH + 'arturo182/pmod_rgb_oled_0.95in', src: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/rgb_oled_0.95in.kicad_pcb',
-    license: { name: 'CERN OHL v1.2', url: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/LICENSE' } },
-];
-
-// Optional call-to-action slot. Empty in the public build. A local, uncommitted cta.local.js can
-// fill it for a private demo; it is only requested when the URL carries ?cta=<key>.
-let CTAS = {};
 
 const state = {
   lang: params.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en'),
@@ -303,6 +298,7 @@ async function show(text, meta) {
   state.source = { ...meta.source, bytes: new Blob([text]).size, sha256: null };
   state.consent = { publicListing: false, aiTraining: false };
   state.titleEdited = false;
+  $('#partSearch').value = '';
   $('#cPublic').checked = false; $('#cTrain').checked = false;
   state.hidden.clear();
   state.vb = null;
@@ -314,7 +310,8 @@ async function show(text, meta) {
   $('#title').value = board.title;
   document.title = `${board.title} · pcb-readme`;
   const keep = new URLSearchParams(meta.query || '');
-  for (const k of ['cta', 'lang', 'vs']) if (params.get(k)) keep.set(k, params.get(k));
+  keep.set('lang', state.lang);
+  if (meta.sample?.vs && params.has('vs')) keep.set('vs', params.get('vs'));
   history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   mount();
   renderLayerBar();
@@ -521,21 +518,24 @@ function renderPanel() {
     tr.onclick = () => highlight(r.refs);
     body.append(tr);
   }
-  $('#bomCount').textContent = `${b.bom.length} ${t('lines')}`;
+  filterParts();
   refreshPreview();
   $('#copyLink').hidden = !state.link;
   renderCompare();
 
-  const cta = CTAS[params.get('cta')];
-  const box2 = $('#cta');
-  box2.hidden = !cta;
-  if (cta) {
-    box2.innerHTML = '';
-    const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = cta.tag[state.lang] || cta.tag.en;
-    const p = document.createElement('p'); p.textContent = cta.text[state.lang] || cta.text.en;
-    const a = document.createElement('a'); a.href = cta.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = cta.label[state.lang] || cta.label.en;
-    box2.append(tag, p, a);
+  $('#embed').hidden = !state.link;
+  if (state.link) $('#embedCode').textContent = badgeMarkdown();
+}
+function filterParts() {
+  const query = $('#partSearch').value.trim().toLowerCase();
+  const rows = $$('#bom tbody tr');
+  let matches = 0;
+  for (const row of rows) {
+    row.hidden = !Array.from(row.cells).some(cell => cell.textContent.toLowerCase().includes(query));
+    if (!row.hidden) matches++;
   }
+  $('#bomCount').textContent = (query ? matches + ' / ' : '') + rows.length + ' ' + t('lines');
+  $('#noParts').hidden = matches > 0 || !query;
 }
 function renderCompare() {
   const has = !!state.other;
@@ -568,6 +568,13 @@ function sourceLine() {
   if (!so.repository && !so.url) return '';
   const where = so.repository ? `[${repoSlug()}](${so.repository})` : `<${so.url}>`;
   return `Source: ${where}. Licence: ${so.license ? `${so.license.name}, as stated by the ${so.license.statedBy || 'repository'}` : 'not declared'}.`;
+}
+// The badge is hosted with this installation. A local file has no public destination.
+function badgeMarkdown() {
+  const badge = new URL('assets/view-pcb.svg', location.href);
+  const viewer = new URL(state.link);
+  viewer.searchParams.set('lang', state.lang);
+  return `[![${t('viewBoard')}](${badge.href})](${viewer.href.replaceAll('(', '%28').replaceAll(')', '%29')})`;
 }
 const readme = () => makeReadme(state.board, { link: state.link || undefined, image: 'board.svg', passportLinks: true, sourceLine: sourceLine() });
 const passport = () => makePassport(state.board, { source: state.source, consent: state.consent, titleFrom: state.titleEdited ? 'typed by the exporter' : undefined });
@@ -663,7 +670,7 @@ function renderCards() {
     b.append(img, meta);
     b.onclick = () => openGallery(g);
     const lic = document.createElement('div'); lic.className = 'lic';
-    const ra = document.createElement('a'); ra.href = g.repo; ra.target = '_blank'; ra.rel = 'noopener'; ra.textContent = g.repo.replace(GH, '');
+    const ra = document.createElement('a'); ra.href = g.repo; ra.target = '_blank'; ra.rel = 'noopener'; ra.textContent = new URL(g.repo).pathname.slice(1);
     const la = document.createElement('a'); la.href = g.license.url; la.target = '_blank'; la.rel = 'noopener'; la.textContent = g.license.name;
     lic.append(document.createTextNode(`${t('repoLabel')}: `), ra, document.createElement('br'), document.createTextNode(`${t('licLabel')}: `), la);
     card.append(b, lic);
@@ -688,7 +695,7 @@ function init() {
     clearError();
     document.title = 'pcb-readme · Every board deserves a README';
     const keep = new URLSearchParams();
-    for (const k of ['cta', 'lang']) if (params.get(k)) keep.set(k, params.get(k));
+    keep.set('lang', state.lang);
     history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   };
   $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; state.titleEdited = true; refreshPreview(); };
@@ -705,18 +712,20 @@ function init() {
   $('#dlSvg').onclick = () => download('board.svg', renderSVG(state.board, { theme: state.theme, side: state.side, width: 1200 }), 'image/svg+xml');
   $('#dlBom').onclick = () => download(`${slug(state.board.title)}-bom.csv`, bomCsv(state.board), 'text/csv');
   $('#dlCard').onclick = async () => { try { download(`${slug(state.board.title)}-card.png`, await cardPng()); } catch (e) { toast(e.message, true); } };
+  $('#demo').onclick = () => openGallery(GALLERY.find((board) => board.id === 'pico-ice'));
+  $('#copyBadge').onclick = () => copy(badgeMarkdown());
   $('#copyLink').onclick = () => copy(state.link);
   for (const b of $$('[data-export]')) b.onclick = () => download(b.dataset.export === 'BOM.csv' ? `${slug(state.board.title)}-bom.csv` : b.dataset.export, fileText(b.dataset.export), MIME[b.dataset.export] || 'text/markdown');
   $('#dlZip').onclick = () => download(`${slug(state.board.title)}-hardware-passport.zip`, makeZip([...EXPORTS.map((n) => ({ name: n, data: fileText(n) })), { name: 'board.svg', data: renderSVG(state.board, { theme: state.theme, width: 1200 }) }]));
   for (const b of $$('[data-card]')) b.onclick = async () => { try { download(`${slug(state.board.title)}-${b.dataset.card}.png`, await cardPng(b.dataset.card)); } catch (e) { toast(e.message, true); } };
   $('#cPublic').onchange = (e) => { state.consent.publicListing = e.target.checked; refreshPreview(); };
   $('#cTrain').onchange = (e) => { state.consent.aiTraining = e.target.checked; refreshPreview(); };
+  $('#partSearch').oninput = filterParts;
   $('#previewSel').onchange = refreshPreview;
   $('#previewSel').onclick = (e) => e.stopPropagation();
   $('#retry').onclick = () => { const r = state.retry; if (r) r(); };
   $('#errSample').onclick = () => openSample(GALLERY[0]);
 
-  if (params.get('cta')) import('./cta.local.js').then((m) => { CTAS = m.default || {}; if (state.board) renderPanel(); }).catch(() => {});
   if (params.get('src')) openUrl(params.get('src'));
   else if (params.get('board')) { const g = GALLERY.find((x) => x.id === params.get('board')); if (g) openGallery(g); }
   else if (params.get('sample')) { const g = GALLERY.find((x) => x.id === params.get('sample')); if (g) openSample(g).then(() => { if (params.get('vs') && state.board) $('#cmpSample').click(); }); }
