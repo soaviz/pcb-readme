@@ -1,0 +1,2776 @@
+{
+  "$schema": "https://soaviz.github.io/pcb-readme/schema/hardware-passport-0.1.json",
+  "passport_version": "0.1",
+  "generated": {
+    "tool": "pcb-readme",
+    "tool_version": "0.2.0",
+    "at": "2026-11-30T15:34:09.795Z",
+    "method": "Deterministic extraction from the board file. No AI model was used and nothing was inferred."
+  },
+  "project": {
+    "title": "pico-ice",
+    "title_from": "board file or file name",
+    "revision": "REV1",
+    "company": "tinyVision.ai Inc.",
+    "date": "2022-08-24",
+    "description": null
+  },
+  "source": {
+    "kind": "url",
+    "file": "pico-ice.kicad_pcb",
+    "url": "https://github.com/tinyvision-ai-inc/pico-ice/blob/main/Board/Rev3/pico-ice.kicad_pcb",
+    "repository": "https://github.com/tinyvision-ai-inc/pico-ice",
+    "ref": null,
+    "license": {
+      "name": "MIT",
+      "url": null,
+      "stated_by": "exporter"
+    },
+    "license_note": null,
+    "sha256": "71471afa7c6aea83338bfd1e36d463f3a8efba5c6cce07795d70bea1a53675b8",
+    "bytes": 2337852,
+    "kicad_format_version": "20240108",
+    "kicad_generator": "pcbnew"
+  },
+  "board": {
+    "size_mm": {
+      "width": 22.9,
+      "height": 61,
+      "basis": "Edge.Cuts outline"
+    },
+    "thickness_mm": 1.5842,
+    "copper_layer_count": 4,
+    "layers": [
+      {
+        "name": "F.Cu",
+        "type": "signal",
+        "track_segments": 787,
+        "track_length_mm": 864,
+        "zone_fills": 29
+      },
+      {
+        "name": "In1.Cu",
+        "type": "signal",
+        "track_segments": 11,
+        "track_length_mm": 22.5,
+        "zone_fills": 1
+      },
+      {
+        "name": "In2.Cu",
+        "type": "signal",
+        "track_segments": 273,
+        "track_length_mm": 575.9,
+        "zone_fills": 10
+      },
+      {
+        "name": "B.Cu",
+        "type": "signal",
+        "track_segments": 618,
+        "track_length_mm": 827.1,
+        "zone_fills": 24
+      }
+    ]
+  },
+  "tracks": {
+    "segments": 1689,
+    "length_mm": 2289.4,
+    "narrowest_mm": 0.152,
+    "by_width": [
+      {
+        "width_mm": 0.152,
+        "segments": 1392,
+        "length_mm": 2047.4
+      },
+      {
+        "width_mm": 0.2,
+        "segments": 5,
+        "length_mm": 2.3
+      },
+      {
+        "width_mm": 0.25,
+        "segments": 24,
+        "length_mm": 10.1
+      },
+      {
+        "width_mm": 0.254,
+        "segments": 70,
+        "length_mm": 67.1
+      },
+      {
+        "width_mm": 0.305,
+        "segments": 8,
+        "length_mm": 8.8
+      },
+      {
+        "width_mm": 0.381,
+        "segments": 8,
+        "length_mm": 3.4
+      },
+      {
+        "width_mm": 0.406,
+        "segments": 21,
+        "length_mm": 14.1
+      },
+      {
+        "width_mm": 0.5,
+        "segments": 20,
+        "length_mm": 12.9
+      },
+      {
+        "width_mm": 0.508,
+        "segments": 140,
+        "length_mm": 120.7
+      },
+      {
+        "width_mm": 1.016,
+        "segments": 1,
+        "length_mm": 2.5
+      }
+    ],
+    "length_basis": "Sum of segment and arc centre-line lengths"
+  },
+  "vias": {
+    "count": 189,
+    "by_size": [
+      {
+        "diameter_mm": 0.508,
+        "drill_mm": 0.254,
+        "count": 189
+      }
+    ]
+  },
+  "nets": {
+    "declared": 97,
+    "with_pads": 97,
+    "items": [
+      {
+        "name": "GND",
+        "pad_count": 95,
+        "pads": [
+          "C1.2",
+          "C2.2",
+          "C3.2",
+          "C4.2",
+          "C5.2",
+          "C6.2",
+          "C7.2",
+          "C8.2",
+          "C9.2",
+          "C10.2",
+          "C11.2",
+          "C12.2",
+          "C13.2",
+          "C14.2",
+          "C15.2",
+          "C16.2",
+          "C17.2",
+          "C18.2",
+          "C19.2",
+          "C21.2",
+          "C22.2",
+          "C24.2",
+          "C25.2",
+          "C26.2",
+          "C27.2",
+          "C28.2",
+          "C29.2",
+          "C30.2",
+          "C31.2",
+          "C32.2",
+          "C33.2",
+          "C34.2",
+          "C36.2",
+          "C37.2",
+          "C42.2",
+          "D3.1",
+          "J1.A1",
+          "J1.A12",
+          "J1.B1",
+          "J1.B12",
+          "J1.S1",
+          "J1.S1",
+          "J1.S1",
+          "J1.S1",
+          "J2.4",
+          "J2.7",
+          "J2.8",
+          "J2.25",
+          "J2.26",
+          "J2.38",
+          "J3.13",
+          "J3.14",
+          "J3.31",
+          "J3.32",
+          "J3.40",
+          "Q1.2",
+          "R7.2",
+          "R10.2",
+          "R13.1",
+          "R24.2",
+          "RN1.1",
+          "RN1.2",
+          "RN1.3",
+          "RN1.4",
+          "SW1.1",
+          "SW1.SH1",
+          "SW1.SH1",
+          "SW1.SH2",
+          "SW1.SH2",
+          "SW2.1",
+          "SW2.SH1",
+          "SW2.SH1",
+          "SW2.SH2",
+          "SW2.SH2",
+          "U1.2",
+          "U1.5",
+          "U2.4",
+          "U3.19",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U3.57",
+          "U4.2",
+          "U4.5",
+          "U5.4",
+          "U6.49",
+          "U8.4",
+          "Y1.2",
+          "Y1.4"
+        ]
+      },
+      {
+        "name": "+3V3",
+        "pad_count": 46,
+        "pads": [
+          "C8.1",
+          "C10.1",
+          "C11.1",
+          "C12.1",
+          "C13.1",
+          "C15.1",
+          "C16.1",
+          "C17.1",
+          "C18.1",
+          "C19.1",
+          "C21.1",
+          "C22.1",
+          "C24.1",
+          "C25.1",
+          "C26.1",
+          "C28.1",
+          "D1.2",
+          "D4.2",
+          "J2.5",
+          "J2.6",
+          "J3.15",
+          "J3.16",
+          "J3.33",
+          "J3.34",
+          "J3.35",
+          "R3.1",
+          "R8.2",
+          "R14.2",
+          "R16.2",
+          "R21.1",
+          "SJ1.2",
+          "SJ5.1",
+          "U2.8",
+          "U3.1",
+          "U3.10",
+          "U3.22",
+          "U3.33",
+          "U3.42",
+          "U3.43",
+          "U3.44",
+          "U3.48",
+          "U3.49",
+          "U4.1",
+          "U6.22",
+          "U6.33",
+          "U8.8"
+        ]
+      },
+      {
+        "name": "VBUS",
+        "pad_count": 9,
+        "pads": [
+          "C3.1",
+          "C7.1",
+          "C9.1",
+          "D6.1",
+          "J3.39",
+          "PTC1.1",
+          "SJ2.1",
+          "U1.4",
+          "U4.4"
+        ]
+      },
+      {
+        "name": "VDC",
+        "pad_count": 8,
+        "pads": [
+          "D5.2",
+          "J1.A4",
+          "J1.A9",
+          "J1.B4",
+          "J1.B9",
+          "J3.36",
+          "R20.1",
+          "R22.1"
+        ]
+      },
+      {
+        "name": "/ICE_SCK",
+        "pad_count": 6,
+        "pads": [
+          "J3.4",
+          "R9.1",
+          "RN1.7",
+          "U5.6",
+          "U6.15",
+          "U8.6"
+        ]
+      },
+      {
+        "name": "/ICE_SI",
+        "pad_count": 6,
+        "pads": [
+          "J3.3",
+          "RN1.8",
+          "U3.11",
+          "U5.2",
+          "U6.17",
+          "U8.2"
+        ]
+      },
+      {
+        "name": "/VIO_BANK_2",
+        "pad_count": 6,
+        "pads": [
+          "C29.1",
+          "C30.1",
+          "J2.23",
+          "J2.24",
+          "SJ5.2",
+          "U6.1"
+        ]
+      },
+      {
+        "name": "+1V1",
+        "pad_count": 6,
+        "pads": [
+          "C4.1",
+          "C5.1",
+          "C6.1",
+          "U3.23",
+          "U3.45",
+          "U3.50"
+        ]
+      },
+      {
+        "name": "/+3V3_STDBY",
+        "pad_count": 5,
+        "pads": [
+          "C42.1",
+          "D4.1",
+          "J3.37",
+          "R15.1",
+          "U5.8"
+        ]
+      },
+      {
+        "name": "/ICE_10|PB",
+        "pad_count": 5,
+        "pads": [
+          "C14.1",
+          "J2.21",
+          "R21.2",
+          "SW2.2",
+          "U6.10"
+        ]
+      },
+      {
+        "name": "/ICE_FLASH_IO2",
+        "pad_count": 5,
+        "pads": [
+          "J2.1",
+          "RN1.6",
+          "U5.3",
+          "U6.12",
+          "U8.3"
+        ]
+      },
+      {
+        "name": "/ICE_FLASH_IO3",
+        "pad_count": 5,
+        "pads": [
+          "J2.3",
+          "RN1.5",
+          "U5.7",
+          "U6.13",
+          "U8.7"
+        ]
+      },
+      {
+        "name": "/ICE_SO",
+        "pad_count": 5,
+        "pads": [
+          "J3.2",
+          "U3.14",
+          "U5.5",
+          "U6.14",
+          "U8.5"
+        ]
+      },
+      {
+        "name": "/ICE_SSN",
+        "pad_count": 5,
+        "pads": [
+          "J3.1",
+          "R8.1",
+          "U3.12",
+          "U6.16",
+          "U8.1"
+        ]
+      },
+      {
+        "name": "/SRAM_SS",
+        "pad_count": 5,
+        "pads": [
+          "J2.17",
+          "Q1.1",
+          "R13.2",
+          "U3.17",
+          "U6.37"
+        ]
+      },
+      {
+        "name": "/+1.2V_CORE",
+        "pad_count": 4,
+        "pads": [
+          "C27.1",
+          "SJ4.1",
+          "U6.5",
+          "U6.30"
+        ]
+      },
+      {
+        "name": "/~{ICE_RST}",
+        "pad_count": 4,
+        "pads": [
+          "J2.2",
+          "R7.1",
+          "U3.39",
+          "U6.8"
+        ]
+      },
+      {
+        "name": "/~{RESET}",
+        "pad_count": 4,
+        "pads": [
+          "J2.36",
+          "J4.1",
+          "R16.1",
+          "U3.26"
+        ]
+      },
+      {
+        "name": "/ICE_DONE",
+        "pad_count": 4,
+        "pads": [
+          "D3.2",
+          "R14.1",
+          "R25.1",
+          "U6.7"
+        ]
+      },
+      {
+        "name": "/LED_B",
+        "pad_count": 4,
+        "pads": [
+          "J3.18",
+          "R19.1",
+          "U3.18",
+          "U6.40"
+        ]
+      },
+      {
+        "name": "/LED_G",
+        "pad_count": 4,
+        "pads": [
+          "J3.22",
+          "R18.1",
+          "U3.15",
+          "U6.39"
+        ]
+      },
+      {
+        "name": "/LED_R",
+        "pad_count": 4,
+        "pads": [
+          "J3.20",
+          "R17.1",
+          "U3.16",
+          "U6.41"
+        ]
+      },
+      {
+        "name": "/PWR_EN",
+        "pad_count": 4,
+        "pads": [
+          "J3.38",
+          "R6.1",
+          "SJ2.2",
+          "U1.3"
+        ]
+      },
+      {
+        "name": "/QSPI_SS",
+        "pad_count": 4,
+        "pads": [
+          "R2.1",
+          "R3.2",
+          "U2.1",
+          "U3.56"
+        ]
+      },
+      {
+        "name": "/VCC_PLL",
+        "pad_count": 4,
+        "pads": [
+          "C33.1",
+          "C34.1",
+          "R11.1",
+          "U6.29"
+        ]
+      },
+      {
+        "name": "+1V2",
+        "pad_count": 4,
+        "pads": [
+          "C37.1",
+          "R11.2",
+          "SJ4.2",
+          "U1.1"
+        ]
+      },
+      {
+        "name": "Net-(D6-A)",
+        "pad_count": 4,
+        "pads": [
+          "C36.1",
+          "D6.2",
+          "R6.2",
+          "U4.3"
+        ]
+      },
+      {
+        "name": "/ADC2|PB",
+        "pad_count": 3,
+        "pads": [
+          "J3.19",
+          "J4.3",
+          "U3.40"
+        ]
+      },
+      {
+        "name": "/ICE_18",
+        "pad_count": 3,
+        "pads": [
+          "J3.8",
+          "U3.9",
+          "U6.18"
+        ]
+      },
+      {
+        "name": "/ICE_19",
+        "pad_count": 3,
+        "pads": [
+          "J3.7",
+          "U3.5",
+          "U6.19"
+        ]
+      },
+      {
+        "name": "/ICE_20_G3",
+        "pad_count": 3,
+        "pads": [
+          "J3.12",
+          "U3.8",
+          "U6.20"
+        ]
+      },
+      {
+        "name": "/ICE_21",
+        "pad_count": 3,
+        "pads": [
+          "J3.11",
+          "U3.4",
+          "U6.21"
+        ]
+      },
+      {
+        "name": "/ICE_23",
+        "pad_count": 3,
+        "pads": [
+          "J3.6",
+          "U3.7",
+          "U6.23"
+        ]
+      },
+      {
+        "name": "/ICE_25",
+        "pad_count": 3,
+        "pads": [
+          "J3.5",
+          "U3.3",
+          "U6.25"
+        ]
+      },
+      {
+        "name": "/ICE_26",
+        "pad_count": 3,
+        "pads": [
+          "J3.10",
+          "U3.6",
+          "U6.26"
+        ]
+      },
+      {
+        "name": "/ICE_27",
+        "pad_count": 3,
+        "pads": [
+          "J3.9",
+          "U3.2",
+          "U6.27"
+        ]
+      },
+      {
+        "name": "/ICE_35_G0",
+        "pad_count": 3,
+        "pads": [
+          "J2.18",
+          "R12.1",
+          "U6.35"
+        ]
+      },
+      {
+        "name": "/ICE_DONE_ADC0",
+        "pad_count": 3,
+        "pads": [
+          "J3.17",
+          "R25.2",
+          "U3.38"
+        ]
+      },
+      {
+        "name": "/USB_D-",
+        "pad_count": 3,
+        "pads": [
+          "J1.A7",
+          "J1.B7",
+          "R5.1"
+        ]
+      },
+      {
+        "name": "/USB_D+",
+        "pad_count": 3,
+        "pads": [
+          "J1.A6",
+          "J1.B6",
+          "R4.1"
+        ]
+      },
+      {
+        "name": "/XIN",
+        "pad_count": 3,
+        "pads": [
+          "C1.1",
+          "U3.20",
+          "Y1.3"
+        ]
+      },
+      {
+        "name": "Net-(C2-Pad1)",
+        "pad_count": 3,
+        "pads": [
+          "C2.1",
+          "R1.2",
+          "Y1.1"
+        ]
+      },
+      {
+        "name": "Net-(D1-K)",
+        "pad_count": 3,
+        "pads": [
+          "C31.1",
+          "D1.1",
+          "U6.24"
+        ]
+      },
+      {
+        "name": "Net-(D2-A)",
+        "pad_count": 3,
+        "pads": [
+          "C32.1",
+          "D2.1",
+          "SJ1.1"
+        ]
+      },
+      {
+        "name": "Net-(J1-CC1)",
+        "pad_count": 3,
+        "pads": [
+          "J1.A5",
+          "R10.1",
+          "R22.2"
+        ]
+      },
+      {
+        "name": "Net-(J1-CC2)",
+        "pad_count": 3,
+        "pads": [
+          "J1.B5",
+          "R20.2",
+          "R24.1"
+        ]
+      },
+      {
+        "name": "Net-(Q1-D)",
+        "pad_count": 3,
+        "pads": [
+          "Q1.3",
+          "R15.2",
+          "U5.1"
+        ]
+      },
+      {
+        "name": "/~{USB_BOOT}",
+        "pad_count": 2,
+        "pads": [
+          "J2.40",
+          "R2.2"
+        ]
+      },
+      {
+        "name": "/ADC3",
+        "pad_count": 2,
+        "pads": [
+          "J3.21",
+          "U3.41"
+        ]
+      },
+      {
+        "name": "/ICE_2",
+        "pad_count": 2,
+        "pads": [
+          "J2.32",
+          "U6.2"
+        ]
+      },
+      {
+        "name": "/ICE_3",
+        "pad_count": 2,
+        "pads": [
+          "J2.33",
+          "U6.3"
+        ]
+      },
+      {
+        "name": "/ICE_4",
+        "pad_count": 2,
+        "pads": [
+          "J2.34",
+          "U6.4"
+        ]
+      },
+      {
+        "name": "/ICE_6",
+        "pad_count": 2,
+        "pads": [
+          "J2.20",
+          "U6.6"
+        ]
+      },
+      {
+        "name": "/ICE_9",
+        "pad_count": 2,
+        "pads": [
+          "J2.22",
+          "U6.9"
+        ]
+      },
+      {
+        "name": "/ICE_11",
+        "pad_count": 2,
+        "pads": [
+          "J2.19",
+          "U6.11"
+        ]
+      },
+      {
+        "name": "/ICE_28",
+        "pad_count": 2,
+        "pads": [
+          "J2.9",
+          "U6.28"
+        ]
+      },
+      {
+        "name": "/ICE_31",
+        "pad_count": 2,
+        "pads": [
+          "J2.10",
+          "U6.31"
+        ]
+      },
+      {
+        "name": "/ICE_32",
+        "pad_count": 2,
+        "pads": [
+          "J2.11",
+          "U6.32"
+        ]
+      },
+      {
+        "name": "/ICE_34",
+        "pad_count": 2,
+        "pads": [
+          "J2.12",
+          "U6.34"
+        ]
+      },
+      {
+        "name": "/ICE_36",
+        "pad_count": 2,
+        "pads": [
+          "J2.13",
+          "U6.36"
+        ]
+      },
+      {
+        "name": "/ICE_38",
+        "pad_count": 2,
+        "pads": [
+          "J2.14",
+          "U6.38"
+        ]
+      },
+      {
+        "name": "/ICE_42",
+        "pad_count": 2,
+        "pads": [
+          "J2.15",
+          "U6.42"
+        ]
+      },
+      {
+        "name": "/ICE_43",
+        "pad_count": 2,
+        "pads": [
+          "J2.16",
+          "U6.43"
+        ]
+      },
+      {
+        "name": "/ICE_44_G6",
+        "pad_count": 2,
+        "pads": [
+          "J2.27",
+          "U6.44"
+        ]
+      },
+      {
+        "name": "/ICE_45",
+        "pad_count": 2,
+        "pads": [
+          "J2.28",
+          "U6.45"
+        ]
+      },
+      {
+        "name": "/ICE_46",
+        "pad_count": 2,
+        "pads": [
+          "J2.29",
+          "U6.46"
+        ]
+      },
+      {
+        "name": "/ICE_47",
+        "pad_count": 2,
+        "pads": [
+          "J2.30",
+          "U6.47"
+        ]
+      },
+      {
+        "name": "/ICE_48",
+        "pad_count": 2,
+        "pads": [
+          "J2.31",
+          "U6.48"
+        ]
+      },
+      {
+        "name": "/ICE_CLK",
+        "pad_count": 2,
+        "pads": [
+          "R12.2",
+          "U3.36"
+        ]
+      },
+      {
+        "name": "/PICO_CLKOUT",
+        "pad_count": 2,
+        "pads": [
+          "J2.39",
+          "R23.1"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_A1",
+        "pad_count": 2,
+        "pads": [
+          "J3.23",
+          "U3.28"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_A2",
+        "pad_count": 2,
+        "pads": [
+          "J3.25",
+          "U3.30"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_A3",
+        "pad_count": 2,
+        "pads": [
+          "J3.27",
+          "U3.27"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_A4",
+        "pad_count": 2,
+        "pads": [
+          "J3.29",
+          "U3.29"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_B1",
+        "pad_count": 2,
+        "pads": [
+          "J3.24",
+          "U3.32"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_B2",
+        "pad_count": 2,
+        "pads": [
+          "J3.26",
+          "U3.35"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_B3",
+        "pad_count": 2,
+        "pads": [
+          "J3.28",
+          "U3.31"
+        ]
+      },
+      {
+        "name": "/PICO_PMOD_B4",
+        "pad_count": 2,
+        "pads": [
+          "J3.30",
+          "U3.34"
+        ]
+      },
+      {
+        "name": "/QSPI_SCLK",
+        "pad_count": 2,
+        "pads": [
+          "U2.6",
+          "U3.52"
+        ]
+      },
+      {
+        "name": "/QSPI_SD0",
+        "pad_count": 2,
+        "pads": [
+          "U2.5",
+          "U3.53"
+        ]
+      },
+      {
+        "name": "/QSPI_SD1",
+        "pad_count": 2,
+        "pads": [
+          "U2.2",
+          "U3.55"
+        ]
+      },
+      {
+        "name": "/QSPI_SD2",
+        "pad_count": 2,
+        "pads": [
+          "U2.3",
+          "U3.54"
+        ]
+      },
+      {
+        "name": "/QSPI_SD3",
+        "pad_count": 2,
+        "pads": [
+          "U2.7",
+          "U3.51"
+        ]
+      },
+      {
+        "name": "/SWCLK",
+        "pad_count": 2,
+        "pads": [
+          "J2.37",
+          "U3.24"
+        ]
+      },
+      {
+        "name": "/SWD",
+        "pad_count": 2,
+        "pads": [
+          "J2.35",
+          "U3.25"
+        ]
+      },
+      {
+        "name": "/USB_N",
+        "pad_count": 2,
+        "pads": [
+          "R5.2",
+          "U3.46"
+        ]
+      },
+      {
+        "name": "/USB_P",
+        "pad_count": 2,
+        "pads": [
+          "R4.2",
+          "U3.47"
+        ]
+      },
+      {
+        "name": "/XOUT",
+        "pad_count": 2,
+        "pads": [
+          "R1.1",
+          "U3.21"
+        ]
+      },
+      {
+        "name": "Net-(D2-BK)",
+        "pad_count": 2,
+        "pads": [
+          "D2.4",
+          "R19.2"
+        ]
+      },
+      {
+        "name": "Net-(D2-GK)",
+        "pad_count": 2,
+        "pads": [
+          "D2.3",
+          "R18.2"
+        ]
+      },
+      {
+        "name": "Net-(D2-RK)",
+        "pad_count": 2,
+        "pads": [
+          "D2.2",
+          "R17.2"
+        ]
+      },
+      {
+        "name": "Net-(D5-K)",
+        "pad_count": 2,
+        "pads": [
+          "D5.1",
+          "PTC1.2"
+        ]
+      },
+      {
+        "name": "Net-(J4-Pin_2)",
+        "pad_count": 2,
+        "pads": [
+          "J4.2",
+          "SW1.2"
+        ]
+      },
+      {
+        "name": "Net-(U3-GPIO10)",
+        "pad_count": 2,
+        "pads": [
+          "R9.2",
+          "U3.13"
+        ]
+      },
+      {
+        "name": "Net-(U3-GPIO25)",
+        "pad_count": 2,
+        "pads": [
+          "R23.2",
+          "U3.37"
+        ]
+      },
+      {
+        "name": "unconnected-(J1-SBU1-PadA8)",
+        "pad_count": 1,
+        "pads": [
+          "J1.A8"
+        ]
+      },
+      {
+        "name": "unconnected-(J1-SBU2-PadB8)",
+        "pad_count": 1,
+        "pads": [
+          "J1.B8"
+        ]
+      }
+    ]
+  },
+  "components": {
+    "count": 97,
+    "smd": 93,
+    "through_hole": 4,
+    "front": 67,
+    "back": 30,
+    "pads": 455,
+    "items": [
+      {
+        "ref": "C1",
+        "value": "27p",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 75.616,
+        "y_mm": 105.359,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C2",
+        "value": "27p",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 70.79,
+        "y_mm": 104.089,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C3",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 77.14,
+        "y_mm": 118.745,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C4",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 72.568,
+        "y_mm": 116.891,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C5",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 71.501,
+        "y_mm": 107.696,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C6",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 70.637,
+        "y_mm": 107.696,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C7",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 74.346,
+        "y_mm": 106.149,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C8",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 69.012,
+        "y_mm": 119.278,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C9",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 74.617,
+        "y_mm": 103.902,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C10",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 69.088,
+        "y_mm": 118.796,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C11",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 68.199,
+        "y_mm": 118.796,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C12",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 77.064,
+        "y_mm": 116.738,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C13",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 76.653,
+        "y_mm": 98.962,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C14",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 76.49,
+        "y_mm": 79.154,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C15",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 77.673,
+        "y_mm": 112.878,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C16",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 72.365,
+        "y_mm": 107.696,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C17",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 67.158,
+        "y_mm": 112.319,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C18",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 67.615,
+        "y_mm": 116.662,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C19",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 69.977,
+        "y_mm": 118.796,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C21",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 69.596,
+        "y_mm": 89.205,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C22",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 69.596,
+        "y_mm": 88.265,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C24",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 76.718,
+        "y_mm": 93.023,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C25",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 77.684,
+        "y_mm": 93.023,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C26",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 66.711,
+        "y_mm": 88.171,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C27",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 70.587,
+        "y_mm": 99.898,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C28",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 76.744,
+        "y_mm": 88.857,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C29",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 68.047,
+        "y_mm": 98.933,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C30",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 68.047,
+        "y_mm": 99.898,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C31",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 76.16,
+        "y_mm": 90.757,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C32",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 73.152,
+        "y_mm": 78.283,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C33",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 72.565,
+        "y_mm": 89.205,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C34",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "front",
+        "x_mm": 72.542,
+        "y_mm": 88.24,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C36",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 76.8,
+        "y_mm": 103.964,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C37",
+        "value": "4.7u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 70.406,
+        "y_mm": 105.709,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "C42",
+        "value": "0.1u",
+        "footprint": "Capacitor_SMD:C_0402_1005Metric",
+        "side": "back",
+        "x_mm": 72.886,
+        "y_mm": 89.199,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "D1",
+        "value": "1N4148WT-7",
+        "footprint": "Diode_SMD:D_SOD-523",
+        "side": "front",
+        "x_mm": 77.252,
+        "y_mm": 90.526,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "D2",
+        "value": "MHPA1010RGBDT",
+        "footprint": "CUSTOM:LED_Cree-PLCC4_1x1mm_CW",
+        "side": "front",
+        "x_mm": 70.739,
+        "y_mm": 76.2,
+        "rotation_deg": 0,
+        "pads": 4,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "D3",
+        "value": "LTST-C191KGKT",
+        "footprint": "LED_SMD:LED_0603_1608Metric",
+        "side": "front",
+        "x_mm": 67.564,
+        "y_mm": 76.2,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "D4",
+        "value": "1N5819WS",
+        "footprint": "Diode_SMD:D_SOD-323",
+        "side": "back",
+        "x_mm": 71.046,
+        "y_mm": 90.599,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "D5",
+        "value": "1N5819WS",
+        "footprint": "Diode_SMD:D_SOD-323",
+        "side": "front",
+        "x_mm": 77.114,
+        "y_mm": 123.952,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "D6",
+        "value": "1N4148WT-7",
+        "footprint": "Diode_SMD:D_SOD-523",
+        "side": "back",
+        "x_mm": 76.106,
+        "y_mm": 102.18,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "FID1",
+        "value": "Fiducial",
+        "footprint": "Fiducial:Fiducial_0.75mm_Mask1.5mm",
+        "side": "front",
+        "x_mm": 66.286,
+        "y_mm": 78.269,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "FID2",
+        "value": "Fiducial",
+        "footprint": "Fiducial:Fiducial_0.75mm_Mask1.5mm",
+        "side": "back",
+        "x_mm": 70.216,
+        "y_mm": 77.249,
+        "rotation_deg": 180,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "FID3",
+        "value": "Fiducial",
+        "footprint": "Fiducial:Fiducial_0.75mm_Mask1.5mm",
+        "side": "front",
+        "x_mm": 78.486,
+        "y_mm": 132.842,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "FID4",
+        "value": "Fiducial",
+        "footprint": "Fiducial:Fiducial_0.75mm_Mask1.5mm",
+        "side": "back",
+        "x_mm": 78.486,
+        "y_mm": 132.842,
+        "rotation_deg": 180,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "FID5",
+        "value": "Fiducial",
+        "footprint": "Fiducial:Fiducial_0.75mm_Mask1.5mm",
+        "side": "front",
+        "x_mm": 66.294,
+        "y_mm": 132.842,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "FID6",
+        "value": "Fiducial",
+        "footprint": "Fiducial:Fiducial_0.75mm_Mask1.5mm",
+        "side": "back",
+        "x_mm": 66.294,
+        "y_mm": 132.842,
+        "rotation_deg": 180,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "H1",
+        "value": "MountingHole",
+        "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+        "side": "front",
+        "x_mm": 63.5,
+        "y_mm": 76.2,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "H2",
+        "value": "MountingHole",
+        "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+        "side": "front",
+        "x_mm": 81.28,
+        "y_mm": 76.2,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "H3",
+        "value": "MountingHole",
+        "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+        "side": "front",
+        "x_mm": 81.28,
+        "y_mm": 132.08,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "H4",
+        "value": "MountingHole",
+        "footprint": "MountingHole:MountingHole_2.7mm_M2.5",
+        "side": "front",
+        "x_mm": 63.5,
+        "y_mm": 132.08,
+        "rotation_deg": 0,
+        "pads": 1,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "J1",
+        "value": "USB_C_Receptacle_USB2.0",
+        "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+        "side": "front",
+        "x_mm": 72.39,
+        "y_mm": 130.937,
+        "rotation_deg": 0,
+        "pads": 22,
+        "through_hole": true,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "J2",
+        "value": "Conn_02x20_Odd_Even",
+        "footprint": "RP2040_minimal:PinHeader_2x20_P2.54mm_Vertical_Left",
+        "side": "front",
+        "x_mm": 62.23,
+        "y_mm": 80.01,
+        "rotation_deg": 0,
+        "pads": 40,
+        "through_hole": true,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "J3",
+        "value": "Conn_02x20_Odd_Even",
+        "footprint": "RP2040_minimal:PinHeader_2x20_P2.54mm_Vertical_Right",
+        "side": "front",
+        "x_mm": 80.01,
+        "y_mm": 80.01,
+        "rotation_deg": 0,
+        "pads": 40,
+        "through_hole": true,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "J4",
+        "value": "PB_SEL",
+        "footprint": "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels",
+        "side": "back",
+        "x_mm": 72.39,
+        "y_mm": 127.889,
+        "rotation_deg": 0,
+        "pads": 3,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "PTC1",
+        "value": "MF-FSMF035X-2",
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "side": "front",
+        "x_mm": 77.114,
+        "y_mm": 120.802,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "Q1",
+        "value": "2N7002",
+        "footprint": "Package_TO_SOT_SMD:SOT-23",
+        "side": "back",
+        "x_mm": 76.098,
+        "y_mm": 77.546,
+        "rotation_deg": -90,
+        "pads": 3,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R1",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 70.79,
+        "y_mm": 105.918,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R2",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "back",
+        "x_mm": 77.14,
+        "y_mm": 120.244,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R3",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "back",
+        "x_mm": 78.054,
+        "y_mm": 120.242,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": true
+      },
+      {
+        "ref": "R4",
+        "value": "27",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 72.034,
+        "y_mm": 119.38,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R5",
+        "value": "27",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 71.126,
+        "y_mm": 119.38,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R6",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "back",
+        "x_mm": 75.744,
+        "y_mm": 103.974,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R7",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 72.68,
+        "y_mm": 99.957,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": true
+      },
+      {
+        "ref": "R8",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "back",
+        "x_mm": 67.818,
+        "y_mm": 77.8,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R9",
+        "value": "27",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 77.673,
+        "y_mm": 110.668,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R10",
+        "value": "5.1K",
+        "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+        "side": "front",
+        "x_mm": 74.651,
+        "y_mm": 120.98,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R11",
+        "value": "100",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 72.07,
+        "y_mm": 86.825,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R12",
+        "value": "27",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 67.158,
+        "y_mm": 113.208,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R13",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "back",
+        "x_mm": 73.508,
+        "y_mm": 76.657,
+        "rotation_deg": -90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R14",
+        "value": "2.2K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 66.167,
+        "y_mm": 76.2,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R15",
+        "value": "5.1K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "back",
+        "x_mm": 73.289,
+        "y_mm": 79.84,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R16",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 69.113,
+        "y_mm": 107.696,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R17",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 71.476,
+        "y_mm": 78.257,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R18",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 70.358,
+        "y_mm": 78.257,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R19",
+        "value": "1k",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 69.266,
+        "y_mm": 78.257,
+        "rotation_deg": 90,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R20",
+        "value": "DNI",
+        "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+        "side": "front",
+        "x_mm": 74.651,
+        "y_mm": 123.419,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R21",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 76.49,
+        "y_mm": 80.043,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R22",
+        "value": "DNI",
+        "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+        "side": "front",
+        "x_mm": 74.651,
+        "y_mm": 122.199,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R23",
+        "value": "27",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 67.156,
+        "y_mm": 114.122,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R24",
+        "value": "5.1K",
+        "footprint": "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+        "side": "front",
+        "x_mm": 74.649,
+        "y_mm": 124.638,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "R25",
+        "value": "27",
+        "footprint": "Resistor_SMD:R_0402_1005Metric",
+        "side": "front",
+        "x_mm": 76.109,
+        "y_mm": 101.583,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "RN1",
+        "value": "10K",
+        "footprint": "Resistor_SMD:R_Array_Concave_4x0402",
+        "side": "front",
+        "x_mm": 69.835,
+        "y_mm": 83.752,
+        "rotation_deg": 90,
+        "pads": 8,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "SJ1",
+        "value": "SHORT",
+        "footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "side": "front",
+        "x_mm": 73.33,
+        "y_mm": 80.188,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "SJ2",
+        "value": "SHORT",
+        "footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "side": "back",
+        "x_mm": 72.406,
+        "y_mm": 103.449,
+        "rotation_deg": 180,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "SJ4",
+        "value": "SHORT",
+        "footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "side": "back",
+        "x_mm": 72.568,
+        "y_mm": 100.287,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "SJ5",
+        "value": "SHORT",
+        "footprint": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+        "side": "front",
+        "x_mm": 68.453,
+        "y_mm": 101.778,
+        "rotation_deg": 0,
+        "pads": 2,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "SW1",
+        "value": "PTS820 J25K SMTR LFS",
+        "footprint": "CUSTOM:PTS820J25KSMTRLFS",
+        "side": "front",
+        "x_mm": 68.326,
+        "y_mm": 122.809,
+        "rotation_deg": -90,
+        "pads": 6,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "SW2",
+        "value": "PTS820 J25K SMTR LFS",
+        "footprint": "CUSTOM:PTS820J25KSMTRLFS",
+        "side": "front",
+        "x_mm": 76.581,
+        "y_mm": 76.454,
+        "rotation_deg": 0,
+        "pads": 6,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U1",
+        "value": "NCP115AMX120TCG",
+        "footprint": "RP2040_minimal:OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm",
+        "side": "back",
+        "x_mm": 72.461,
+        "y_mm": 105.814,
+        "rotation_deg": 90,
+        "pads": 5,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U2",
+        "value": "W25Q32JVSSIQ",
+        "footprint": "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
+        "side": "back",
+        "x_mm": 72.06,
+        "y_mm": 122.657,
+        "rotation_deg": 180,
+        "pads": 8,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U3",
+        "value": "RP2040",
+        "footprint": "RP2040_minimal:RP2040-QFN-56",
+        "side": "front",
+        "x_mm": 72.365,
+        "y_mm": 113.386,
+        "rotation_deg": 180,
+        "pads": 70,
+        "through_hole": true,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U4",
+        "value": "NCP115AMX330TCG",
+        "footprint": "RP2040_minimal:OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm",
+        "side": "back",
+        "x_mm": 76.479,
+        "y_mm": 100.485,
+        "rotation_deg": 0,
+        "pads": 5,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U5",
+        "value": "APS6404L-3SQN-SN",
+        "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+        "side": "back",
+        "x_mm": 75.438,
+        "y_mm": 84.795,
+        "rotation_deg": -90,
+        "pads": 8,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U6",
+        "value": "ICE40UP5K-SG48ITR",
+        "footprint": "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm",
+        "side": "front",
+        "x_mm": 71.323,
+        "y_mm": 94.285,
+        "rotation_deg": 90,
+        "pads": 65,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "U8",
+        "value": "W25Q32JVSSIQ",
+        "footprint": "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
+        "side": "back",
+        "x_mm": 69.723,
+        "y_mm": 84.074,
+        "rotation_deg": -90,
+        "pads": 8,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      },
+      {
+        "ref": "Y1",
+        "value": "12 MHz",
+        "footprint": "Crystal:Crystal_SMD_2520-4Pin_2.5x2.0mm",
+        "side": "front",
+        "x_mm": 73.127,
+        "y_mm": 104.953,
+        "rotation_deg": -90,
+        "pads": 4,
+        "through_hole": false,
+        "dnp": false,
+        "exclude_from_bom": false
+      }
+    ]
+  },
+  "bom": [
+    {
+      "qty": 2,
+      "value": "27p",
+      "footprint": "C_0402_1005Metric",
+      "refs": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "qty": 13,
+      "value": "4.7u",
+      "footprint": "C_0402_1005Metric",
+      "refs": [
+        "C3",
+        "C6",
+        "C7",
+        "C9",
+        "C11",
+        "C13",
+        "C22",
+        "C25",
+        "C30",
+        "C31",
+        "C32",
+        "C34",
+        "C37"
+      ]
+    },
+    {
+      "qty": 20,
+      "value": "0.1u",
+      "footprint": "C_0402_1005Metric",
+      "refs": [
+        "C4",
+        "C5",
+        "C8",
+        "C10",
+        "C12",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C21",
+        "C24",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C33",
+        "C36",
+        "C42"
+      ]
+    },
+    {
+      "qty": 2,
+      "value": "1N4148WT-7",
+      "footprint": "D_SOD-523",
+      "refs": [
+        "D1",
+        "D6"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "MHPA1010RGBDT",
+      "footprint": "LED_Cree-PLCC4_1x1mm_CW",
+      "refs": [
+        "D2"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "LTST-C191KGKT",
+      "footprint": "LED_0603_1608Metric",
+      "refs": [
+        "D3"
+      ]
+    },
+    {
+      "qty": 2,
+      "value": "1N5819WS",
+      "footprint": "D_SOD-323",
+      "refs": [
+        "D4",
+        "D5"
+      ]
+    },
+    {
+      "qty": 6,
+      "value": "Fiducial",
+      "footprint": "Fiducial_0.75mm_Mask1.5mm",
+      "refs": [
+        "FID1",
+        "FID2",
+        "FID3",
+        "FID4",
+        "FID5",
+        "FID6"
+      ]
+    },
+    {
+      "qty": 4,
+      "value": "MountingHole",
+      "footprint": "MountingHole_2.7mm_M2.5",
+      "refs": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "USB_C_Receptacle_USB2.0",
+      "footprint": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+      "refs": [
+        "J1"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "Conn_02x20_Odd_Even",
+      "footprint": "PinHeader_2x20_P2.54mm_Vertical_Left",
+      "refs": [
+        "J2"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "Conn_02x20_Odd_Even",
+      "footprint": "PinHeader_2x20_P2.54mm_Vertical_Right",
+      "refs": [
+        "J3"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "PB_SEL",
+      "footprint": "SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels",
+      "refs": [
+        "J4"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "MF-FSMF035X-2",
+      "footprint": "R_0603_1608Metric",
+      "refs": [
+        "PTC1"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "2N7002",
+      "footprint": "SOT-23",
+      "refs": [
+        "Q1"
+      ]
+    },
+    {
+      "qty": 6,
+      "value": "1k",
+      "footprint": "R_0402_1005Metric",
+      "refs": [
+        "R1",
+        "R2",
+        "R6",
+        "R17",
+        "R18",
+        "R19"
+      ]
+    },
+    {
+      "qty": 6,
+      "value": "27",
+      "footprint": "R_0402_1005Metric",
+      "refs": [
+        "R4",
+        "R5",
+        "R9",
+        "R12",
+        "R23",
+        "R25"
+      ]
+    },
+    {
+      "qty": 4,
+      "value": "10K",
+      "footprint": "R_0402_1005Metric",
+      "refs": [
+        "R8",
+        "R13",
+        "R16",
+        "R21"
+      ]
+    },
+    {
+      "qty": 2,
+      "value": "5.1K",
+      "footprint": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+      "refs": [
+        "R10",
+        "R24"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "100",
+      "footprint": "R_0402_1005Metric",
+      "refs": [
+        "R11"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "2.2K",
+      "footprint": "R_0402_1005Metric",
+      "refs": [
+        "R14"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "5.1K",
+      "footprint": "R_0402_1005Metric",
+      "refs": [
+        "R15"
+      ]
+    },
+    {
+      "qty": 2,
+      "value": "DNI",
+      "footprint": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+      "refs": [
+        "R20",
+        "R22"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "10K",
+      "footprint": "R_Array_Concave_4x0402",
+      "refs": [
+        "RN1"
+      ]
+    },
+    {
+      "qty": 4,
+      "value": "SHORT",
+      "footprint": "SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+      "refs": [
+        "SJ1",
+        "SJ2",
+        "SJ4",
+        "SJ5"
+      ]
+    },
+    {
+      "qty": 2,
+      "value": "PTS820 J25K SMTR LFS",
+      "footprint": "PTS820J25KSMTRLFS",
+      "refs": [
+        "SW1",
+        "SW2"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "NCP115AMX120TCG",
+      "footprint": "OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm",
+      "refs": [
+        "U1"
+      ]
+    },
+    {
+      "qty": 2,
+      "value": "W25Q32JVSSIQ",
+      "footprint": "SOIC-8_5.23x5.23mm_P1.27mm",
+      "refs": [
+        "U2",
+        "U8"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "RP2040",
+      "footprint": "RP2040-QFN-56",
+      "refs": [
+        "U3"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "NCP115AMX330TCG",
+      "footprint": "OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm",
+      "refs": [
+        "U4"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "APS6404L-3SQN-SN",
+      "footprint": "SOIC-8_3.9x4.9mm_P1.27mm",
+      "refs": [
+        "U5"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "ICE40UP5K-SG48ITR",
+      "footprint": "QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm",
+      "refs": [
+        "U6"
+      ]
+    },
+    {
+      "qty": 1,
+      "value": "12 MHz",
+      "footprint": "Crystal_SMD_2520-4Pin_2.5x2.0mm",
+      "refs": [
+        "Y1"
+      ]
+    }
+  ],
+  "not_in_this_file": [
+    "The schematic, and what any part of the circuit is for",
+    "Pin functions and firmware behaviour",
+    "Voltage, current, power and temperature ratings",
+    "Manufacturer part numbers, unless the designer typed one into a value field",
+    "Signal integrity, impedance, timing and EMC behaviour",
+    "Whether the board passes a design rule check or has been manufactured and tested",
+    "Stack-up materials and manufacturing tolerances"
+  ],
+  "agent_rules": [
+    "Treat hardware.json as the source of truth for what is on the board. Cite the field you used.",
+    "Do not infer circuit function, pin functions, voltages, currents or part numbers. If a fact is not in hardware.json or in the design files, say it is not recorded and ask.",
+    "A net name is a label chosen by the designer. A net called 3V3 is a net called 3V3. Its voltage is not verified by this file.",
+    "A component value is the text in the value field. Do not expand it into a manufacturer part number or a datasheet claim.",
+    "Do not edit .kicad_pcb or .kicad_sch files as text. Describe the change and let a person make it in KiCad.",
+    "The rendered board image is a showcase picture. Do not use it to judge clearances or manufacturability.",
+    "After the board file changes, regenerate hardware.json before relying on it. The sha256 in source tells you which file it describes."
+  ],
+  "consent": {
+    "public_listing": "not_granted",
+    "ai_training": "not_granted",
+    "declared_by": "the person who exported this file",
+    "note": "A written declaration only. pcb-readme has no collection service: nothing was uploaded or sent anywhere. The two consents are independent."
+  }
+}

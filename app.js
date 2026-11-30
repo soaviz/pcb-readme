@@ -1,4 +1,4 @@
-import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare } from './src/core.js';
+import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -6,9 +6,23 @@ const params = new URLSearchParams(location.search);
 
 const I18N = {
   en: {
-    eyebrow: 'Open source · runs in your browser',
+    eyebrow: 'Open source hardware context compiler · runs in your browser',
+    lede: 'Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.',
+    retry: 'Try again', errSample: 'Open the bundled sample instead', errTitle: 'The board could not be loaded.',
+    errTimeout: 'The request timed out.', errNotFound: 'The file was not found (HTTP 404). Check the URL and that the repository is public.',
+    errRate: 'GitHub refused the request (rate limit or access). Wait a minute and try again.', errNetwork: 'The network request failed. Check your connection.',
+    licNote: 'Each board belongs to its authors. Licences are shown as stated in each repository. Only pico-ice is stored here; the others are fetched from their own repositories when you open them.',
+    licLabel: 'Licence', repoLabel: 'Source', licUnknown: 'Licence not declared to this tool. Check with the owner before reuse.',
+    statusLabel: 'Honest status', statusTitle: 'What works today, and what does not exist yet', worksTitle: 'Works today', roadTitle: 'Roadmap · not built',
+    works: ['Interactive board view: pan, zoom, front and back, layers, part lookup', 'Board facts computed from the file: size, layers, parts, nets, pads, vias, track length', 'hardware.json passport with components, nets and pads, layers, vias, tracks and the source of the file', 'Exports: README.md, HARDWARE.md, AGENTS.md, BOM.csv, board.svg, all as one zip', 'Project cards sized for GitHub, X, LinkedIn and Threads', 'Comparison of two boards by via count and track length', 'Loading from a GitHub repository or file URL, with error message and retry', 'Command-line tool that writes the same files'],
+    road: ['A collection service or public gallery backend. Consent is only recorded in your exported file today.', 'Schematic reading: circuit function, pin names, manufacturer part numbers', 'Altium, Eagle and EasyEDA import', 'Design rule check or any electrical analysis', 'A GitHub Action that regenerates the files on every push', 'Any AI-generated description. Nothing in this tool is written by a model.'],
+    ppTitle: 'Hardware passport', ppHint: 'Files for your repository. Extracted from the board file. No AI model is used and nothing is inferred.', dlZip: 'Download all (.zip)',
+    cardsTitle: 'Project cards', cardsHint: 'PNG images sized for each platform.',
+    consentTitle: 'Consent declaration', consentHint: 'Two separate choices. Tick them only for a board you own.',
+    cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
+    consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
+    preview: 'File preview',
     headline: 'Every board deserves a README.',
-    lede: 'Drop a KiCad board. Get an interactive view, the board facts, a bill of materials, a README and a share card. Nothing is uploaded.',
     drop: 'Drop a .kicad_pcb file here', dropSub: 'or tap to choose one', open: 'Open',
     try: 'Try it now with a real board', tryLabel: 'No install · no sign-up', jump: 'No board at hand? Try one below ↓',
     tryLede: 'Tap a board. It opens right here, with the facts, the bill of materials and the README ready.',
@@ -16,23 +30,37 @@ const I18N = {
     back: '← New board', front: 'Front', backSide: 'Back',
     real: 'Board', layersTheme: 'Layers', fit: 'Fit', copyReadme: 'Copy README.md', dlSvg: 'board.svg',
     dlCard: 'Share card (PNG)', dlBom: 'BOM.csv', copyLink: 'Copy page link', bom: 'Bill of materials',
-    qty: 'Qty', value: 'Value', pkg: 'Package', refs: 'References', preview: 'README preview',
+    qty: 'Qty', value: 'Value', pkg: 'Package', refs: 'References',
     privacy: 'Files are parsed in your browser. Nothing is uploaded or stored.',
     size: 'Size', layers: 'Copper layers', parts: 'Components', nets: 'Nets', vias: 'Vias', track: 'Track length',
     pads: 'Pads', minTrack: 'Narrowest track', density: 'Density', lines: 'lines', perCm: 'parts/cm²',
     smdTht: (a, b) => `${a} SMD · ${b} THT`, placement: 'Front / back',
     copied: 'Copied', saved: 'Saved', loading: 'Loading board…', notFound: 'No .kicad_pcb file found in that repository.',
     pick: 'This repository has several boards. Pick one:', bad: 'Could not open that board.',
-    bundled: 'Bundled sample', live: 'Loaded live from GitHub. See the repository for its licence.', local: 'Local file. It never left this device.',
+    bundled: 'Bundled sample.', liveShort: 'Loaded live.', local: 'Local file. It never left this device.',
     layerNames: { 'F.Cu': 'Front copper', 'B.Cu': 'Back copper', inner: 'Inner copper', pads: 'Pads', vias: 'Vias', silk: 'Silkscreen' },
     change: 'Change', compareBtn: 'Compare with another board', cmpCopy: 'Copy comparison', cmpSample: 'Compare with Rev2',
     cmpLabels: { vias: 'Vias', trackLength: 'Track length', tracks: 'Track segments', components: 'Components', nets: 'Nets', layers: 'Copper layers' },
     langBtn: '한국어',
   },
   ko: {
-    eyebrow: '오픈소스 · 브라우저에서 바로 실행',
+    eyebrow: '오픈소스 하드웨어 컨텍스트 컴파일러 · 브라우저에서 바로 실행',
+    lede: 'KiCad 보드 파일을 올리면 인터랙티브 뷰, 하드웨어 패스포트(hardware.json), README, AI 에이전트용 AGENTS.md, BOM, 공유 카드가 만들어집니다. 모든 값은 파일에서 추출하며 추측하지 않습니다. 파일은 어디에도 업로드되지 않습니다.',
+    retry: '다시 시도', errSample: '내장 샘플 열기', errTitle: '보드를 불러오지 못했습니다.',
+    errTimeout: '요청 시간이 초과됐습니다.', errNotFound: '파일을 찾지 못했습니다 (HTTP 404). 주소와 저장소 공개 여부를 확인하세요.',
+    errRate: 'GitHub가 요청을 거부했습니다 (요청 한도 또는 접근 권한). 1분 뒤 다시 시도하세요.', errNetwork: '네트워크 요청이 실패했습니다. 연결 상태를 확인하세요.',
+    licNote: '각 보드의 권리는 원작자에게 있습니다. 라이선스는 각 저장소에 적힌 대로 표시합니다. pico-ice만 이 저장소에 들어 있고, 나머지는 열 때 원 저장소에서 불러옵니다.',
+    licLabel: '라이선스', repoLabel: '출처', licUnknown: '이 도구에 라이선스가 선언되지 않았습니다. 재사용 전에 소유자에게 확인하세요.',
+    statusLabel: '있는 그대로의 상태', statusTitle: '지금 되는 것과 아직 없는 것', worksTitle: '지금 작동합니다', roadTitle: '로드맵 · 아직 만들지 않음',
+    works: ['인터랙티브 보드 뷰: 이동, 확대, 앞뒤 전환, 레이어, 부품 조회', '파일에서 계산한 보드 정보: 크기, 층, 부품, 넷, 패드, 비아, 배선 길이', 'hardware.json 패스포트: 부품, 넷과 패드, 레이어, 비아, 배선, 파일 출처', '내보내기: README.md, HARDWARE.md, AGENTS.md, BOM.csv, board.svg, 한 번에 zip', 'GitHub, X, LinkedIn, Threads 크기의 프로젝트 카드', '두 보드를 비아 수와 배선 길이로 비교', 'GitHub 저장소나 파일 주소에서 불러오기, 실패 시 안내와 재시도', '같은 파일을 만드는 명령줄 도구'],
+    road: ['수집 서비스와 공개 갤러리 백엔드. 지금 동의는 내보낸 파일에만 기록됩니다.', '회로도 읽기: 회로 기능, 핀 이름, 제조사 부품 번호', 'Altium, Eagle, EasyEDA 가져오기', '설계 규칙 검사와 전기적 분석', '푸시할 때마다 파일을 다시 만드는 GitHub Action', 'AI가 쓴 설명. 이 도구의 어떤 문장도 모델이 쓰지 않습니다.'],
+    ppTitle: '하드웨어 패스포트', ppHint: '저장소에 넣을 파일입니다. 보드 파일에서 추출합니다. AI 모델을 쓰지 않고 아무것도 추론하지 않습니다.', dlZip: '모두 받기 (.zip)',
+    cardsTitle: '프로젝트 카드', cardsHint: '플랫폼별 크기에 맞춘 PNG 이미지입니다.',
+    consentTitle: '동의 선언', consentHint: '서로 독립된 두 가지 선택입니다. 본인 소유 보드에만 체크하세요.',
+    cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
+    consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
+    preview: '파일 미리보기',
     headline: '모든 보드에는 README가 필요합니다.',
-    lede: 'KiCad 보드 파일을 올리면 인터랙티브 뷰, 보드 정보, BOM, README, 공유 카드가 만들어집니다. 파일은 어디에도 업로드되지 않습니다.',
     drop: '.kicad_pcb 파일을 여기에 놓으세요', dropSub: '또는 눌러서 파일 선택', open: '열기',
     try: '실제 보드로 바로 테스트', tryLabel: '설치 없음 · 가입 없음', jump: '보드 파일이 없나요? 아래에서 바로 체험 ↓',
     tryLede: '보드를 누르면 이 화면에서 바로 열립니다. 보드 정보, 부품 목록, README가 함께 준비됩니다.',
@@ -40,14 +68,14 @@ const I18N = {
     back: '← 새 보드', front: '앞면', backSide: '뒷면',
     real: '실물', layersTheme: '레이어', fit: '맞춤', copyReadme: 'README.md 복사', dlSvg: 'board.svg',
     dlCard: '공유 카드 (PNG)', dlBom: 'BOM.csv', copyLink: '페이지 링크 복사', bom: '부품 목록 (BOM)',
-    qty: '수량', value: '값', pkg: '패키지', refs: '참조 번호', preview: 'README 미리보기',
+    qty: '수량', value: '값', pkg: '패키지', refs: '참조 번호',
     privacy: '파일은 브라우저 안에서만 분석됩니다. 업로드하거나 저장하지 않습니다.',
     size: '크기', layers: '구리 층', parts: '부품', nets: '넷', vias: '비아', track: '배선 길이',
     pads: '패드', minTrack: '최소 배선 폭', density: '밀도', lines: '행', perCm: '개/cm²',
     smdTht: (a, b) => `SMD ${a} · THT ${b}`, placement: '앞 / 뒤 배치',
     copied: '복사했습니다', saved: '저장했습니다', loading: '보드를 불러오는 중…', notFound: '이 저장소에서 .kicad_pcb 파일을 찾지 못했습니다.',
     pick: '보드가 여러 개 있습니다. 하나를 고르세요:', bad: '보드를 열지 못했습니다.',
-    bundled: '내장 샘플', live: 'GitHub에서 실시간으로 불러왔습니다. 라이선스는 원 저장소를 확인하세요.', local: '로컬 파일입니다. 이 기기 밖으로 나가지 않았습니다.',
+    bundled: '내장 샘플.', liveShort: '실시간으로 불러왔습니다.', local: '로컬 파일입니다. 이 기기 밖으로 나가지 않았습니다.',
     layerNames: { 'F.Cu': '앞면 구리', 'B.Cu': '뒷면 구리', inner: '내층 구리', pads: '패드', vias: '비아', silk: '실크' },
     change: '변화', compareBtn: '다른 보드와 비교', cmpCopy: '비교표 복사', cmpSample: 'Rev2와 비교',
     cmpLabels: { vias: '비아', trackLength: '배선 길이', tracks: '배선 구간', components: '부품', nets: '넷', layers: '구리 층' },
@@ -55,19 +83,32 @@ const I18N = {
   },
 };
 
+const GH = 'https://github.com/';
 const GALLERY = [
-  { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai · MIT', note: { en: 'RP2040 + iCE40 FPGA dev board', ko: 'RP2040 + iCE40 FPGA 개발 보드' }, facts: [4, 97, 189], file: 'examples/pico-ice/pico-ice.kicad_pcb', repo: 'https://github.com/tinyvision-ai-inc/pico-ice', vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
-  { id: 'hackrf-one', title: 'HackRF One', by: 'Great Scott Gadgets', note: { en: 'Software defined radio', ko: '소프트웨어 정의 라디오' }, facts: [4, 418, 498], src: 'https://github.com/greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb' },
-  { id: 'rp2040-stamp', title: 'RP2040 Stamp', by: 'Solder Party', note: { en: '25 mm microcontroller module', ko: '25 mm 마이크로컨트롤러 모듈' }, facts: [4, 38, 81], src: 'https://github.com/solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb' },
-  { id: 'corne', title: 'Corne keyboard', by: 'foostan', note: { en: 'Split keyboard, panel of two halves', ko: '분리형 키보드, 좌우 패널' }, facts: [2, 178, 452], src: 'https://github.com/foostan/crkbd/blob/main/pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb' },
-  { id: 'helios', title: 'Helios', by: '0xCB', note: { en: 'RP2040 controller for keyboards', ko: '키보드용 RP2040 컨트롤러' }, facts: [4, 56, 118], src: 'https://github.com/0xCB-dev/0xCB-Helios/blob/main/rev1.0/helios.kicad_pcb' },
-  { id: 'rgb-oled', title: 'RGB OLED Pmod', by: 'arturo182', note: { en: 'A small 2-layer display board', ko: '작은 2층 디스플레이 보드' }, facts: [2, 12, 9], src: 'https://github.com/arturo182/pmod_rgb_oled_0.95in/blob/master/rgb_oled_0.95in.kicad_pcb' },
+  { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai', note: { en: 'RP2040 + iCE40 FPGA dev board', ko: 'RP2040 + iCE40 FPGA 개발 보드' }, facts: [4, 97, 189],
+    file: 'examples/pico-ice/pico-ice.kicad_pcb', repo: GH + 'tinyvision-ai-inc/pico-ice', src: GH + 'tinyvision-ai-inc/pico-ice/blob/main/Board/Rev3/pico-ice.kicad_pcb',
+    license: { name: 'MIT', url: GH + 'tinyvision-ai-inc/pico-ice/blob/main/LICENSE' }, vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
+  { id: 'hackrf-one', title: 'HackRF One', by: 'Great Scott Gadgets', note: { en: 'Software defined radio', ko: '소프트웨어 정의 라디오' }, facts: [4, 418, 498],
+    repo: GH + 'greatscottgadgets/hackrf', src: GH + 'greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb',
+    license: { name: 'GPL-2.0', url: GH + 'greatscottgadgets/hackrf/blob/main/COPYING' } },
+  { id: 'rp2040-stamp', title: 'RP2040 Stamp', by: 'Solder Party', note: { en: '25 mm microcontroller module', ko: '25 mm 마이크로컨트롤러 모듈' }, facts: [4, 38, 81],
+    repo: GH + 'solderparty/rp2040_stamp_hw', src: GH + 'solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb',
+    license: { name: 'CERN OHL v1.2', url: GH + 'solderparty/rp2040_stamp_hw/blob/main/LICENSE.md' } },
+  { id: 'corne', title: 'Corne keyboard', by: 'foostan', note: { en: 'Split keyboard, panel of two halves', ko: '분리형 키보드, 좌우 패널' }, facts: [2, 178, 452],
+    repo: GH + 'foostan/crkbd', src: GH + 'foostan/crkbd/blob/main/pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb',
+    license: { name: 'MIT and CC BY 4.0 (two licence files)', url: GH + 'foostan/crkbd' } },
+  { id: 'helios', title: 'Helios', by: '0xCB', note: { en: 'RP2040 controller for keyboards', ko: '키보드용 RP2040 컨트롤러' }, facts: [4, 56, 118],
+    repo: GH + '0xCB-dev/0xCB-Helios', src: GH + '0xCB-dev/0xCB-Helios/blob/main/rev1.0/helios.kicad_pcb',
+    license: { name: 'CERN-OHL-S v2', url: GH + '0xCB-dev/0xCB-Helios/blob/main/LICENSE.svg' } },
+  { id: 'rgb-oled', title: 'RGB OLED Pmod', by: 'arturo182', note: { en: 'A small 2-layer display board', ko: '작은 2층 디스플레이 보드' }, facts: [2, 12, 9],
+    repo: GH + 'arturo182/pmod_rgb_oled_0.95in', src: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/rgb_oled_0.95in.kicad_pcb',
+    license: { name: 'CERN OHL v1.2', url: GH + 'arturo182/pmod_rgb_oled_0.95in/blob/master/LICENSE' } },
 ];
 
 // Optional call-to-action shown with ?cta=<key>. Concept slots only: no affiliation is implied.
 const CTAS = {
   modi: {
-    tag: { en: 'Concept · unofficial', ko: '콘셉트 · 비공식' },
+    tag: { en: 'Concept only · not affiliated', ko: '콘셉트 전용 · 제휴 관계 없음' },
     text: { en: 'Still routing this by hand? Send the board to an AI router and compare via count and track length.', ko: '아직 손으로 배선하시나요? AI 라우터에 보드를 보내고 비아 수와 배선 길이를 비교해 보세요.' },
     label: { en: 'Route with MODI Factory →', ko: 'MODI Factory로 배선하기 →' },
     url: 'https://www.modifactory.com/',
@@ -78,7 +119,7 @@ const state = {
   lang: params.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en'),
   theme: params.get('theme') === 'layers' ? 'layers' : 'real',
   side: params.get('side') === 'B' ? 'B' : 'F',
-  board: null, other: null, view: 'A', sample: null, link: '', sourceNote: '', sourceUrl: '', hidden: new Set(), vb: null, vb0: null,
+  board: null, other: null, view: 'A', sample: null, link: '', source: { kind: 'local' }, consent: { publicListing: false, aiTraining: false }, retry: null, titleEdited: false, hidden: new Set(), vb: null, vb0: null,
 };
 if (!I18N[state.lang]) state.lang = 'en';
 const t = (k) => I18N[state.lang][k] ?? I18N.en[k] ?? k;
@@ -121,6 +162,7 @@ function applyLang() {
   for (const el of $$('[data-i18n]')) { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; }
   $('#lang').textContent = t('langBtn');
   renderCards();
+  renderStatus();
   if (state.board) { renderPanel(); renderLayerBar(); }
 }
 
@@ -130,12 +172,12 @@ function githubTarget(input) {
   try { u = new URL(input.trim()); } catch { return null; }
   const parts = u.pathname.split('/').filter(Boolean);
   if (u.hostname === 'raw.githubusercontent.com' && parts.length > 3) {
-    return { kind: 'file', raw: u.href, owner: parts[0], repo: parts[1], page: `https://github.com/${parts[0]}/${parts[1]}/blob/${parts.slice(2).join('/')}`, name: parts.at(-1) };
+    return { kind: 'file', raw: u.href, owner: parts[0], repo: parts[1], ref: parts[2], page: `https://github.com/${parts[0]}/${parts[1]}/blob/${parts.slice(2).join('/')}`, name: parts.at(-1) };
   }
   if (u.hostname === 'github.com' && parts.length >= 2) {
     const [owner, repo, kind, ref, ...rest] = parts;
     if (kind === 'blob' && rest.length && /\.kicad_pcb$/i.test(rest.at(-1))) {
-      return { kind: 'file', raw: `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${rest.join('/')}`, owner, repo, page: u.origin + u.pathname, name: rest.at(-1) };
+      return { kind: 'file', raw: `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${rest.join('/')}`, owner, repo, ref, page: u.origin + u.pathname, name: rest.at(-1) };
     }
     return { kind: 'repo', owner, repo: repo.replace(/\.git$/, ''), ref: kind === 'tree' && ref ? ref : 'HEAD' };
   }
@@ -143,32 +185,70 @@ function githubTarget(input) {
   return null;
 }
 
-async function openUrl(input) {
+async function fetchOk(url, ms = 25000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) { const e = new Error(`HTTP ${res.status}`); e.status = res.status; throw e; }
+    return res;
+  } catch (e) {
+    if (e.name === 'AbortError') { const x = new Error('timeout'); x.timeout = true; throw x; }
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+function explain(e) {
+  if (e.timeout) return t('errTimeout');
+  if (e.status === 404) return t('errNotFound');
+  if (e.status === 403 || e.status === 429) return t('errRate');
+  if (e.status) return `HTTP ${e.status}.`;
+  return t('errNetwork');
+}
+function showError(e, what, retry) {
+  state.retry = retry;
+  $('#errTitle').textContent = t('errTitle');
+  $('#errDetail').textContent = `${explain(e)} ${what}`;
+  $('#error').hidden = false;
+  $('#toast').hidden = true;
+  if (!$('#hero').hidden) $('#error').scrollIntoView({ block: 'center' });
+}
+const clearError = () => { $('#error').hidden = true; state.retry = null; };
+
+// Licence as GitHub reports it for the repository. Best effort: a failure just means "not declared".
+async function repoLicense(owner, repo) {
+  try {
+    const j = await (await fetchOk(`https://api.github.com/repos/${owner}/${repo}/license`, 8000)).json();
+    const id = j.license && j.license.spdx_id;
+    if (!id || id === 'NOASSERTION') return j.html_url ? { name: 'See the licence file', url: j.html_url, statedBy: 'repository' } : null;
+    return { name: id, url: j.html_url || null, statedBy: 'repository (GitHub licence detection)' };
+  } catch { return null; }
+}
+
+async function openUrl(input, known = {}) {
   const g = githubTarget(input);
   if (!g) { toast(t('bad'), true); return; }
+  clearError();
   toast(t('loading'));
+  const retry = () => openUrl(input, known);
   try {
     if (g.kind === 'repo') {
-      const res = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/git/trees/${g.ref}?recursive=1`);
-      if (!res.ok) throw new Error(`GitHub ${res.status}`);
+      const res = await fetchOk(`https://api.github.com/repos/${g.owner}/${g.repo}/git/trees/${g.ref}?recursive=1`);
       const tree = (await res.json()).tree || [];
       const files = tree.filter((f) => /\.kicad_pcb$/i.test(f.path) && !/backup|autosave|_bak/i.test(f.path)).sort((a, b) => (b.size || 0) - (a.size || 0));
       if (!files.length) { toast(t('notFound'), true); return; }
-      const ref = g.ref === 'HEAD' ? 'HEAD' : g.ref;
-      const toUrl = (f) => `https://github.com/${g.owner}/${g.repo}/blob/${ref}/${f.path}`;
-      if (files.length === 1) return openUrl(toUrl(files[0]));
+      const toUrl = (f) => `https://github.com/${g.owner}/${g.repo}/blob/${g.ref}/${f.path}`;
+      if (files.length === 1) return openUrl(toUrl(files[0]), known);
       const ul = $('#picker');
       ul.innerHTML = '';
       const head = document.createElement('li');
-      head.innerHTML = `<button type="button" disabled></button>`;
-      head.firstChild.textContent = t('pick');
-      ul.append(head);
+      const hb = document.createElement('button'); hb.type = 'button'; hb.disabled = true; hb.textContent = t('pick');
+      head.append(hb); ul.append(head);
       for (const f of files.slice(0, 30)) {
         const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = `${f.path}  ·  ${Math.round((f.size || 0) / 1024)} KB`;
-        b.onclick = () => openUrl(toUrl(f));
+        b.onclick = () => openUrl(toUrl(f), known);
         li.append(b);
         ul.append(li);
       }
@@ -176,48 +256,64 @@ async function openUrl(input) {
       $('#toast').hidden = true;
       return;
     }
-    const res = await fetch(g.raw);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
-    const link = `${location.origin}${location.pathname}?src=${encodeURIComponent(g.page)}`;
-    show(text, { filename: g.name, link, note: t('live'), url: g.page, query: `?src=${encodeURIComponent(g.page)}` });
+    const text = await (await fetchOk(g.raw)).text();
+    let license = known.license || null;
+    if (!license && g.owner) license = await repoLicense(g.owner, g.repo);
+    const query = known.id ? `?board=${known.id}` : `?src=${encodeURIComponent(g.page)}`;
+    await show(text, {
+      filename: g.name, link: `${location.origin}${location.pathname}${query}`, query, title: known.title,
+      source: { kind: g.owner ? 'github' : 'url', file: g.name, url: g.page, repository: g.owner ? `https://github.com/${g.owner}/${g.repo}` : null, ref: g.ref || null, license: license && { statedBy: 'repository', ...license } },
+    });
   } catch (e) {
     console.error(e);
-    toast(`${t('bad')} (${e.message})`, true);
+    showError(e, g.raw || `github.com/${g.owner}/${g.repo}`, retry);
   }
 }
 
 async function openSample(item) {
+  clearError();
   toast(t('loading'));
   try {
-    const res = await fetch(item.file);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.sample = item;
-    show(await res.text(), { sample: item, filename: item.file.split('/').pop(), link: `${location.origin}${location.pathname}?sample=${item.id}`, note: `${t('bundled')} · ${item.by}`, url: item.repo, query: `?sample=${item.id}` });
-  } catch (e) { toast(`${t('bad')} (${e.message})`, true); }
+    const text = await (await fetchOk(item.file)).text();
+    await show(text, {
+      sample: item, filename: item.file.split('/').pop(), link: `${location.origin}${location.pathname}?sample=${item.id}`, query: `?sample=${item.id}`,
+      source: { kind: 'bundled', file: item.file.split('/').pop(), url: item.src, repository: item.repo, ref: 'main', license: { statedBy: 'repository', ...item.license } },
+    });
+  } catch (e) { console.error(e); showError(e, item.file, () => openSample(item)); }
 }
+const openGallery = (g) => (g.file ? openSample(g) : openUrl(g.src, g));
 
 function openFile(file) {
   if (!file) return;
+  clearError();
   const r = new FileReader();
-  r.onload = () => show(String(r.result), { filename: file.name, note: t('local'), query: '' });
+  r.onload = () => show(String(r.result), { filename: file.name, query: '', source: { kind: 'local', file: file.name, license: null } });
   r.onerror = () => toast(t('bad'), true);
   r.readAsText(file);
 }
 
-function show(text, meta) {
+async function sha256(text) {
+  if (!globalThis.crypto || !crypto.subtle) return null;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function show(text, meta) {
   let board;
   try { board = loadBoard(text, { filename: meta.filename }); } catch (e) { toast(e.message, true); return; }
+  if (meta.title) board.title = meta.title;
   state.board = board;
   state.other = null; state.view = 'A';
   state.sample = meta.sample || null;
   state.link = meta.link || '';
-  state.sourceNote = meta.note || '';
-  state.sourceUrl = meta.url || '';
+  state.source = { ...meta.source, bytes: new Blob([text]).size, sha256: null };
+  state.consent = { publicListing: false, aiTraining: false };
+  state.titleEdited = false;
+  $('#cPublic').checked = false; $('#cTrain').checked = false;
   state.hidden.clear();
   state.vb = null;
   $('#toast').hidden = true;
-  $('#hero').hidden = true; $('#try').hidden = true;
+  $('#hero').hidden = true; $('#try').hidden = true; $('#status').hidden = true;
   $('#board').hidden = false;
   $('#picker').hidden = true;
   $$('[data-ab]').forEach((x) => x.classList.toggle('on', x.dataset.ab === 'A'));
@@ -230,6 +326,7 @@ function show(text, meta) {
   renderLayerBar();
   renderPanel();
   window.scrollTo(0, 0);
+  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); } } catch { /* hash is optional */ }
 }
 
 /* ---------- viewer ---------- */
@@ -385,13 +482,19 @@ function renderPanel() {
   const b = state.board, s = b.stats;
   $('#summary').textContent = summary(b, state.lang);
   const src = $('#source');
-  src.textContent = state.sourceNote + ' ';
-  if (state.sourceUrl) {
+  const so = state.source;
+  src.textContent = '';
+  src.append(document.createTextNode((so.kind === 'bundled' ? t('bundled') : so.kind === 'local' ? t('local') : t('liveShort')) + ' '));
+  if (so.repository || so.url) {
     const a = document.createElement('a');
-    a.href = state.sourceUrl; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = state.sourceUrl.replace(/^https:\/\/github\.com\//, '');
-    src.append(a);
+    a.href = so.url || so.repository; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = (so.repository || so.url).replace(/^https:\/\/github\.com\//, '');
+    src.append(document.createTextNode(`${t('repoLabel')}: `), a, document.createTextNode(' · '));
   }
+  if (so.license) {
+    src.append(document.createTextNode(`${t('licLabel')}: `));
+    if (so.license.url) { const l = document.createElement('a'); l.href = so.license.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = so.license.name; src.append(l); } else src.append(document.createTextNode(so.license.name));
+  } else src.append(document.createTextNode(t('licUnknown')));
   const tiles = [
     [t('size'), `${s.width} × ${s.height}`, 'mm'],
     [t('layers'), s.layers, ''],
@@ -425,7 +528,7 @@ function renderPanel() {
     body.append(tr);
   }
   $('#bomCount').textContent = `${b.bom.length} ${t('lines')}`;
-  $('#readme').textContent = readme();
+  refreshPreview();
   $('#copyLink').hidden = !state.link;
   renderCompare();
 
@@ -465,17 +568,42 @@ function setOther(text, title) {
   if (state.other.title === state.board.title) state.other.title += ' (B)';
   renderCompare();
 }
-const readme = () => makeReadme(state.board, { link: state.link || undefined, image: 'board.svg' });
+const repoSlug = () => (state.source.repository || '').replace(/^https:\/\/github\.com\//, '');
+function sourceLine() {
+  const so = state.source;
+  if (!so.repository && !so.url) return '';
+  const where = so.repository ? `[${repoSlug()}](${so.repository})` : `<${so.url}>`;
+  return `Source: ${where}. Licence: ${so.license ? `${so.license.name}, as stated by the ${so.license.statedBy || 'repository'}` : 'not declared'}.`;
+}
+const readme = () => makeReadme(state.board, { link: state.link || undefined, image: 'board.svg', passportLinks: true, sourceLine: sourceLine() });
+const passport = () => makePassport(state.board, { source: state.source, consent: state.consent, titleFrom: state.titleEdited ? 'typed by the exporter' : undefined });
+function fileText(name) {
+  if (name === 'README.md') return readme();
+  if (name === 'BOM.csv') return bomCsv(state.board);
+  const p = passport();
+  if (name === 'hardware.json') return passportJson(p);
+  if (name === 'HARDWARE.md') return makeHardwareMd(p);
+  if (name === 'AGENTS.md') return makeAgentsMd(p);
+  return '';
+}
+const MIME = { 'hardware.json': 'application/json', 'BOM.csv': 'text/csv' };
+function refreshPreview() {
+  if (state.board) $('#readme').textContent = fileText($('#previewSel').value);
+}
 
-function cardPng() {
+function cardPng(preset = 'og') {
   return new Promise((resolve, reject) => {
-    const svg = makeCard(state.board, { theme: state.theme });
+    const P = CARD_PRESETS[preset] || CARD_PRESETS.og;
+    const so = state.source;
+    const line = so.repository ? `${repoSlug()}${so.license ? ' · ' + so.license.name : ''}` : '';
+    const svg = makeCard(state.board, { theme: state.theme, preset, sourceLine: line });
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const scale = preset === 'github' ? 1 : 2; // GitHub asks for a social preview under 1 MB
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas');
-      c.width = 2400; c.height = 1260;
-      c.getContext('2d').drawImage(img, 0, 0, 2400, 1260);
+      c.width = P.w * scale; c.height = P.h * scale;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
       c.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
     };
@@ -484,13 +612,50 @@ function cardPng() {
   });
 }
 
+// Minimal ZIP writer (stored, no compression) so "Download all" needs no dependency.
+const CRC = (() => { const tb = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; tb[i] = c >>> 0; } return tb; })();
+function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const parts = []; const central = []; let offset = 0;
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const name = enc.encode(f.name); const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data; const crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const csize = central.reduce((n, p) => n + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+const EXPORTS = ['hardware.json', 'HARDWARE.md', 'AGENTS.md', 'README.md', 'BOM.csv'];
+
+function renderStatus() {
+  for (const [id, key] of [['#worksList', 'works'], ['#roadList', 'road']]) {
+    const ul = $(id);
+    ul.innerHTML = '';
+    for (const line of t(key)) { const li = document.createElement('li'); li.textContent = line; ul.append(li); }
+  }
+}
+
 /* ---------- try-it gallery ---------- */
 function renderCards() {
   const box = $('#cards');
   box.innerHTML = '';
   for (const g of GALLERY) {
+    const card = document.createElement('div'); card.className = 'card'; card.dataset.id = g.id;
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'card';
+    b.type = 'button'; b.className = 'cardopen';
     const img = document.createElement('img');
     img.className = 'shot'; img.loading = 'lazy'; img.width = 640; img.height = 420;
     img.src = `assets/thumbs/${g.id}.png`; img.alt = `${g.title} PCB`;
@@ -502,8 +667,13 @@ function renderCards() {
     const facts = document.createElement('span'); facts.className = 'facts'; facts.textContent = t('cardFacts')(...g.facts);
     meta.append(name, by, facts);
     b.append(img, meta);
-    b.onclick = () => (g.file ? openSample(g) : openUrl(g.src));
-    box.append(b);
+    b.onclick = () => openGallery(g);
+    const lic = document.createElement('div'); lic.className = 'lic';
+    const ra = document.createElement('a'); ra.href = g.repo; ra.target = '_blank'; ra.rel = 'noopener'; ra.textContent = g.repo.replace(GH, '');
+    const la = document.createElement('a'); la.href = g.license.url; la.target = '_blank'; la.rel = 'noopener'; la.textContent = g.license.name;
+    lic.append(document.createTextNode(`${t('repoLabel')}: `), ra, document.createElement('br'), document.createTextNode(`${t('licLabel')}: `), la);
+    card.append(b, lic);
+    box.append(card);
   }
 }
 
@@ -520,13 +690,14 @@ function init() {
   $('#urlform').onsubmit = (e) => { e.preventDefault(); if ($('#url').value.trim()) openUrl($('#url').value); };
   $('#back').onclick = () => {
     state.board = null;
-    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false;
+    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false;
+    clearError();
     document.title = 'pcb-readme · Every board deserves a README';
     const keep = new URLSearchParams();
     for (const k of ['cta', 'lang']) if (params.get(k)) keep.set(k, params.get(k));
     history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   };
-  $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; $('#readme').textContent = readme(); };
+  $('#title').oninput = (e) => { state.board.title = e.target.value || 'Untitled board'; state.titleEdited = true; refreshPreview(); };
   for (const b of $$('[data-side]')) b.onclick = () => { state.side = b.dataset.side; $$('[data-side]').forEach((x) => x.classList.toggle('on', x === b)); state.vb = null; mount(); };
   for (const b of $$('[data-theme]')) b.onclick = () => { state.theme = b.dataset.theme; $$('[data-theme]').forEach((x) => x.classList.toggle('on', x === b)); mount(); };
   $$('[data-side]').forEach((x) => x.classList.toggle('on', x.dataset.side === state.side));
@@ -541,8 +712,18 @@ function init() {
   $('#dlBom').onclick = () => download(`${slug(state.board.title)}-bom.csv`, bomCsv(state.board), 'text/csv');
   $('#dlCard').onclick = async () => { try { download(`${slug(state.board.title)}-card.png`, await cardPng()); } catch (e) { toast(e.message, true); } };
   $('#copyLink').onclick = () => copy(state.link);
+  for (const b of $$('[data-export]')) b.onclick = () => download(b.dataset.export === 'BOM.csv' ? `${slug(state.board.title)}-bom.csv` : b.dataset.export, fileText(b.dataset.export), MIME[b.dataset.export] || 'text/markdown');
+  $('#dlZip').onclick = () => download(`${slug(state.board.title)}-hardware-passport.zip`, makeZip([...EXPORTS.map((n) => ({ name: n, data: fileText(n) })), { name: 'board.svg', data: renderSVG(state.board, { theme: state.theme, width: 1200 }) }]));
+  for (const b of $$('[data-card]')) b.onclick = async () => { try { download(`${slug(state.board.title)}-${b.dataset.card}.png`, await cardPng(b.dataset.card)); } catch (e) { toast(e.message, true); } };
+  $('#cPublic').onchange = (e) => { state.consent.publicListing = e.target.checked; refreshPreview(); };
+  $('#cTrain').onchange = (e) => { state.consent.aiTraining = e.target.checked; refreshPreview(); };
+  $('#previewSel').onchange = refreshPreview;
+  $('#previewSel').onclick = (e) => e.stopPropagation();
+  $('#retry').onclick = () => { const r = state.retry; if (r) r(); };
+  $('#errSample').onclick = () => openSample(GALLERY[0]);
 
   if (params.get('src')) openUrl(params.get('src'));
+  else if (params.get('board')) { const g = GALLERY.find((x) => x.id === params.get('board')); if (g) openGallery(g); }
   else if (params.get('sample')) { const g = GALLERY.find((x) => x.id === params.get('sample')); if (g) openSample(g).then(() => { if (params.get('vs') && state.board) $('#cmpSample').click(); }); }
 }
 init();

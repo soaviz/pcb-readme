@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pcb-readme · Every board deserves a README</title>
-<meta name="description" content="Turn any KiCad board into an interactive showcase page, a README and a share card. Runs in your browser. Open source.">
+<title>pcb-readme · Hardware context compiler for KiCad boards</title>
+<meta name="description" content="Compile a KiCad board into a hardware passport (hardware.json), README, AGENTS.md, BOM and share cards. Extracted from the file, never guessed. Runs in your browser. Open source.">
 <meta property="og:title" content="pcb-readme · Every board deserves a README">
-<meta property="og:description" content="Turn any KiCad board into an interactive showcase page, a README and a share card.">
+<meta property="og:description" content="Compile a KiCad board into context that people and AI agents can read.">
 <meta property="og:image" content="https://soaviz.github.io/pcb-readme/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -26,9 +26,9 @@
 
 <main>
   <section id="hero">
-    <p class="eyebrow" data-i18n="eyebrow">Open source · runs in your browser</p>
+    <p class="eyebrow" data-i18n="eyebrow">Open source hardware context compiler · runs in your browser</p>
     <h1 data-i18n="headline">Every board deserves a README.</h1>
-    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, the board facts, a bill of materials, a README and a share card. Nothing is uploaded.</p>
+    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.</p>
 
     <label id="drop" class="drop" for="file">
       <input id="file" type="file" accept=".kicad_pcb" hidden>
@@ -42,6 +42,14 @@
       <button type="submit" data-i18n="open">Open</button>
     </form>
 
+    <div id="error" class="errorbox" role="alert" hidden>
+      <strong id="errTitle"></strong>
+      <p id="errDetail"></p>
+      <div class="errActions">
+        <button id="retry" type="button" data-i18n="retry">Try again</button>
+        <button id="errSample" type="button" class="ghost" data-i18n="errSample">Open the bundled sample instead</button>
+      </div>
+    </div>
     <p class="jump"><a href="#try" data-i18n="jump">No board at hand? Try one below ↓</a></p>
     <ul id="picker" class="picker" hidden></ul>
   </section>
@@ -52,6 +60,22 @@
     <p class="trylede" data-i18n="tryLede">Tap a board. It opens right here, with the facts, the bill of materials and the README ready.</p>
     <div id="cards" class="cards"></div>
     <p class="sampledl"><a href="examples/pico-ice/pico-ice.kicad_pcb" download data-i18n="sampleDl">Download a sample .kicad_pcb file to test the drop zone</a></p>
+    <p class="licnote" data-i18n="licNote">Each board belongs to its authors. Licences are shown as stated in each repository. Only pico-ice is stored here; the others are fetched from their own repositories when you open them.</p>
+  </section>
+
+  <section id="status" aria-labelledby="statusTitle">
+    <span class="label" data-i18n="statusLabel">Honest status</span>
+    <h2 id="statusTitle" data-i18n="statusTitle">What works today, and what does not exist yet</h2>
+    <div class="cols">
+      <div>
+        <h3 data-i18n="worksTitle">Works today</h3>
+        <ul id="worksList" class="ticks"></ul>
+      </div>
+      <div>
+        <h3 data-i18n="roadTitle">Roadmap · not built</h3>
+        <ul id="roadList" class="todo"></ul>
+      </div>
+    </div>
   </section>
 
   <section id="board" hidden>
@@ -108,6 +132,38 @@
           <button id="copyLink" type="button" class="ghost" data-i18n="copyLink" hidden>Copy page link</button>
         </div>
 
+        <section class="block" aria-labelledby="ppTitle">
+          <h2 id="ppTitle" data-i18n="ppTitle">Hardware passport</h2>
+          <p class="hint" data-i18n="ppHint">Files for your repository. Extracted from the board file. No AI model is used and nothing is inferred.</p>
+          <div class="actions tight" id="exports">
+            <button type="button" class="ghost" data-export="hardware.json">hardware.json</button>
+            <button type="button" class="ghost" data-export="HARDWARE.md">HARDWARE.md</button>
+            <button type="button" class="ghost" data-export="AGENTS.md">AGENTS.md</button>
+            <button type="button" class="ghost" data-export="README.md">README.md</button>
+            <button type="button" class="ghost" data-export="BOM.csv">BOM.csv</button>
+            <button type="button" id="dlZip" data-i18n="dlZip">Download all (.zip)</button>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="cardsTitle">
+          <h2 id="cardsTitle" data-i18n="cardsTitle">Project cards</h2>
+          <p class="hint" data-i18n="cardsHint">PNG images sized for each platform.</p>
+          <div class="actions tight">
+            <button type="button" class="ghost" data-card="github">GitHub <small>1280×640</small></button>
+            <button type="button" class="ghost" data-card="x">X <small>1200×675</small></button>
+            <button type="button" class="ghost" data-card="linkedin">LinkedIn <small>1200×627</small></button>
+            <button type="button" class="ghost" data-card="threads">Threads <small>1080×1350</small></button>
+          </div>
+        </section>
+
+        <section class="block consent" aria-labelledby="consentTitle">
+          <h2 id="consentTitle" data-i18n="consentTitle">Consent declaration</h2>
+          <p class="hint" data-i18n="consentHint">Two separate choices. Tick them only for a board you own.</p>
+          <label class="check"><input type="checkbox" id="cPublic"><span data-i18n="cPublic">This board may be listed in a public gallery.</span></label>
+          <label class="check"><input type="checkbox" id="cTrain"><span data-i18n="cTrain">This board's data may be used to train AI models.</span></label>
+          <p class="warn" data-i18n="consentWarn">Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.</p>
+        </section>
+
         <h2><span data-i18n="bom">Bill of materials</span> <small id="bomCount"></small></h2>
         <div class="tablewrap">
           <table id="bom">
@@ -117,7 +173,11 @@
         </div>
 
         <details class="readme">
-          <summary data-i18n="preview">README preview</summary>
+          <summary><span data-i18n="preview">File preview</span>
+            <select id="previewSel" aria-label="File to preview">
+              <option>README.md</option><option>HARDWARE.md</option><option>AGENTS.md</option><option>hardware.json</option>
+            </select>
+          </summary>
           <pre id="readme"></pre>
         </details>
       </div>

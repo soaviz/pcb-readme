@@ -1,0 +1,141 @@
+# Hardware passport: pico-ice
+
+Machine-readable twin: [`hardware.json`](hardware.json). Every value below was extracted from the board file. Nothing was inferred, and no AI model was used.
+
+## Project
+
+| | |
+| --- | --- |
+| Title | pico-ice |
+| Revision | REV1 |
+| Company | tinyVision.ai Inc. |
+| Date in title block | 2022-08-24 |
+
+## Source
+
+| | |
+| --- | --- |
+| Board file | [pico-ice.kicad_pcb](https://github.com/tinyvision-ai-inc/pico-ice/blob/main/Board/Rev3/pico-ice.kicad_pcb) |
+| Repository | <https://github.com/tinyvision-ai-inc/pico-ice> |
+| Licence | MIT (as stated by the exporter) |
+| SHA-256 | `71471afa7c6aea83338bfd1e36d463f3a8efba5c6cce07795d70bea1a53675b8` |
+| KiCad format version | 20240108 |
+
+## Board
+
+| | |
+| --- | --- |
+| Size | 22.9 × 61 mm (Edge.Cuts outline) |
+| Thickness | 1.5842 mm |
+| Copper layers | 4 |
+
+### Copper layers
+
+| Layer | Type | Track segments | Track length | Zone fills |
+| --- | --- | ---: | ---: | ---: |
+| F.Cu | signal | 787 | 864 mm | 29 |
+| In1.Cu | signal | 11 | 22.5 mm | 1 |
+| In2.Cu | signal | 273 | 575.9 mm | 10 |
+| B.Cu | signal | 618 | 827.1 mm | 24 |
+
+## Tracks and vias
+
+| | |
+| --- | --- |
+| Track segments | 1,689 |
+| Track length | 2,289.4 mm (sum of segment and arc centre-line lengths) |
+| Narrowest track | 0.152 mm |
+| Vias | 189 |
+
+| Via diameter | Drill | Count |
+| ---: | ---: | ---: |
+| 0.508 mm | 0.254 mm | 189 |
+
+## Nets
+
+97 nets are declared in the file and 97 connect at least one pad. Net names are the designer's labels. They are not verified functions.
+
+| Net | Pads |
+| --- | ---: |
+| GND | 95 |
+| +3V3 | 46 |
+| VBUS | 9 |
+| VDC | 8 |
+| /ICE_SCK | 6 |
+| /ICE_SI | 6 |
+| /VIO_BANK_2 | 6 |
+| +1V1 | 6 |
+| /+3V3_STDBY | 5 |
+| /ICE_10\|PB | 5 |
+| /ICE_FLASH_IO2 | 5 |
+| /ICE_FLASH_IO3 | 5 |
+| /ICE_SO | 5 |
+| /ICE_SSN | 5 |
+| /SRAM_SS | 5 |
+
+The 82 other nets, and every pad on each net, are in `hardware.json`.
+
+## Components
+
+97 components: 93 surface-mount and 4 through-hole, 67 on the front and 30 on the back, 455 pads in total.
+
+| Qty | Value | Footprint | References |
+| ---: | --- | --- | --- |
+| 2 | 27p | C_0402_1005Metric | C1, C2 |
+| 13 | 4.7u | C_0402_1005Metric | C3, C6, C7, C9, C11, C13, C22, C25, C30, C31, C32, C34, C37 |
+| 20 | 0.1u | C_0402_1005Metric | C4, C5, C8, C10, C12, C14, C15, C16, C17, C18, C19, C21, C24, C26, C27, C28, C29, C33, C36, C42 |
+| 2 | 1N4148WT-7 | D_SOD-523 | D1, D6 |
+| 1 | MHPA1010RGBDT | LED_Cree-PLCC4_1x1mm_CW | D2 |
+| 1 | LTST-C191KGKT | LED_0603_1608Metric | D3 |
+| 2 | 1N5819WS | D_SOD-323 | D4, D5 |
+| 6 | Fiducial | Fiducial_0.75mm_Mask1.5mm | FID1, FID2, FID3, FID4, FID5, FID6 |
+| 4 | MountingHole | MountingHole_2.7mm_M2.5 | H1, H2, H3, H4 |
+| 1 | USB_C_Receptacle_USB2.0 | USB_C_Receptacle_HRO_TYPE-C-31-M-12 | J1 |
+| 1 | Conn_02x20_Odd_Even | PinHeader_2x20_P2.54mm_Vertical_Left | J2 |
+| 1 | Conn_02x20_Odd_Even | PinHeader_2x20_P2.54mm_Vertical_Right | J3 |
+| 1 | PB_SEL | SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels | J4 |
+| 1 | MF-FSMF035X-2 | R_0603_1608Metric | PTC1 |
+| 1 | 2N7002 | SOT-23 | Q1 |
+| 6 | 1k | R_0402_1005Metric | R1, R2, R6, R17, R18, R19 |
+| 6 | 27 | R_0402_1005Metric | R4, R5, R9, R12, R23, R25 |
+| 4 | 10K | R_0402_1005Metric | R8, R13, R16, R21 |
+| 2 | 5.1K | R_0603_1608Metric_Pad0.98x0.95mm_HandSolder | R10, R24 |
+| 1 | 100 | R_0402_1005Metric | R11 |
+| 1 | 2.2K | R_0402_1005Metric | R14 |
+| 1 | 5.1K | R_0402_1005Metric | R15 |
+| 2 | DNI | R_0603_1608Metric_Pad0.98x0.95mm_HandSolder | R20, R22 |
+| 1 | 10K | R_Array_Concave_4x0402 | RN1 |
+| 4 | SHORT | SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm | SJ1, SJ2, SJ4, SJ5 |
+| 2 | PTS820 J25K SMTR LFS | PTS820J25KSMTRLFS | SW1, SW2 |
+| 1 | NCP115AMX120TCG | OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm | U1 |
+| 2 | W25Q32JVSSIQ | SOIC-8_5.23x5.23mm_P1.27mm | U2, U8 |
+| 1 | RP2040 | RP2040-QFN-56 | U3 |
+| 1 | NCP115AMX330TCG | OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm | U4 |
+| 1 | APS6404L-3SQN-SN | SOIC-8_3.9x4.9mm_P1.27mm | U5 |
+| 1 | ICE40UP5K-SG48ITR | QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm | U6 |
+| 1 | 12 MHz | Crystal_SMD_2520-4Pin_2.5x2.0mm | Y1 |
+
+## Not in this file
+
+A board file does not contain the following. Do not assume them.
+
+- The schematic, and what any part of the circuit is for
+- Pin functions and firmware behaviour
+- Voltage, current, power and temperature ratings
+- Manufacturer part numbers, unless the designer typed one into a value field
+- Signal integrity, impedance, timing and EMC behaviour
+- Whether the board passes a design rule check or has been manufactured and tested
+- Stack-up materials and manufacturing tolerances
+
+## Consent declared by the exporter
+
+| | |
+| --- | --- |
+| Listing this board in a public gallery | not granted |
+| Use of this board's data for AI training | not granted |
+
+A written declaration only. pcb-readme has no collection service: nothing was uploaded or sent anywhere. The two consents are independent.
+
+---
+
+Generated by [pcb-readme](https://github.com/soaviz/pcb-readme) 0.2.0 on 2026-11-30. Passport format 0.1.

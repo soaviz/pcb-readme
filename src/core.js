@@ -1,6 +1,8 @@
 // pcb-readme core: KiCad .kicad_pcb -> board model -> SVG, stats, BOM, README.
 // Runs unchanged in the browser and in Node. No dependencies.
 
+export const VERSION = '0.2.0';
+
 const R = (v) => Math.round(v * 1000) / 1000;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -274,7 +276,11 @@ export function loadBoard(text, meta = {}) {
     b.date = (kid(tb, 'date') || [])[1] || '';
   }
   const lay = kid(root, 'layers');
-  if (lay) for (const e of lay.slice(1)) if (Array.isArray(e) && /\.Cu$/.test(e[1])) b.copper.push(e[1]);
+  b.layerInfo = [];
+  if (lay) for (const e of lay.slice(1)) if (Array.isArray(e) && /\.Cu$/.test(e[1])) { b.copper.push(e[1]); b.layerInfo.push({ name: e[1], type: e[2] || '' }); }
+  const gen = kid(root, 'general');
+  const th = gen ? kid(gen, 'thickness') : null;
+  b.thickness = th ? f(th[1]) : null;
 
   for (const c of root) {
     if (!Array.isArray(c)) continue;
@@ -316,6 +322,7 @@ export function loadBoard(text, meta = {}) {
     const used = new Set([...b.segs, ...b.arcs].map((s) => s.layer).filter(Boolean));
     b.copper = [...used];
     if (!b.copper.length) b.copper = ['F.Cu', 'B.Cu'];
+    b.layerInfo = b.copper.map((name) => ({ name, type: '' }));
   }
 
   // board outline: Edge.Cuts graphics, including those drawn inside footprints
@@ -358,8 +365,19 @@ function bboxOf(b) {
 
 function statsOf(b) {
   let len = 0, minW = Infinity;
-  for (const s of b.segs) { len += Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); if (s.w < minW) minW = s.w; }
-  for (const s of b.arcs) { len += arcLen(s.a, s.m, s.b); if (s.w < minW) minW = s.w; }
+  b.perLayer = new Map();
+  b.perWidth = new Map();
+  const tally = (s, l) => {
+    len += l;
+    if (s.w < minW) minW = s.w;
+    for (const [map, key] of [[b.perLayer, s.layer], [b.perWidth, R(s.w)]]) {
+      const e = map.get(key) || { segments: 0, length: 0 };
+      e.segments++; e.length += l;
+      map.set(key, e);
+    }
+  };
+  for (const s of b.segs) tally(s, Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]));
+  for (const s of b.arcs) tally(s, arcLen(s.a, s.m, s.b));
   const real = b.footprints.filter((fp) => fp.pads.length && !fp.attr.includes('board_only'));
   let pads = 0, holes = 0, smd = 0, tht = 0;
   for (const fp of real) {
@@ -598,6 +616,8 @@ export function makeReadme(b, o = {}) {
   L.push(`# ${b.title}`, '');
   if (o.link) L.push(`[![Interactive board view](${o.badge || 'https://img.shields.io/badge/PCB-interactive%20view-1f8a63'})](${o.link})`, '');
   L.push(`![${b.title} PCB](${o.image || 'board.svg'})`, '', summary(b, 'en'), '');
+  if (o.passportLinks) L.push('Hardware passport: [HARDWARE.md](HARDWARE.md) for people, [hardware.json](hardware.json) for tools, [AGENTS.md](AGENTS.md) for AI agents.', '');
+  if (o.sourceLine) L.push(o.sourceLine, '');
   L.push('## Board facts', '', '| | |', '| --- | --- |');
   L.push(`| Size | ${s.width} × ${s.height} mm${s.outline ? '' : ' (no outline found, extents of copper)'} |`);
   L.push(`| Copper layers | ${s.layers} |`, `| Components | ${s.components} (${s.smd} SMD, ${s.tht} through-hole) |`);
@@ -615,31 +635,58 @@ export function bomCsv(b) {
   return ['Qty,Value,Package,References', ...b.bom.map((r) => [r.qty, q(r.value), q(r.package), q(r.refs.join(' '))].join(','))].join('\n') + '\n';
 }
 
-// 1200 x 630 social card with the board embedded.
+// Project cards. Presets follow each platform's recommended image size.
+export const CARD_PRESETS = {
+  og: { w: 1200, h: 630, label: 'Link preview' },
+  github: { w: 1280, h: 640, label: 'GitHub social preview' },
+  x: { w: 1200, h: 675, label: 'X' },
+  linkedin: { w: 1200, h: 627, label: 'LinkedIn' },
+  threads: { w: 1080, h: 1350, label: 'Threads' },
+};
 export function makeCard(b, o = {}) {
+  const P = CARD_PRESETS[o.preset] || CARD_PRESETS.og;
+  const { w: W, h: H } = P;
   const s = b.stats;
   const n = (v) => v.toLocaleString('en-US');
+  const theme = o.theme === 'layers' ? 'layers' : 'real';
   const [x0, y0, x1, y1] = b.bbox;
   const m = 2;
   const vb = [x0 - m, y0 - m, x1 - x0 + m * 2, y1 - y0 + m * 2].map(R).join(' ');
-  const inner = renderSVG(b, { theme: o.theme, css: false, title: false, refs: false }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-  const stat = (x, y, label, value) => `<text x="${x}" y="${y}" class="k">${esc(label)}</text><text x="${x}" y="${y + 44}" class="v">${esc(value)}</text>`;
-  const title = b.title.length > 26 ? b.title.slice(0, 25) + '…' : b.title;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-<style>${svgCss(o.theme)}
-.bg{fill:#0b0f0d}.t{font:700 54px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#f3f6f2}
-.k{font:600 17px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#7f9388;letter-spacing:.08em}
-.v{font:700 38px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#e2bd62}
-.foot{font:600 18px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#7f9388}</style>
-<rect class="bg" width="1200" height="630"/>
-<rect x="24" y="24" width="1152" height="582" rx="18" fill="none" stroke="#1d2a24" stroke-width="2"/>
-<svg x="60" y="70" width="600" height="490" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" class="pcb theme-${o.theme === 'layers' ? 'layers' : 'real'} side-F">${inner}</svg>
-<text x="710" y="140" class="t">${esc(title)}</text>
-${stat(712, 220, 'SIZE', `${s.width} × ${s.height} mm`)}
-${stat(712, 320, 'LAYERS', String(s.layers))}${stat(940, 320, 'PARTS', n(s.components))}
-${stat(712, 420, 'VIAS', n(s.vias))}${stat(940, 420, 'NETS', n(s.nets))}
-${stat(712, 520, 'TRACK', `${n(s.trackLength)} mm`)}
-<text x="1140" y="580" text-anchor="end" class="foot">pcb-readme</text>
+  const inner = renderSVG(b, { theme, css: false, title: false, refs: false }).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const portrait = H > W;
+  const k = portrait ? W / 1080 : H / 630;
+  const pad = Math.round(60 * k);
+  const facts = [['SIZE', `${s.width} × ${s.height} mm`], ['LAYERS', String(s.layers)], ['PARTS', n(s.components)], ['VIAS', n(s.vias)], ['NETS', n(s.nets)], ['TRACK', `${n(s.trackLength)} mm`]];
+  const cut = (t, max) => (t.length > max ? t.slice(0, max - 1) + '…' : t);
+  const stat = (x, y, [label, value]) => `<text x="${x}" y="${y}" class="k">${esc(label)}</text><text x="${x}" y="${Math.round(y + 44 * k)}" class="v">${esc(value)}</text>`;
+  let body;
+  if (portrait) {
+    const bh = Math.round(H * 0.5);
+    const ty = pad + bh + Math.round(90 * k);
+    const col = Math.round((W - pad * 2) / 2);
+    const rows = facts.map((fct, i) => stat(pad + (i % 2) * col, ty + Math.round(70 * k) + Math.floor(i / 2) * Math.round(108 * k), fct)).join('');
+    body = `<svg x="${pad}" y="${pad}" width="${W - pad * 2}" height="${bh}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" class="pcb theme-${theme} side-F">${inner}</svg>
+<text x="${pad}" y="${ty}" class="t">${esc(cut(b.title, 30))}</text>${rows}`;
+  } else {
+    const bw = Math.round(W * 0.5);
+    const tx = bw + Math.round(110 * k);
+    const col = Math.round(228 * k);
+    const y1s = Math.round(220 * k), dy = Math.round(100 * k);
+    body = `<svg x="${pad}" y="${Math.round(70 * k)}" width="${bw}" height="${H - Math.round(160 * k)}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" class="pcb theme-${theme} side-F">${inner}</svg>
+<text x="${tx}" y="${Math.round(140 * k)}" class="t">${esc(cut(b.title, Math.floor((W - tx - pad) / (30 * k))))}</text>
+${stat(tx, y1s, facts[0])}${stat(tx, y1s + dy, facts[1])}${stat(tx + col, y1s + dy, facts[2])}${stat(tx, y1s + dy * 2, facts[3])}${stat(tx + col, y1s + dy * 2, facts[4])}${stat(tx, y1s + dy * 3, facts[5])}`;
+  }
+  const src = o.sourceLine ? `<text x="${pad}" y="${H - Math.round(50 * k)}" class="foot">${esc(cut(o.sourceLine, portrait ? 60 : 64))}</text>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+<style>${svgCss(theme)}
+.bg{fill:#0b0f0d}.t{font:700 ${Math.round(54 * k)}px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#f3f6f2}
+.k{font:600 ${Math.round(17 * k)}px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#7f9388;letter-spacing:.08em}
+.v{font:700 ${Math.round(38 * k)}px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#e2bd62}
+.foot{font:600 ${Math.round(18 * k)}px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#7f9388}</style>
+<rect class="bg" width="${W}" height="${H}"/>
+<rect x="${Math.round(24 * k)}" y="${Math.round(24 * k)}" width="${W - Math.round(48 * k)}" height="${H - Math.round(48 * k)}" rx="${Math.round(18 * k)}" fill="none" stroke="#1d2a24" stroke-width="2"/>
+${body}
+${src}<text x="${W - pad}" y="${H - Math.round(50 * k)}" text-anchor="end" class="foot">pcb-readme</text>
 </svg>`;
 }
 

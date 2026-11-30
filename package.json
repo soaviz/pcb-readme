@@ -1,16 +1,16 @@
 {
   "name": "pcb-readme",
-  "version": "0.1.0",
-  "description": "Turn any KiCad board into an interactive showcase page, a README and a share card.",
+  "version": "0.2.0",
+  "description": "A hardware context compiler: turn a KiCad board into a hardware passport (hardware.json), README, AGENTS.md, BOM and share cards.",
   "type": "module",
   "bin": { "pcb-readme": "bin/pcb-readme.js" },
-  "exports": "./src/core.js",
-  "files": ["src", "bin", "README.md", "LICENSE"],
+  "exports": "./src/index.js",
+  "files": ["src", "bin", "schema", "README.md", "LICENSE"],
   "scripts": {
     "test": "node --test test/*.test.js",
     "start": "python3 -m http.server 8080"
   },
-  "keywords": ["kicad", "pcb", "readme", "open-hardware", "bom", "svg", "viewer"],
+  "keywords": ["kicad", "pcb", "readme", "open-hardware", "bom", "svg", "viewer", "agents-md", "hardware-passport", "ai-agents"],
   "author": "Eunkyo Lee (https://github.com/soaviz)",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/soaviz/pcb-readme.git" },
