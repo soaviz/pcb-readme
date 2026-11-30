@@ -10,7 +10,10 @@ const I18N = {
     headline: 'Every board deserves a README.',
     lede: 'Drop a KiCad board. Get an interactive view, the board facts, a bill of materials, a README and a share card. Nothing is uploaded.',
     drop: 'Drop a .kicad_pcb file here', dropSub: 'or tap to choose one', open: 'Open',
-    try: 'Try an open hardware board', back: '← New board', front: 'Front', backSide: 'Back',
+    try: 'Try it now with a real board', tryLabel: 'No install · no sign-up', jump: 'No board at hand? Try one below ↓',
+    tryLede: 'Tap a board. It opens right here, with the facts, the bill of materials and the README ready.',
+    sampleDl: 'Download a sample .kicad_pcb file to test the drop zone', openCard: 'Open →', cardFacts: (l, p, v) => `${l} layers · ${p} parts · ${v} vias`,
+    back: '← New board', front: 'Front', backSide: 'Back',
     real: 'Board', layersTheme: 'Layers', fit: 'Fit', copyReadme: 'Copy README.md', dlSvg: 'board.svg',
     dlCard: 'Share card (PNG)', dlBom: 'BOM.csv', copyLink: 'Copy page link', bom: 'Bill of materials',
     qty: 'Qty', value: 'Value', pkg: 'Package', refs: 'References', preview: 'README preview',
@@ -31,7 +34,10 @@ const I18N = {
     headline: '모든 보드에는 README가 필요합니다.',
     lede: 'KiCad 보드 파일을 올리면 인터랙티브 뷰, 보드 정보, BOM, README, 공유 카드가 만들어집니다. 파일은 어디에도 업로드되지 않습니다.',
     drop: '.kicad_pcb 파일을 여기에 놓으세요', dropSub: '또는 눌러서 파일 선택', open: '열기',
-    try: '오픈 하드웨어 보드로 체험', back: '← 새 보드', front: '앞면', backSide: '뒷면',
+    try: '실제 보드로 바로 테스트', tryLabel: '설치 없음 · 가입 없음', jump: '보드 파일이 없나요? 아래에서 바로 체험 ↓',
+    tryLede: '보드를 누르면 이 화면에서 바로 열립니다. 보드 정보, 부품 목록, README가 함께 준비됩니다.',
+    sampleDl: '드롭 영역 테스트용 샘플 .kicad_pcb 파일 받기', openCard: '열기 →', cardFacts: (l, p, v) => `${l}층 · 부품 ${p}개 · 비아 ${v}개`,
+    back: '← 새 보드', front: '앞면', backSide: '뒷면',
     real: '실물', layersTheme: '레이어', fit: '맞춤', copyReadme: 'README.md 복사', dlSvg: 'board.svg',
     dlCard: '공유 카드 (PNG)', dlBom: 'BOM.csv', copyLink: '페이지 링크 복사', bom: '부품 목록 (BOM)',
     qty: '수량', value: '값', pkg: '패키지', refs: '참조 번호', preview: 'README 미리보기',
@@ -50,10 +56,12 @@ const I18N = {
 };
 
 const GALLERY = [
-  { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai · MIT', file: 'examples/pico-ice/pico-ice.kicad_pcb', repo: 'https://github.com/tinyvision-ai-inc/pico-ice', vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
-  { title: 'HackRF One', by: 'Great Scott Gadgets', src: 'https://github.com/greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb' },
-  { title: 'RP2040 Stamp', by: 'Solder Party', src: 'https://github.com/solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb' },
-  { title: 'Corne keyboard', by: 'foostan', src: 'https://github.com/foostan/crkbd/blob/main/pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb' },
+  { id: 'pico-ice', title: 'pico-ice', by: 'tinyVision.ai · MIT', note: { en: 'RP2040 + iCE40 FPGA dev board', ko: 'RP2040 + iCE40 FPGA 개발 보드' }, facts: [4, 97, 189], file: 'examples/pico-ice/pico-ice.kicad_pcb', repo: 'https://github.com/tinyvision-ai-inc/pico-ice', vs: { file: 'examples/pico-ice/pico-ice-rev2.kicad_pcb', title: 'pico-ice Rev2' } },
+  { id: 'hackrf-one', title: 'HackRF One', by: 'Great Scott Gadgets', note: { en: 'Software defined radio', ko: '소프트웨어 정의 라디오' }, facts: [4, 418, 498], src: 'https://github.com/greatscottgadgets/hackrf/blob/main/hardware/hackrf-one/hackrf-one.kicad_pcb' },
+  { id: 'rp2040-stamp', title: 'RP2040 Stamp', by: 'Solder Party', note: { en: '25 mm microcontroller module', ko: '25 mm 마이크로컨트롤러 모듈' }, facts: [4, 38, 81], src: 'https://github.com/solderparty/rp2040_stamp_hw/blob/main/rp2040_stamp.kicad_pcb' },
+  { id: 'corne', title: 'Corne keyboard', by: 'foostan', note: { en: 'Split keyboard, panel of two halves', ko: '분리형 키보드, 좌우 패널' }, facts: [2, 178, 452], src: 'https://github.com/foostan/crkbd/blob/main/pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb' },
+  { id: 'helios', title: 'Helios', by: '0xCB', note: { en: 'RP2040 controller for keyboards', ko: '키보드용 RP2040 컨트롤러' }, facts: [4, 56, 118], src: 'https://github.com/0xCB-dev/0xCB-Helios/blob/main/rev1.0/helios.kicad_pcb' },
+  { id: 'rgb-oled', title: 'RGB OLED Pmod', by: 'arturo182', note: { en: 'A small 2-layer display board', ko: '작은 2층 디스플레이 보드' }, facts: [2, 12, 9], src: 'https://github.com/arturo182/pmod_rgb_oled_0.95in/blob/master/rgb_oled_0.95in.kicad_pcb' },
 ];
 
 // Optional call-to-action shown with ?cta=<key>. Concept slots only: no affiliation is implied.
@@ -112,6 +120,7 @@ function applyLang() {
   document.documentElement.lang = state.lang;
   for (const el of $$('[data-i18n]')) { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; }
   $('#lang').textContent = t('langBtn');
+  renderCards();
   if (state.board) { renderPanel(); renderLayerBar(); }
 }
 
@@ -208,7 +217,7 @@ function show(text, meta) {
   state.hidden.clear();
   state.vb = null;
   $('#toast').hidden = true;
-  $('#hero').hidden = true;
+  $('#hero').hidden = true; $('#try').hidden = true;
   $('#board').hidden = false;
   $('#picker').hidden = true;
   $$('[data-ab]').forEach((x) => x.classList.toggle('on', x.dataset.ab === 'A'));
@@ -475,20 +484,33 @@ function cardPng() {
   });
 }
 
+/* ---------- try-it gallery ---------- */
+function renderCards() {
+  const box = $('#cards');
+  box.innerHTML = '';
+  for (const g of GALLERY) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'card';
+    const img = document.createElement('img');
+    img.className = 'shot'; img.loading = 'lazy'; img.width = 640; img.height = 420;
+    img.src = `assets/thumbs/${g.id}.png`; img.alt = `${g.title} PCB`;
+    const meta = document.createElement('span'); meta.className = 'meta';
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = g.title;
+    const go = document.createElement('span'); go.className = 'go'; go.textContent = t('openCard');
+    name.append(go);
+    const by = document.createElement('span'); by.className = 'by'; by.textContent = `${g.note[state.lang] || g.note.en} · ${g.by}`;
+    const facts = document.createElement('span'); facts.className = 'facts'; facts.textContent = t('cardFacts')(...g.facts);
+    meta.append(name, by, facts);
+    b.append(img, meta);
+    b.onclick = () => (g.file ? openSample(g) : openUrl(g.src));
+    box.append(b);
+  }
+}
+
 /* ---------- wiring ---------- */
 function init() {
   applyLang();
   setupViewer();
-  const chips = $('#chips');
-  for (const g of GALLERY) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip';
-    b.textContent = g.title;
-    const sm = document.createElement('small'); sm.textContent = g.by;
-    b.append(sm);
-    b.onclick = () => (g.file ? openSample(g) : openUrl(g.src));
-    chips.append(b);
-  }
   $('#lang').onclick = () => { state.lang = state.lang === 'ko' ? 'en' : 'ko'; applyLang(); };
   $('#file').onchange = (e) => openFile(e.target.files[0]);
   const drop = $('#drop');
@@ -498,7 +520,7 @@ function init() {
   $('#urlform').onsubmit = (e) => { e.preventDefault(); if ($('#url').value.trim()) openUrl($('#url').value); };
   $('#back').onclick = () => {
     state.board = null;
-    $('#board').hidden = true; $('#hero').hidden = false;
+    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false;
     document.title = 'pcb-readme · Every board deserves a README';
     const keep = new URLSearchParams();
     for (const k of ['cta', 'lang']) if (params.get(k)) keep.set(k, params.get(k));

@@ -24,7 +24,7 @@ pcb-readme reads the `.kicad_pcb` file directly and gives you:
 ### In the browser
 
 1. Open <https://soaviz.github.io/pcb-readme/>.
-2. Drop a `.kicad_pcb` file, or paste a GitHub URL (a repository, or a link to the board file).
+2. Drop a `.kicad_pcb` file, or paste a GitHub URL (a repository, or a link to the board file). No board at hand? Tap one of the six open hardware boards at the bottom of the page.
 3. Copy the README, download the SVG, the share card or the BOM.
 
 A board that lives on GitHub gets a shareable page with no setup:

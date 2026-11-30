@@ -42,11 +42,16 @@
       <button type="submit" data-i18n="open">Open</button>
     </form>
 
-    <div class="gallery">
-      <span class="label" data-i18n="try">Try an open hardware board</span>
-      <div id="chips" class="chips"></div>
-    </div>
+    <p class="jump"><a href="#try" data-i18n="jump">No board at hand? Try one below ↓</a></p>
     <ul id="picker" class="picker" hidden></ul>
+  </section>
+
+  <section id="try" aria-labelledby="tryTitle">
+    <span class="label" data-i18n="tryLabel">No install · no sign-up</span>
+    <h2 id="tryTitle" data-i18n="try">Try it now with a real board</h2>
+    <p class="trylede" data-i18n="tryLede">Tap a board. It opens right here, with the facts, the bill of materials and the README ready.</p>
+    <div id="cards" class="cards"></div>
+    <p class="sampledl"><a href="examples/pico-ice/pico-ice.kicad_pcb" download data-i18n="sampleDl">Download a sample .kicad_pcb file to test the drop zone</a></p>
   </section>
 
   <section id="board" hidden>
