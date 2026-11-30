@@ -8,10 +8,10 @@ figure below was measured there. Nothing is estimated, and nothing was measured 
 | Check | Result |
 | --- | --- |
 | Unit tests (`npm test`) | 39 of 39 pass |
-| Application suite (`test/e2e.py`), Chromium 153 | 135 of 135 pass |
-| Application suite, Playwright WebKit 26.6 | 135 of 135 pass |
-| Studio suite (`test/e2e_studio.py`), Chromium 153 | 123 of 123 pass |
-| Studio suite, Playwright WebKit 26.6 | 123 of 123 pass |
+| Application suite (`test/e2e.py`), Chromium 153 | 136 of 136 pass |
+| Application suite, Playwright WebKit 26.6 | 136 of 136 pass |
+| Studio suite (`test/e2e_studio.py`), Chromium 153 | 124 of 124 pass |
+| Studio suite, Playwright WebKit 26.6 | 124 of 124 pass |
 | Six gallery boards through all ten scenes | Pass on both engines |
 | Console errors during those runs | None |
 | Command-line output against 0.2.0 | Identical apart from the timestamp |
@@ -113,6 +113,9 @@ and 90th percentile over 45 frames while the view turns. 16.7 ms is one frame at
   hand.
 - The landing board could stop a fraction short of assembled after a smooth scroll back. Found by the
   reset check, fixed, and covered by a new check.
+- Leaving the exhibition before its fullscreen request resolved left a hidden element in fullscreen, and
+  the page could not be clicked. Found by CI on a newer Chromium (159), reproduced locally by delaying the
+  request, fixed in the exhibition and in the studio's guided run, and covered by two new checks.
 - A track that is re-drawn in different pieces counts as removed and added. The scene says so.
 
 ## Run it

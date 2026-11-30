@@ -84,8 +84,8 @@ The table above is version 0.2.0 on the live site. The preview branch, measured 
 | Check | Result | Where it ran |
 | --- | --- | --- |
 | Unit tests | 39 of 39 pass | Local |
-| Application browser checks | 135 of 135 pass on Chromium 153 and on Playwright WebKit 26.6 | Local |
-| Studio browser checks | 123 of 123 pass on both engines | Local |
+| Application browser checks | 136 of 136 pass on Chromium 153 and on Playwright WebKit 26.6 | Local |
+| Studio browser checks | 124 of 124 pass on both engines | Local |
 | Six gallery boards through ten scenes | Pass on both engines | Local, board files served from local copies |
 | Frame time | Two of ten scenes fall below 60 frames per second on the largest sample board. Figures in [QA_REPORT.md](QA_REPORT.md) | Local, headless |
 

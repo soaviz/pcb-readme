@@ -94,7 +94,7 @@ stack, fades.
   `html[data-hidden]`).
 
 Measured in headless Chrome on the development machine, not on phones: parse of the 2.3 MB sample about
-100 ms; the full browser suite of 123 checks passes on Chromium and Playwright WebKit.
+100 ms; the browser suites (136 application checks and 124 studio checks) pass on Chromium and Playwright WebKit.
 
 ## Tests
 

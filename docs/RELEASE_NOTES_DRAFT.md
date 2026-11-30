@@ -37,7 +37,7 @@ Scroll back and it goes together.
 
 ## Tested
 
-39 unit tests and 258 browser checks pass on Chromium and on Playwright's WebKit build. Six open hardware
+39 unit tests and 260 browser checks pass on Chromium and on Playwright's WebKit build. Six open hardware
 boards run through all ten scenes. Details and measured frame times are in [QA_REPORT.md](QA_REPORT.md).
 
 ## Before this can be released

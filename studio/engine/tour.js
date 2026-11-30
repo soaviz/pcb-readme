@@ -79,7 +79,8 @@ export function createTour({ root, st, motion, perf, open, getModel, getOther, n
     chapters = planChapters(getModel(), getOther());
     active = true; playing = !perf.reduced; bar.hidden = false;
     root.addEventListener('keydown', onKey); document.addEventListener('visibilitychange', onVis);
-    if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
+    // If the run was left before the request resolved, do not stay in fullscreen.
+    if (root.requestFullscreen) root.requestFullscreen().then(() => { if (!active && document.fullscreenElement === root) document.exitFullscreen().catch(() => {}); }).catch(() => {});
     show(first());
     playBtn.focus();
   }

@@ -131,7 +131,12 @@ export function openExhibition({ root, board, source, t, perf, motion, num, onCl
 
   root.hidden = false;
   document.documentElement.classList.add('exhibiting');
-  if (root.requestFullscreen) root.requestFullscreen().then(() => { wentFull = true; }).catch(() => {});
+  // The request resolves later. If the person has already left, leave fullscreen too: a hidden element
+  // that holds fullscreen makes the whole page unclickable.
+  if (root.requestFullscreen) root.requestFullscreen().then(() => {
+    if (closed) { if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {}); return; }
+    wentFull = true;
+  }).catch(() => {});
   q('#exPlay').focus();
   show(0, { instant: true });
 

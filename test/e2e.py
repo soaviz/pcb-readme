@@ -375,6 +375,13 @@ async def main():
         check('exhibition controls fit a phone screen', await overflow(pg) <= 0 and bar['y'] + bar['height'] <= 844 and await pg.inner_text('#exExit') == '나가기')
         await pg.click('#exExit')
         await pg.click('#back')
+        # leaving before a slow fullscreen request resolves must not strand the page behind a hidden fullscreen element
+        await pg.evaluate("(() => { const rf = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function (...a) { return new Promise((res, rej) => setTimeout(() => rf.apply(this, a).then(res, rej), 400)); }; })()")
+        await pg.click('#explore'); await pg.wait_for_selector('[data-mode="exhibition"]'); await pg.wait_for_timeout(600)
+        await pg.click('[data-mode="exhibition"]'); await pg.wait_for_selector('#exhibit:not([hidden])'); await pg.click('#exExit'); await pg.wait_for_timeout(900)
+        hit = await pg.evaluate("(() => { const r = document.querySelector('#back').getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [!!document.fullscreenElement, e && e.id]; })()")
+        check('a quick exit from the exhibition leaves the page clickable, even when fullscreen arrives late', hit == [False, 'back'], str(hit))
+        await pg.click('#back')
         check('Korean landing headline is shown', '해독' in await pg.inner_text('#hero h1') and await overflow(pg) <= 0)
         await pg.wait_for_selector('#hero.hero-ready')
         await pg.evaluate("scrollTo(0, (document.querySelector('#hero').offsetHeight - innerHeight) * 0.6)")

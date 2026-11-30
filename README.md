@@ -169,8 +169,8 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 git clone https://github.com/soaviz/pcb-readme && cd pcb-readme
 npm test                 # 39 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
-python3 test/e2e.py      # optional: 135 browser checks at four screen widths (needs Playwright)
-python3 test/e2e_studio.py           # 123 browser checks for the studio
+python3 test/e2e.py      # optional: 136 browser checks at four screen widths (needs Playwright)
+python3 test/e2e_studio.py           # 124 browser checks for the studio
 BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 

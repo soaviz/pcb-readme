@@ -312,6 +312,10 @@ async def main():
         await pg.wait_for_timeout(1300)
         d = await diag(pg)
         check('S10 leaving the exhibition leaves no running animation and one live scene', d['animations'] == 0 and d['alive'] == 1 and d['tour'] is False and await pg.is_hidden('#stTour'), json.dumps(d))
+        # a fullscreen request that resolves after the run was left must not keep the page in fullscreen
+        await pg.evaluate("(() => { const rf = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function (...a) { return new Promise((res, rej) => setTimeout(() => rf.apply(this, a).then(res, rej), 400)); }; })()")
+        await pg.click('#exStart'); await pg.wait_for_selector('#tourExit'); await pg.click('#tourExit'); await pg.wait_for_selector('#exStart'); await pg.wait_for_timeout(900)
+        check('S10 a quick exit does not leave the page in fullscreen when the request resolves late', await pg.evaluate('!document.fullscreenElement'))
 
         # F02 failure path: a scene module that cannot be loaded
         await pg.route('**/studio/scenes/placement-evolution.js', lambda r: r.abort())
