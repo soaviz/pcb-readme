@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadBoard, makePassport, passportJson } from '../src/index.js';
 import { buildModel, mapEvidence, stringifyWithPointers, provenance, viaSpan } from '../src/intelligence/board-adapter.js';
 import { buildTopology, neighbourhood, forceLayout } from '../src/intelligence/topology.js';
-import { trackDiff, matchComponents, placementDelta, alignmentOffset, tessellateArc, arcLength } from '../src/intelligence/revision-diff.js';
+import { trackDiff, zoneDiff, polygonArea, matchComponents, placementDelta, alignmentOffset, tessellateArc, arcLength } from '../src/intelligence/revision-diff.js';
 import { densityGrid, clippedLength, densityCsv } from '../src/intelligence/density.js';
 import { makeDna, dnaParams, DNA_SIZES, ALGORITHM_VERSION } from '../src/intelligence/fingerprint.js';
 import { padPosition } from '../viz/GeometryAdapter.js';
@@ -185,4 +185,72 @@ test('S08 density: allocated length is conserved and lands in the right cells', 
   assert.ok(arcLength(arc) - poly >= 0 && arcLength(arc) - poly < 0.02, 'tessellation error is bounded by the tolerance');
   const dn = densityGrid(named, { cell: 1, arcTol: 0.01 });
   assert.ok(near(dn.totals.allocated, dn.totals.measured, 1e-6) && dn.method.arc_pieces > 8);
+});
+
+// Roadmap: tracks that were only cut differently, and zone fills
+const mini = (items) => loadBoard(`(kicad_pcb (version 20240108) (layers (0 "F.Cu" signal) (31 "B.Cu" signal)) (net 0 "") (net 1 "A") (net 2 "B") ${items})`, { filename: 'm.kicad_pcb' });
+const seg = (x1, y1, x2, y2, o = {}) => `(segment (start ${x1} ${y1}) (end ${x2} ${y2}) (width ${o.w || 0.2}) (layer "${o.layer || 'F.Cu'}") (net ${o.net || 1}))`;
+
+test('S04 a track cut into different pieces is recognised as the same copper', () => {
+  const before = mini(seg(0, 0, 10, 0) + seg(0, 5, 10, 5));
+  const after = mini(seg(0, 0, 4, 0) + seg(4, 0, 10, 0) + seg(0, 5, 10, 5));
+  const d = trackDiff(before, after);
+  assert.equal(d.unchanged.length, 1);
+  assert.deepEqual([d.removed.length, d.added.length], [1, 2], 'piece counts still say what changed in the file');
+  assert.deepEqual([d.resplit.removed.length, d.resplit.added.length], [1, 2]);
+  assert.ok(Math.abs(d.metrics.samePathLength - 10) < 1e-9);
+  assert.ok(d.metrics.newCopperLength < 1e-9 && d.metrics.goneCopperLength < 1e-9);
+  assert.match(d.method.resplit, /same line, layer and width and net/);
+});
+
+test('S04 only the part that is really new or gone is counted as such', () => {
+  const before = mini(seg(0, 0, 10, 0));
+  const longer = trackDiff(before, mini(seg(0, 0, 4, 0) + seg(4, 0, 12, 0)));
+  assert.deepEqual(longer.resplit.removed, [0], 'the old piece lies wholly under the new ones');
+  assert.deepEqual(longer.resplit.added, [0], 'the piece that reaches past the old end is not just a re-cut');
+  assert.ok(Math.abs(longer.metrics.newCopperLength - 2) < 1e-9 && longer.metrics.goneCopperLength < 1e-9);
+  const shorter = trackDiff(before, mini(seg(0, 0, 6, 0)));
+  assert.deepEqual([shorter.resplit.removed.length, shorter.resplit.added.length], [0, 1]);
+  assert.ok(Math.abs(shorter.metrics.goneCopperLength - 4) < 1e-9);
+  // a gap in the middle is not covered
+  const gap = trackDiff(before, mini(seg(0, 0, 4, 0) + seg(6, 0, 10, 0)));
+  assert.equal(gap.resplit.removed.length, 0);
+  assert.ok(Math.abs(gap.metrics.goneCopperLength - 2) < 1e-9);
+});
+
+test('S04 pieces on another layer, width, net or line are never taken for a re-cut', () => {
+  const before = mini(seg(0, 0, 10, 0));
+  for (const other of [seg(0, 0, 4, 0, { layer: 'B.Cu' }) + seg(4, 0, 10, 0, { layer: 'B.Cu' }), seg(0, 0, 4, 0, { w: 0.3 }) + seg(4, 0, 10, 0, { w: 0.3 }), seg(0, 0, 4, 0, { net: 2 }) + seg(4, 0, 10, 0, { net: 2 }), seg(0, 0.05, 4, 0.05) + seg(4, 0.05, 10, 0.05), seg(0, 0, 4, 3) + seg(4, 3, 10, 0)]) {
+    const d = trackDiff(before, mini(other));
+    assert.deepEqual([d.resplit.removed.length, d.resplit.added.length], [0, 0]);
+    assert.ok(Math.abs(d.metrics.goneCopperLength - 10) < 1e-9);
+  }
+});
+
+test('S04 zone fills are compared by layer, net and outline, and their area is measured', () => {
+  const zone = (pts, layer = 'F.Cu', net = 'GND') => `(zone (net 1) (net_name "${net}") (layer "${layer}") (filled_polygon (layer "${layer}") (pts ${pts.map(([x, y]) => `(xy ${x} ${y})`).join(' ')})))`;
+  const sq = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  assert.equal(polygonArea(sq), 100);
+  assert.equal(polygonArea([[0, 0], [4, 0], [0, 3]]), 6);
+  const before = mini(zone(sq) + zone(sq, 'B.Cu'));
+  const after = mini(zone([[10, 10], [0, 10], [0, 0], [10, 0]]) + zone([[0, 0], [12, 0], [12, 10], [0, 10]], 'B.Cu') + zone([[20, 0], [22, 0], [22, 2], [20, 2]], 'B.Cu', 'VCC'));
+  const z = zoneDiff(before, after);
+  assert.equal(z.present, true);
+  assert.deepEqual(z.layers['F.Cu'], { before: { fills: 1, area: 100 }, after: { fills: 1, area: 100 }, identical: 1 }, 'same outline from another start point is the same fill');
+  assert.deepEqual(z.layers['B.Cu'], { before: { fills: 1, area: 100 }, after: { fills: 2, area: 124 }, identical: 0 });
+  assert.deepEqual(z.total, { before: { fills: 2, area: 200 }, after: { fills: 3, area: 224 }, identical: 1 });
+  assert.equal(zoneDiff(mini(''), mini('')).present, false);
+  assert.equal(trackDiff(before, after).zones.total.identical, 1);
+});
+
+test('S04 on the bundled revisions the re-cut figures stay inside the piece figures', () => {
+  const rev2 = pico2.board || pico2, rev3 = pico.board || pico;
+  const d = trackDiff(rev2, rev3);
+  assert.ok(d.resplit.removed.length <= d.removed.length && d.resplit.added.length <= d.added.length);
+  assert.ok(d.metrics.newCopperLength <= d.metrics.addedLength + 1e-9 && d.metrics.goneCopperLength <= d.metrics.removedLength + 1e-9);
+  assert.ok(d.metrics.samePathLength >= 0);
+  for (const k of d.resplit.removed) assert.equal(d.before[k].kind, 'seg');
+  assert.ok(d.zones.present);
+  assert.equal(d.zones.total.before.fills, rev2.zones.length);
+  assert.equal(d.zones.total.after.fills, rev3.zones.length);
 });

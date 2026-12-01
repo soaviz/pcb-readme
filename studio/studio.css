@@ -126,3 +126,8 @@
   .st-range input { width: 110px; } .layer-legend { grid-template-columns: minmax(0, 1fr); } .tour-caption { font-size: .95rem; }
 }
 @media (prefers-reduced-motion: reduce) { .studio-workspace * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* routing comparison: copper that only changed where it was cut */
+.route-svg .rem path.recut, .route-svg[class] .add path.recut { stroke: #5fa88c; stroke-dasharray: none; opacity: .75; }
+.st-legend .lg-recut::before { background: #5fa88c; }
+.route-metrics table + table { margin-top: 1rem; }

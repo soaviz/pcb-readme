@@ -61,16 +61,83 @@ export function trackDiff(before, after, { tol = 0.001, offset = [0, 0], useNet 
   after.vias.forEach((v, k) => { const q = vpool.get(vkey(v, [0, 0])); if (q && q.length) { q.shift(); vSame.push(k); } else vAdded.push(k); });
   const vRemoved = [...vpool.values()].flat().sort((x, y) => x - y);
 
+  // Straight pieces that differ only in where they were cut: a removed piece that lies entirely under added
+  // pieces on the same line, layer, width (and net), and the other way round. Found by projecting each
+  // candidate onto the line of the piece and joining the covered intervals.
+  const ctol = Math.max(tol * 2, 0.002);
+  const lineKey = (s) => `${s.layer}|${R(s.w, tol)}|${nets ? s.net || '' : ''}`;
+  const straight = (list, idx, off) => idx.filter((k) => list[k].kind === 'seg').map((k) => { const s = list[k]; return { k, key: lineKey(s), ax: s.a[0] + off[0], ay: s.a[1] + off[1], bx: s.b[0] + off[0], by: s.b[1] + off[1] }; });
+  const covered = (mine, others) => {
+    const groups = new Map();
+    for (const o of others) (groups.get(o.key) || groups.set(o.key, []).get(o.key)).push(o);
+    const full = [], lengths = new Map();
+    for (const m of mine) {
+      const L = Math.hypot(m.bx - m.ax, m.by - m.ay);
+      const cand = groups.get(m.key);
+      if (!cand || L < ctol) { lengths.set(m.k, 0); continue; }
+      const ux = (m.bx - m.ax) / L, uy = (m.by - m.ay) / L;
+      const spans = [];
+      for (const o of cand) {
+        const d1 = Math.abs((o.ax - m.ax) * uy - (o.ay - m.ay) * ux), d2 = Math.abs((o.bx - m.ax) * uy - (o.by - m.ay) * ux);
+        if (d1 > ctol || d2 > ctol) continue; // not on the same line
+        let t1 = (o.ax - m.ax) * ux + (o.ay - m.ay) * uy, t2 = (o.bx - m.ax) * ux + (o.by - m.ay) * uy;
+        if (t1 > t2) [t1, t2] = [t2, t1];
+        t1 = Math.max(0, t1); t2 = Math.min(L, t2);
+        if (t2 - t1 > ctol) spans.push([t1, t2]);
+      }
+      spans.sort((x, y) => x[0] - y[0]);
+      let sumLen = 0, end = -1;
+      for (const [a, b] of spans) { if (b <= end) continue; sumLen += b - Math.max(a, end < 0 ? a : end); end = b; }
+      lengths.set(m.k, sumLen);
+      if (sumLen >= L - ctol * 2) full.push(m.k);
+    }
+    return { full, total: [...lengths.values()].reduce((n, v) => n + v, 0) };
+  };
+  const remStraight = straight(A, removed, offset), addStraight = straight(B, added, [0, 0]);
+  const remCover = covered(remStraight, addStraight), addCover = covered(addStraight, remStraight);
+  const resplit = { removed: remCover.full, added: addCover.full, overlapBefore: remCover.total, overlapAfter: addCover.total };
+
   return {
-    before: A, after: B, unchanged, added, removed,
+    before: A, after: B, unchanged, added, removed, resplit,
     vias: { unchanged: vSame, added: vAdded, removed: vRemoved },
+    zones: zoneDiff(before, after, { tol, offset }),
     metrics: {
       before: { pieces: A.length, length: sum(A, A.map((_, k) => k)), vias: before.vias.length },
       after: { pieces: B.length, length: sum(B, B.map((_, k) => k)), vias: after.vias.length },
       addedLength: sum(B, added), removedLength: sum(A, removed), byLayer,
+      // the same figures without copper that is only cut differently
+      newCopperLength: Math.max(0, sum(B, added) - addCover.total), goneCopperLength: Math.max(0, sum(A, removed) - remCover.total), samePathLength: (remCover.total + addCover.total) / 2,
     },
-    method: { tolerance_mm: tol, offset_mm: offset, comparesNets: nets, compares: 'segments and arcs: layer, width, end points (either order)' + (nets ? ', net' : ''), notCompared: 'zone fills, pads, text, graphics' },
+    method: { tolerance_mm: tol, offset_mm: offset, comparesNets: nets, compares: 'segments and arcs: layer, width, end points (either order)' + (nets ? ', net' : ''), resplit: 'A straight piece counts as cut differently when pieces on the other side cover its whole length on the same line, layer and width' + (nets ? ' and net' : '') + '. Arcs are not examined for this', zones: 'Filled polygons are compared by layer, net and outline. Area is the sum of polygon areas, so overlapping fills count twice', notCompared: 'pads, text, graphics' },
   };
+}
+
+// Area of a closed polygon given as [[x, y], ...] (shoelace formula).
+export function polygonArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; a += x1 * y2 - x2 * y1; }
+  return Math.abs(a) / 2;
+}
+
+// Zone fills of two files, per copper layer. A fill is "identical" when layer, net and every outline point agree
+// (same order from any start, either direction). Fills are recomputed by KiCad whenever nearby copper moves, so
+// a different outline is expected next to a change. It is reported, not interpreted.
+export function zoneDiff(before, after, { tol = 0.001, offset = [0, 0] } = {}) {
+  const key = (z, off) => {
+    const pts = z.pts.map(([x, y]) => `${R(x + off[0], tol)},${R(y + off[1], tol)}`);
+    if (pts.length > 1 && pts[0] === pts[pts.length - 1]) pts.pop();
+    const canon = (list) => { let best = 0; for (let i = 1; i < list.length; i++) if (list[i] < list[best]) best = i; return list.slice(best).concat(list.slice(0, best)).join(' '); };
+    const f = canon(pts), r = canon([...pts].reverse());
+    return `${z.layer}|${z.net || ''}|${f < r ? f : r}`;
+  };
+  const layers = {};
+  const row = (l) => layers[l] || (layers[l] = { before: { fills: 0, area: 0 }, after: { fills: 0, area: 0 }, identical: 0 });
+  const pool = new Map();
+  for (const z of before.zones) { const r = row(z.layer); r.before.fills++; r.before.area += polygonArea(z.pts); const k = key(z, offset); pool.set(k, (pool.get(k) || 0) + 1); }
+  for (const z of after.zones) { const r = row(z.layer); r.after.fills++; r.after.area += polygonArea(z.pts); const k = key(z, [0, 0]); const n = pool.get(k) || 0; if (n > 0) { pool.set(k, n - 1); r.identical++; } }
+  const total = { before: { fills: 0, area: 0 }, after: { fills: 0, area: 0 }, identical: 0 };
+  for (const r of Object.values(layers)) { total.before.fills += r.before.fills; total.before.area += r.before.area; total.after.fills += r.after.fills; total.after.area += r.after.area; total.identical += r.identical; }
+  return { layers, total, present: before.zones.length > 0 || after.zones.length > 0 };
 }
 
 // Offset to add to BEFORE coordinates. 'file': none. 'bbox-min': puts the minimum corners of the two boards'

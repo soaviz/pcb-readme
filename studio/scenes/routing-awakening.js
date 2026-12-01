@@ -42,11 +42,14 @@ export async function mount(root, ctx) {
       const offset = alignmentOffset(other.board, board, state.align);
       diff = trackDiff(other.board, board, { offset });
       for (const k of diff.unchanged) if (want(diff.after[k])) mk(diff.after[k], gSame);
-      seqA = diff.removed.filter((k) => want(diff.before[k])).map((k) => mk(diff.before[k], gRem, offset));
-      seqB = diff.added.filter((k) => want(diff.after[k])).map((k) => mk(diff.after[k], gAdd));
+      // pieces that only changed where they were cut are drawn quieter than copper that is really new or gone
+      const recutA = new Set(diff.resplit.removed), recutB = new Set(diff.resplit.added);
+      const tag = (el, recut) => { if (recut) el.classList.add('recut'); return el; };
+      seqA = diff.removed.filter((k) => want(diff.before[k])).map((k) => tag(mk(diff.before[k], gRem, offset), recutA.has(k)));
+      seqB = diff.added.filter((k) => want(diff.after[k])).map((k) => tag(mk(diff.after[k], gAdd), recutB.has(k)));
       for (const [list, src, c, off] of [[diff.vias.removed, other.board.vias, 'vrem', offset], [diff.vias.added, board.vias, 'vadd', [0, 0]]]) for (const k of list) { const v = src[k]; const e = document.createElementNS(NS, 'circle'); e.setAttribute('class', c); e.setAttribute('cx', R(v.x + off[0])); e.setAttribute('cy', R(v.y + off[1])); e.setAttribute('r', R(v.size / 2 + 0.15)); gVia.append(e); }
       ctx.setLabel(st('routeDiffLabel'));
-      root.dataset.mode = 'compare'; root.dataset.added = String(diff.added.length); root.dataset.removed = String(diff.removed.length); root.dataset.unchanged = String(diff.unchanged.length);
+      root.dataset.mode = 'compare'; root.dataset.added = String(diff.added.length); root.dataset.removed = String(diff.removed.length); root.dataset.unchanged = String(diff.unchanged.length); root.dataset.recut = String(diff.resplit.removed.length + diff.resplit.added.length);
       renderMetrics(offset);
     }
     apply(true);
@@ -71,8 +74,13 @@ export async function mount(root, ctx) {
     const row = (...c) => h('tr', {}, ...c.map((v, i) => h(i ? 'td' : 'th', { text: String(v) })));
     const body = h('tbody', {}, row(st('routePieces'), n(m.before.pieces), n(m.after.pieces)), row(st('routeLength'), f(m.before.length) + ' mm', f(m.after.length) + ' mm'), row(st('fVias'), n(m.before.vias), n(m.after.vias)));
     const body2 = h('tbody', {}, row(st('routeUnchanged'), n(diff.unchanged.length), ''), row(st('routeAdded'), n(diff.added.length), f(m.addedLength) + ' mm'), row(st('routeRemoved'), n(diff.removed.length), f(m.removedLength) + ' mm'), row(st('routeViasChanged'), `+${diff.vias.added.length}`, `-${diff.vias.removed.length}`));
-    metrics.replaceChildren(h('table', {}, h('caption', { text: st('routeCap', other.title, board.title) }), h('thead', {}, h('tr', {}, h('th', {}), h('th', { text: st('before') }), h('th', { text: st('after') }))), body, body2),
-      h('p', { class: 'hint', text: st('routeMethod', diff.method.tolerance_mm, offset.map((v) => R(v)).join(', '), diff.method.comparesNets ? st('yes') : st('no')) }));
+    const body3 = h('tbody', { id: 'routeRecut' }, row(st('routeRecut'), st('routeRecutPieces', n(diff.resplit.removed.length), n(diff.resplit.added.length)), f(m.samePathLength) + ' mm'), row(st('routeNewCopper'), '', f(m.newCopperLength) + ' mm'), row(st('routeGoneCopper'), '', f(m.goneCopperLength) + ' mm'));
+    const z = diff.zones, a1 = (v) => n(Math.round(v * 10) / 10) + ' mm²';
+    const zoneTable = z.present ? h('table', { id: 'routeZones' }, h('caption', { text: st('routeZoneCap') }),
+      h('thead', {}, h('tr', {}, h('th', { text: st('routeLayer') }), h('th', { text: st('before') }), h('th', { text: st('after') }), h('th', { text: st('routeZoneSame') }))),
+      h('tbody', {}, ...Object.entries(z.layers).sort((x, y) => board.copper.indexOf(x[0]) - board.copper.indexOf(y[0])).map(([layer, r]) => row(layer, st('routeZoneCell', n(r.before.fills), a1(r.before.area)), st('routeZoneCell', n(r.after.fills), a1(r.after.area)), n(r.identical))))) : null;
+    metrics.replaceChildren(...[h('table', {}, h('caption', { text: st('routeCap', other.title, board.title) }), h('thead', {}, h('tr', {}, h('th', {}), h('th', { text: st('before') }), h('th', { text: st('after') }))), body, body2, body3), zoneTable, z.present ? h('p', { class: 'hint', text: st('routeZoneNote') }) : null,
+      h('p', { class: 'hint', text: st('routeMethod', diff.method.tolerance_mm, offset.map((v) => R(v)).join(', '), diff.method.comparesNets ? st('yes') : st('no')) })].filter(Boolean));
   }
 
   const stop = () => { state.playing = false; if (loop) { loop.cancel(); loop = null; } playBtn.textContent = st('play'); playBtn.setAttribute('aria-pressed', 'false'); root.dataset.playing = 'false'; };
@@ -96,7 +104,7 @@ export async function mount(root, ctx) {
     h('div', { class: 'st-row' }, playBtn, button(st('reset'), () => { stop(); state.t = compare ? 0 : 0; apply(); }, { id: 'routeReset' }), h('label', { class: 'st-range wide' }, h('span', { text: compare ? st('routeScrubDiff') : st('routeScrub') }), slider), out),
     h('div', { class: 'st-row' }, layerSel, netIn, netList, compare ? alignSel : null),
     h('p', { class: 'st-info', text: compare ? st('routeHaveOther', other.title) : st('routeNeedOther') }), ctx.otherPicker(() => ctx.reopen()),
-    compare ? h('ul', { class: 'st-legend' }, h('li', { class: 'lg-same', text: st('routeLgSame') }), h('li', { class: 'lg-rem', text: st('routeLgRem') }), h('li', { class: 'lg-add', text: st('routeLgAdd') })) : null,
+    compare ? h('ul', { class: 'st-legend' }, h('li', { class: 'lg-same', text: st('routeLgSame') }), h('li', { class: 'lg-rem', text: st('routeLgRem') }), h('li', { class: 'lg-add', text: st('routeLgAdd') }), h('li', { class: 'lg-recut', text: st('routeLgRecut') })) : null,
     compare ? metrics : h('p', { class: 'hint', text: st('routeRevealNote') })].filter(Boolean));
   if (!model.capabilities.trackNets) ctx.status(st('lim.no-track-nets', board.segs.length + board.arcs.length));
   build();

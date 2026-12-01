@@ -338,7 +338,7 @@ export function loadBoard(text, meta = {}) {
         const p = kid(fpoly, 'pts');
         if (!p) continue;
         const pts = kids(p, 'xy').map((q) => [f(q[1]), f(q[2])]);
-        if (pts.length > 2) b.zones.push({ layer: layerOf(fpoly) || zl, pts });
+        if (pts.length > 2) b.zones.push({ layer: layerOf(fpoly) || zl, pts, net: String((kid(c, 'net_name') || [])[1] ?? '') });
       }
     }
   }
