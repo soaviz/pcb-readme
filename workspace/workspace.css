@@ -59,7 +59,7 @@
 .ws-overlay svg { display: block; width: 100%; height: auto; max-height: 70vh; }
 .ws-pre { margin: .6rem 0 0; max-height: 60vh; overflow: auto; font: .8rem/1.45 var(--mono); white-space: pre; }
 .ws-sections { margin: .4rem 0 0; font-size: .85rem; color: var(--soft); overflow-wrap: anywhere; }
-.ws-status-pass { color: #8fd8b6; } .ws-status-fail { color: #ff9b8a; } .ws-status-unknown { color: #d8b4ae; } .ws-status-finding { color: var(--gold); } .ws-status-not_applicable { color: var(--muted); }
+.ws-workspace .ws-status-pass { color: #8fd8b6; } .ws-workspace .ws-status-fail { color: #ff9b8a; font-weight: 500; } .ws-workspace .ws-status-unknown { color: #d8b4ae; } .ws-workspace .ws-status-finding { color: var(--gold); } .ws-workspace .ws-status-not_applicable { color: var(--muted); }
 .ws-error { padding: 1rem; border: 1px solid #6b4943; background: #1a0f0d; }
 @media (max-width: 900px) {
   .ws-workspace { grid-template-columns: minmax(0, 1fr); }

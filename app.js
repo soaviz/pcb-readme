@@ -386,7 +386,7 @@ async function show(text, meta) {
   const inFile = licenseInFile(board);
   if (!state.source.license && inFile) state.source.license = { name: inFile.text, statedBy: `designer in the board file (${inFile.field})` };
   state.consent = { publicListing: false, aiTraining: false };
-  state.schematic = null; state.schematicFiles = null; showSchematic();
+  state.schematic = null; state.schematicFiles = null; state.schematicTexts = null; showSchematic();
   state.titleEdited = false;
   $('#cPublic').checked = false; $('#cTrain').checked = false;
   state.hidden.clear();
@@ -680,6 +680,17 @@ function fileText(name) {
   return '';
 }
 const MIME = { 'hardware.json': 'application/json', 'BOM.csv': 'text/csv' };
+// Schematic files picked on the passport panel or in the workspace. Read on this device only.
+async function setSchematic(picked) {
+  if (!picked.length || !state.board) return;
+  try {
+    const files = await Promise.all(picked.map(async (f) => ({ name: f.name, text: await f.text() })));
+    state.schematic = buildSchematic(files);
+    state.schematicTexts = files;
+    state.schematicFiles = await Promise.all(files.map(async (f) => ({ file: f.name, bytes: new Blob([f.text]).size, sha256: await sha256(f.text).catch(() => null) })));
+  } catch (err) { state.schematic = null; state.schematicFiles = null; state.schematicTexts = null; toast(err.message, true); }
+  showSchematic(); refreshPreview(); studio.onPassportChange(); if (workspace) workspace.onBoard();
+}
 // One line under the passport buttons: what the schematic added, in counts read from it.
 function showSchematic() {
   const info = $('#schInfo'), sch = state.schematic;
@@ -836,7 +847,7 @@ function init() {
     onScene: (id) => { studioScene = id; setUrl('scene', id); setUrl('mode', 'studio'); },
   });
   workspace = createWorkspace({
-    root: $('#workspace'), state, num, slug, download, toast, passport,
+    root: $('#workspace'), state, num, slug, download, toast, passport, setSchematic,
     setMode: (m) => scene.setMode(m),
     onTab: (id) => { workspaceTab = id; setUrl('tab', id); setUrl('mode', 'workspace'); },
   });
@@ -896,15 +907,9 @@ function init() {
   $('#schFile').onchange = async (e) => {
     const picked = [...e.target.files];
     e.target.value = '';
-    if (!picked.length || !state.board) return;
-    try {
-      const files = await Promise.all(picked.map(async (f) => ({ name: f.name, text: await f.text() })));
-      state.schematic = buildSchematic(files);
-      state.schematicFiles = await Promise.all(files.map(async (f) => ({ file: f.name, bytes: new Blob([f.text]).size, sha256: await sha256(f.text).catch(() => null) })));
-    } catch (err) { state.schematic = null; state.schematicFiles = null; toast(err.message, true); }
-    showSchematic(); refreshPreview(); studio.onPassportChange();
+    await setSchematic(picked);
   };
-  $('#schClear').onclick = () => { state.schematic = null; state.schematicFiles = null; showSchematic(); refreshPreview(); studio.onPassportChange(); };
+  $('#schClear').onclick = () => { state.schematic = null; state.schematicFiles = null; state.schematicTexts = null; showSchematic(); refreshPreview(); studio.onPassportChange(); workspace.onBoard(); };
   $('#cPublic').onchange = (e) => { state.consent.publicListing = e.target.checked; refreshPreview(); studio.onPassportChange(); };
   $('#cTrain').onchange = (e) => { state.consent.aiTraining = e.target.checked; refreshPreview(); studio.onPassportChange(); };
   $('#previewSel').onchange = refreshPreview;
