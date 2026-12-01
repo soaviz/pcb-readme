@@ -4,9 +4,20 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
-Branches `feat/immersive-experience` and `feat/circuit-awakening-studio`. Not on the production site.
+Branches `feat/immersive-experience`, `feat/circuit-awakening-studio` and `feat/roadmap-build`. Not on the production site.
 
 ### Added
+- FAQ on the landing page, linked from the top bar: seventeen questions in English and Korean, search, categories, a link per question. The answers are in the page before any script runs.
+- Schematic reading (`.kicad_sch`): sheets, symbol fields and typed manufacturer part numbers, with a cross-check against the board. `--sch` and `--no-sch` on the command line, "Add schematic files" on the page.
+- Passport format 0.2: `schematic`, `bom[].mpns`, `source.license_in_file`, `source.format`, `source.reader_notes`. Additive. `schema/hardware-passport-0.2.json`.
+- Eagle board files in XML form (`.brd`) are read into the same model. Sizes that Eagle leaves to its design rules are reported as unknown.
+- A licence written in the board file is read, with where it was found. Board text variables fill the title block.
+- `pcb-readme query` and `pcb-readme mcp`: lookups over a passport for people and for agents.
+- `pcb-readme galaxy`: relations between several boards by shared BOM lines, footprints and net names.
+- GitHub Action (`action.yml`) and `--stable`, which keeps the recorded time while the board file is unchanged.
+- Revision comparison: tracks that were only cut at other points are told apart from new and removed copper, and zone fills are compared per layer.
+- Community gallery joined by pull request (`gallery/community.json`, empty), its validator and template, and a consent proposal for review.
+- KiCad 9 checked on a real board, KiCad 10 on small test files: `docs/KICAD_VERSIONS.md`.
 - Studio mode with ten scenes over one board: Hardware Constellation, Circuit Anatomy, Physical to Intelligence, Routing Awakening, Placement Evolution, Circuit DNA, Circuit Universe, Routing Density, Via Journey and AI Hardware Exhibition. One selection and one inspector are shared by all scenes. `?mode=studio&scene=<id>`.
 - `src/intelligence/`: board-scoped entity ids, capabilities and limitations per file, provenance labels, JSON Pointer evidence into the real `hardware.json`, component and net graph, track comparison of two files, component matching, routing density grid, Circuit DNA.
 - Revision comparison on the board, using the bundled pico-ice Rev2 or any second local file.
@@ -22,6 +33,8 @@ Branches `feat/immersive-experience` and `feat/circuit-awakening-studio`. Not on
 - 8 unit tests and 47 browser checks for the new layer.
 
 ### Changed
+- Circuit Anatomy and Circuit Universe turn faster: a picture stands in for each plane while the view moves, and Universe blocks are painted on a canvas. Vector drawings return at rest.
+- The landing page lists of what works and what is not built follow the new features.
 - Landing headline is now "Hardware, decoded." The actions are Upload KiCad PCB, Explore a board, View on GitHub and Paste GitHub URL.
 - Layer names from a board file are escaped in generated markup.
 - CI runs both browser suites on `main` and on `feat/**` branches.

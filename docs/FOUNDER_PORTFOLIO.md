@@ -39,6 +39,8 @@ On the branch `feat/circuit-awakening-studio`. It is not on the live site, and m
 - A landing board that comes apart on scroll, generated from the bundled sample
 - No dependency, upload, login or analytics was added
 
+On the branch `feat/roadmap-build`, built on top of it and also not released: an FAQ, schematic reading with passport format 0.2, Eagle board files, questions for AI agents (`query` and an MCP server), a GitHub Action, a galaxy of several boards, a gallery that owners join by pull request, and a consent proposal that is a document only. 75 unit tests and 291 browser checks pass on two engines. Measured results and what is not verified are in [QA_REPORT.md](QA_REPORT.md).
+
 Decisions I made here: build angled views with SVG transforms instead of adding a 3D library; refuse labels that imply electrical behaviour; report the two scenes that miss 60 frames per second on the largest sample board instead of hiding them. Documents: [STUDIO.md](STUDIO.md), [QA_REPORT.md](QA_REPORT.md).
 
 ## Technical structure

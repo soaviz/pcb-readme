@@ -130,7 +130,7 @@ export async function mount(root, ctx, signal) {
 | 01 | Hardware Constellation | Components and nets as one graph. Search, hop limit, hide large nets, list view, SVG and PNG export | The layout is abstract. A line means a pad of the part is on that net, not that copper is routed |
 | 02 | Circuit Anatomy | Copper layers pulled apart and turned. Layer switches, three views, export | Spacing is not the board thickness. Component bodies are not drawn, because the file has no 3D models |
 | 03 | Physical to Intelligence | The board, the context record and the exact lines of `hardware.json`, `HARDWARE.md` and `AGENTS.md` | Each line is the real export. A match is exact, ambiguous or aggregate, and says which |
-| 04 | Routing Awakening | Tracks revealed in order, or the track difference between two files with counts and lengths | The reveal is not recorded routing history. A track re-drawn in different pieces counts as changed |
+| 04 | Routing Awakening | Tracks revealed in order, or the difference between two files: pieces added and removed, copper that was only cut at other points, and zone fills per layer | The reveal is not recorded routing history. Re-cut detection covers straight pieces, not arcs. A different fill outline next to a change is expected |
 | 05 | Placement Evolution | Parts that sit somewhere else in a second file, with distance, rotation and side | The straight path is drawn for reading. A move is not evidence of improvement |
 | 06 | Circuit DNA | A reproducible picture from the file hash and counts, in three sizes, with JSON metadata | Not a security identifier, not a measurement. The same file and settings give the same picture |
 | 07 | Circuit Universe | The assembled board with footprint blocks. Focus any part, step through parts | Blocks mark real footprint extents. Heights are not in the file |
@@ -181,10 +181,13 @@ Differences from the proposal that asked for this hero, and why:
 - The studio has been run on six boards (37 to 418 components) in headless Chromium and Playwright's
   WebKit build. Real Safari, iOS, Android and screen readers have not been checked. See
   [QA_REPORT.md](QA_REPORT.md).
-- Anatomy and Universe fall below 60 frames per second on the largest sample board. Figures are in the QA
+- After the change on `feat/roadmap-build`, Anatomy holds 60 frames per second on the largest sample board in
+  headless Chromium and Universe reaches about 46. The WebKit build is still well below. Figures are in the QA
   report.
 - The graph layout is O(n²) per step. Above 3,000 nodes the scene uses a two-circle layout and says so.
   No real board of that size has been tried.
 - Via type is the token written in the file. Blind and buried are not inferred.
-- Zone fills are not compared between revisions and are not counted in density.
+- Zone fills are compared between revisions by outline and area. They are not counted in routing density.
+- While a view turns, planes are shown as pictures of themselves and may look soft when zoomed in. The vector drawing returns when the view rests.
+- Eagle boards have no copper pours and no ids in this tool, so zone comparison and id-based part matching do not apply to them.
 - Nothing here simulates a circuit. There is no current, voltage, heat or timing in any scene.

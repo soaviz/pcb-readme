@@ -1,9 +1,68 @@
-# QA report: studio and landing hero
+# QA report
 
 Branch `feat/circuit-awakening-studio`. Recorded on 2026-11-30 (UTC) in a Linux build container. Every
 figure below was measured there. Nothing is estimated, and nothing was measured on a phone or on Safari.
 
-## Summary
+## Roadmap build (`feat/roadmap-build`), 2026-12-01 UTC
+
+This branch adds the FAQ, schematic reading, passport 0.2, Eagle files, agent queries, the GitHub Action,
+the galaxy command, the pull-request gallery, the extended revision comparison and faster turning. The
+sections further down describe the studio branch it was built on.
+
+| Check | Result |
+| --- | --- |
+| Unit tests (`npm test`) | 75 of 75 pass |
+| Application suite (`test/e2e.py`), Chromium 153 | 154 of 154 pass |
+| Application suite, Playwright WebKit 26.6 | 154 of 154 pass |
+| Studio suite (`test/e2e_studio.py`), Chromium 153 | 137 of 137 pass |
+| Studio suite, Playwright WebKit 26.6 | 137 of 137 pass |
+| Gallery list validator | Passes |
+| GitHub Action, run twice in CI on the bundled board | Second run changes no file |
+| MCP server driven by the official SDK client 1.32.2 | Connect, list tools, call, failing call, ping, close |
+
+Assertions that changed on purpose: the passport version is now `0.2`, and the routing scene no longer says
+"Zone fills are not compared", because they are.
+
+### Turning a view, before and after
+
+Median / 90th percentile milliseconds per frame while the view turns. Headless, 1440 × 1000, 60 frames.
+16.7 ms is one frame at 60 Hz.
+
+| Engine | Board | Anatomy before | Anatomy after | Universe before | Universe after |
+| --- | --- | --- | --- | --- | --- |
+| Chromium 153 | HackRF One (418 parts) | 34.8 / 63.4 | 16.4 / 22.2 | 57.8 / 79.8 | 21.9 / 28.5 |
+| Chromium 153 | pico-ice (97 parts) | 18.5 / 29.2 | 16.7 / 17.9 | 24.3 / 33.4 | 16.7 / 21.1 |
+| Chromium 153 | pico2-ice (120 parts, KiCad 9) | 28.1 / 35.3 | 16.7 / 19.1 | 22.8 / 33.0 | 16.7 / 18.7 |
+| WebKit 26.6 | HackRF One | 146 / 283 | 91 / 213 | 213 / 293 | 105 / 162 |
+| WebKit 26.6 | pico-ice | 59 / 102 | 30 / 74 | 83 / 132 | 48 / 105 |
+| WebKit 26.6 | pico2-ice | 67 / 124 | 32 / 92 | 81 / 166 | 53 / 145 |
+
+- In Chromium every case now holds 60 frames per second except Universe on HackRF One, at about 46.
+- The WebKit build is about twice as fast as before and still far from 60. It renders without a graphics
+  card in this container, so this is a lower bound and not a prediction for Safari.
+- While a view turns, a picture of each plane is shown under the same transform, and Universe blocks are
+  painted on a canvas. A screenshot taken while moving differs from one at rest by about the same amount as
+  two screenshots at rest differ from each other (1.3 % against 1.2 % of pixels).
+
+### Real files used on this branch
+
+| Purpose | Files | Where recorded |
+| --- | --- | --- |
+| KiCad 9 and 10 boards | pico2-ice Rev2, small test boards | [KICAD_VERSIONS.md](KICAD_VERSIONS.md) |
+| Schematics | Five projects in KiCad 6 and 7 formats | [PASSPORT_0.2.md](PASSPORT_0.2.md) |
+| Eagle boards | Adafruit Feather M0, SparkFun Arduino Pro Mini | [EAGLE.md](EAGLE.md) |
+| Galaxy | Seven boards in two formats | [GALAXY.md](GALAXY.md) |
+
+### Not verified on this branch
+
+- Everything in "Not verified" below still applies: real Safari, iOS, Android, screen readers, real devices
+- The MCP server inside a desktop AI application
+- The GitHub Action with `commit: 'true'`, on GitHub Enterprise Server, or on a self-hosted runner
+- Eagle boards with inner layers or blind vias, Eagle 8 and 9, Fusion 360 exports
+- A full KiCad 10 board, and large schematics in KiCad 8 to 10 formats
+- The community gallery with a real entry: the list is empty
+
+## Studio branch summary (`feat/circuit-awakening-studio`)
 
 | Check | Result |
 | --- | --- |
@@ -101,7 +160,7 @@ and 90th percentile over 45 frames while the view turns. 16.7 ms is one frame at
 - Safari on macOS and iOS, Chrome on Android, Firefox
 - Screen readers: VoiceOver, NVDA, TalkBack
 - Frame rates on real devices
-- KiCad 9 and newer board files
+- KiCad 10 board files with tracks and nets (KiCad 9 is covered on the roadmap branch, above)
 - Boards above 418 components, and graphs above 3,000 nodes
 - Colour contrast measured with a tool on every state
 
