@@ -26,6 +26,7 @@ const I18N = {
     schAdd: 'Add schematic files (.kicad_sch)', schClear: 'Remove schematic',
     schHint: 'Optional. Sheet names and the fields typed into symbols, such as part numbers, are added to the passport. The files stay on this device.',
     schRead: (files, comps, mpn, matched, unmatched, missing) => `Schematic read: ${files} file${files === 1 ? '' : 's'}, ${comps} components, ${mpn} with a part number typed in. ${matched} match the board by reference, ${unmatched} do not.${missing.length ? ` Sheet files not given: ${missing.join(', ')}.` : ''} Wiring in the schematic is not read.`,
+    comTitle: 'Listed by their owners', comHint: "These owners asked for their boards to be shown here. Each file is fetched from the owner's repository when you open it. A listing gives no consent for AI training.", comOpen: (title) => `Open ${title}`,
     navFaq: 'FAQ',
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
@@ -92,6 +93,7 @@ const I18N = {
     schAdd: '회로도 파일 추가 (.kicad_sch)', schClear: '회로도 제거',
     schHint: '선택 사항입니다. 시트 이름과 심볼에 적힌 필드(부품 번호 등)가 패스포트에 추가됩니다. 파일은 이 기기 밖으로 나가지 않습니다.',
     schRead: (files, comps, mpn, matched, unmatched, missing) => `회로도 읽음: 파일 ${files}개, 부품 ${comps}개, 부품 번호가 적힌 것 ${mpn}개. 참조 번호로 보드와 일치 ${matched}개, 불일치 ${unmatched}개.${missing.length ? ` 받지 못한 시트 파일: ${missing.join(', ')}.` : ''} 회로도의 배선은 읽지 않습니다.`,
+    comTitle: '소유자가 직접 등록한 보드', comHint: '소유자가 여기에 보여 달라고 요청한 보드입니다. 파일은 열 때 소유자의 저장소에서 가져옵니다. 등록은 AI 학습 동의가 아닙니다.', comOpen: (title) => `${title} 열기`,
     navFaq: 'FAQ',
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
@@ -223,6 +225,7 @@ function applyLang() {
   for (const el of $$('[data-i18n]')) { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; }
   $('#lang').textContent = t('langBtn');
   renderCards();
+  renderCommunity();
   renderStatus();
   renderPlate();
   faq.render();
@@ -750,6 +753,32 @@ function renderPlate() {
   a.href = g.repo; a.target = '_blank'; a.rel = 'noopener'; a.textContent = g.repo.replace(GH, '');
   p.append(a);
 }
+// Boards listed by their owners: gallery/community.json, changed only by pull request (docs/GALLERY.md).
+// Shown only when the list has entries. Text from the file is written with textContent, links are checked.
+let community = [];
+async function loadCommunity() {
+  try {
+    const data = await (await fetch('gallery/community.json', { cache: 'no-cache' })).json();
+    const ok = (b) => b && typeof b.title === 'string' && typeof b.owner === 'string' && /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/.+\.kicad_pcb$/.test(b.board || '') && b.consent && b.consent.public_listing === true && b.license && typeof b.license.name === 'string';
+    community = data && data.format === 1 && Array.isArray(data.boards) ? data.boards.filter(ok) : [];
+  } catch { community = []; }
+  renderCommunity();
+}
+function renderCommunity() {
+  const box = $('#community'), list = $('#comList');
+  if (!box) return;
+  box.hidden = !community.length;
+  list.replaceChildren(...community.map((b) => {
+    const li = document.createElement('li');
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'ghost'; open.textContent = t('comOpen')(b.title);
+    open.onclick = () => openUrl(b.board, { license: { name: b.license.name, url: /^https:\/\//.test(b.license.url || '') ? b.license.url : null, statedBy: 'owner in the gallery listing' } });
+    const name = document.createElement('b'); name.textContent = b.title;
+    const meta = document.createElement('span'); meta.textContent = ` · ${b.owner} · ${b.license.name}${b.note ? ` · ${b.note}` : ''}`;
+    li.append(name, meta, open);
+    return li;
+  }));
+}
+
 function renderCards() {
   const box = $('#cards');
   box.innerHTML = '';
@@ -797,6 +826,7 @@ function init() {
     onScene: (id) => { studioScene = id; setUrl('scene', id); setUrl('mode', 'studio'); },
   });
   for (const b of $$('[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== 'studio' && b.dataset.mode !== 'exhibition') { setUrl('mode', null); setUrl('scene', null); } });
+  loadCommunity();
   faq = initFaq($('#faq'), () => state.lang);
   applyLang();
   faq.openFromHash();

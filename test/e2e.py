@@ -419,6 +419,24 @@ async def main():
         check('on a phone, scrolling by touch takes the board apart and the actions stay on screen', box['y'] >= 0 and box['y'] + box['height'] <= 844 and await pg.is_visible('#heroRange') and await overflow(pg) <= 0, str(box))
         await ctx.close()
 
+        # ---- community gallery: nothing is shown while the list is empty; an owner's entry appears as written
+        ctx = await browser.new_context(viewport={'width': 1280, 'height': 900})
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        await pg.goto(BASE + '?lang=en&motion=off')
+        await pg.wait_for_selector('#faqSearch')
+        check('gallery: with an empty list nothing is shown', await pg.is_hidden('#community') and await pg.locator('#cards .card').count() == 6)
+        entry = {'id': 'my-board', 'title': 'My <b>Board</b>', 'owner': 'Example Lab', 'repository': 'https://github.com/me/my-board', 'board': 'https://github.com/me/my-board/blob/main/hw/b.kicad_pcb',
+                 'license': {'name': 'CERN-OHL-P v2', 'url': 'https://github.com/me/my-board/blob/main/LICENSE'}, 'consent': {'public_listing': True, 'declared_by': 'me'}, 'added': '2026-12-01', 'note': 'A test entry'}
+        bad = dict(entry, id='no-consent', title='No consent', consent={'public_listing': False, 'declared_by': 'x'})
+        await pg.route('**/gallery/community.json', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'format': 1, 'boards': [entry, bad, dict(entry, board='https://evil.example/x.kicad_pcb')]})))
+        await pg.reload()
+        await pg.wait_for_selector('#community:not([hidden])')
+        row = await pg.inner_text('#comList')
+        check('gallery: an entry with the owner\'s consent is listed with owner and licence, as plain text', await pg.locator('#comList li').count() == 1 and 'My <b>Board</b>' in row and 'Example Lab' in row and 'CERN-OHL-P v2' in row and await pg.locator('#comList b b').count() == 0, row)
+        check('gallery: the page says a listing is not AI training consent', 'no consent for AI training' in await pg.inner_text('#community'))
+        await ctx.close()
+
         # ---- FAQ: reachable from the top bar, readable without script, searchable, in both languages
         ctx = await browser.new_context(viewport={'width': 1280, 'height': 900}, java_script_enabled=False)
         pg = await ctx.new_page()
