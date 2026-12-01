@@ -1,0 +1,56 @@
+/* Frequently asked questions. One quiet column of questions beside a column that finds them. */
+#faq { max-width: 1280px; margin-inline: auto; padding: clamp(3.5rem, 9vw, 7rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 7vw, 5rem); border-top: 1px solid var(--line); scroll-margin-top: .5rem; }
+.faqwrap { display: grid; gap: clamp(2rem, 5vw, 4.5rem); }
+@media (min-width: 960px) {
+  .faqwrap { grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr); align-items: start; }
+  .faqside { position: sticky; top: 1.5rem; }
+}
+#faq h2 { font: 300 clamp(1.9rem, 4.6vw, 3.4rem)/1.04 var(--sans); font-stretch: var(--wide); letter-spacing: -.022em; margin: 0 0 .9rem; text-wrap: balance; }
+.faqlede { color: var(--soft); margin: 0 0 1.6rem; max-width: 34ch; }
+
+.faqsearch { display: block; }
+.faqsearch span { display: block; font: 500 .86rem/1.3 var(--sans); font-stretch: var(--narrow); color: var(--muted); margin-bottom: .35rem; }
+.faqsearch input { width: 100%; min-height: 48px; padding: 0 .9rem; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.faqsearch input::placeholder { color: var(--muted); opacity: .8; }
+.faqsearch input:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+
+.faqcats { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 .6rem; }
+.faqcats .chip { min-height: 44px; padding: 0 .8rem; background: transparent; color: var(--soft); border: 1px solid var(--line); border-radius: 4px; font: 500 .9rem var(--sans); cursor: pointer; }
+.faqcats .chip:hover { border-color: var(--muted); }
+.faqcats .chip[aria-pressed="true"] { color: var(--paper); border-color: var(--signal); box-shadow: inset 0 -2px 0 var(--signal); }
+.faqcats .chip:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.faqcount { color: var(--muted); font-size: .88rem; margin: 0; font-variant-numeric: tabular-nums; }
+
+.faqcontact { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.faqcontact h3 { font: 500 1.05rem var(--sans); font-stretch: 112%; margin: 0 0 .3rem; }
+.faqcontact p { color: var(--soft); margin: 0 0 .9rem; max-width: 34ch; }
+.faqlinks { display: flex; flex-wrap: wrap; gap: .5rem; }
+.faqlinks a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.faqgroup + .faqgroup { margin-top: 2.4rem; }
+.faqgroup h3 { font: 500 .95rem var(--sans); font-stretch: var(--narrow); color: var(--signal); margin: 0 0 .2rem; }
+.qa { border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+.qa summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: .7rem 0; cursor: pointer; list-style: none; font: 500 clamp(1.02rem, 1.6vw, 1.2rem)/1.3 var(--sans); }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary:hover { color: var(--paper); }
+.qa summary:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; border-radius: 2px; }
+.qa .chev { flex: none; color: var(--muted); transition: transform .18s ease; }
+.qa[open] .chev { transform: rotate(180deg); color: var(--copper); }
+.qa .ans { padding: 0 2.2rem 1.3rem 0; color: var(--soft); max-width: 66ch; }
+.qa .ans p { margin: 0 0 .7rem; line-height: 1.6; }
+.qa .ans p:last-child { margin-bottom: 0; }
+.qa .ans code { font-size: .88em; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: .08em .35em; overflow-wrap: anywhere; }
+.qa .ans a { color: var(--paper); }
+.faqnone { color: var(--soft); padding: 1.2rem 0; }
+.faqnone a { color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { .qa .chev { transition: none; } }
+html[data-motion="off"] .qa .chev { transition: none; }
+/* the top bar link sits with the other two */
+.top nav { display: flex; align-items: center; gap: .4rem; }
+/* three links and the name must fit a 360 px screen in every language */
+@media (max-width: 480px) {
+  .top { padding-inline: .75rem; gap: .5rem; }
+  .top nav { gap: .25rem; }
+  .top nav .ghost { padding-inline: .6rem; }
+  .top .brand span { font-size: .95rem; }
+}

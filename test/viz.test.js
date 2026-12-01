@@ -126,3 +126,24 @@ test('motion honours reduced motion, device tier and a hidden tab', async () => 
   assert.equal(await cam.flyTo([10, 10, 20, 10]), true);
   assert.deepEqual(view.map((v) => Math.round(v * 1e6) / 1e6), [10, 10, 20, 10]);
 });
+
+// FAQ: the copy in index.html is generated from faq.js, and both languages carry the same questions
+test('FAQ: index.html holds the current English text, and English and Korean have the same questions', async () => {
+  const { FAQ, faqItems, renderFaq, faqJsonLd, inline } = await import('../faq.js');
+  const { withFaq } = await import('../scripts/build-faq.js');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(withFaq(html), html, 'run: node scripts/build-faq.js');
+  const en = faqItems('en'), ko = faqItems('ko');
+  assert.deepEqual(en.map((i) => [i.group, i.id]), ko.map((i) => [i.group, i.id]));
+  assert.equal(new Set(en.map((i) => i.id)).size, en.length, 'question ids are unique');
+  assert.ok(en.length >= 12);
+  for (const lang of ['en', 'ko']) for (const it of faqItems(lang)) { assert.ok(it.q.trim() && it.a.length && it.a.every((p) => p.trim()), `${lang} ${it.id}`); }
+  for (const it of ko) assert.match(it.q + it.a.join(''), /[가-힣]/, `${it.id} is translated`);
+  assert.deepEqual(FAQ.en.groups.map((g) => g.id), FAQ.ko.groups.map((g) => g.id));
+  // every question is in the markup, as a <details> that works without script
+  const body = renderFaq('en');
+  for (const it of en) assert.ok(body.includes(`<details class="qa" id="faq-${it.id}">`));
+  assert.equal(faqJsonLd().mainEntity.length, en.length);
+  // inline marks are the only markup that survives
+  assert.equal(inline('a <b> `x<y` [t](https://example.org/a) [bad](javascript:alert(1))'), 'a &lt;b&gt; <code>x&lt;y</code> <a href="https://example.org/a" target="_blank" rel="noopener">t</a> [bad](javascript:alert(1))');
+});

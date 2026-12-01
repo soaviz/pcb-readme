@@ -1,6 +1,7 @@
 import { createScene } from './viz/SceneController.js';
 import { initHero } from './viz/hero.js';
 import { createStudio } from './studio/bootstrap.js';
+import { initFaq } from './faq.js';
 import { buildSchematic, crossCheck, loadBoard, licenseInFile, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -25,6 +26,7 @@ const I18N = {
     schAdd: 'Add schematic files (.kicad_sch)', schClear: 'Remove schematic',
     schHint: 'Optional. Sheet names and the fields typed into symbols, such as part numbers, are added to the passport. The files stay on this device.',
     schRead: (files, comps, mpn, matched, unmatched, missing) => `Schematic read: ${files} file${files === 1 ? '' : 's'}, ${comps} components, ${mpn} with a part number typed in. ${matched} match the board by reference, ${unmatched} do not.${missing.length ? ` Sheet files not given: ${missing.join(', ')}.` : ''} Wiring in the schematic is not read.`,
+    navFaq: 'FAQ',
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
     preview: 'File preview',
@@ -90,6 +92,7 @@ const I18N = {
     schAdd: '회로도 파일 추가 (.kicad_sch)', schClear: '회로도 제거',
     schHint: '선택 사항입니다. 시트 이름과 심볼에 적힌 필드(부품 번호 등)가 패스포트에 추가됩니다. 파일은 이 기기 밖으로 나가지 않습니다.',
     schRead: (files, comps, mpn, matched, unmatched, missing) => `회로도 읽음: 파일 ${files}개, 부품 ${comps}개, 부품 번호가 적힌 것 ${mpn}개. 참조 번호로 보드와 일치 ${matched}개, 불일치 ${unmatched}개.${missing.length ? ` 받지 못한 시트 파일: ${missing.join(', ')}.` : ''} 회로도의 배선은 읽지 않습니다.`,
+    navFaq: 'FAQ',
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
     preview: '파일 미리보기',
@@ -214,6 +217,7 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 const num = (v) => v.toLocaleString('en-US');
 
 /* ---------- i18n ---------- */
+let faq = { render() {}, openFromHash() {} };
 function applyLang() {
   document.documentElement.lang = state.lang;
   for (const el of $$('[data-i18n]')) { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; }
@@ -221,6 +225,7 @@ function applyLang() {
   renderCards();
   renderStatus();
   renderPlate();
+  faq.render();
   if (state.board) { renderPanel(); renderLayerBar(); showSchematic(); }
   if (scene) scene.onLang();
   if (studio) studio.onLang();
@@ -377,7 +382,7 @@ async function show(text, meta) {
   state.hidden.clear();
   state.vb = null;
   $('#toast').hidden = true;
-  $('#hero').hidden = true; $('#try').hidden = true; $('#status').hidden = true;
+  $('#hero').hidden = true; $('#try').hidden = true; $('#status').hidden = true; $('#faq').hidden = true;
   $('#board').hidden = false;
   $('#picker').hidden = true;
   $$('[data-ab]').forEach((x) => x.classList.toggle('on', x.dataset.ab === 'A'));
@@ -792,7 +797,9 @@ function init() {
     onScene: (id) => { studioScene = id; setUrl('scene', id); setUrl('mode', 'studio'); },
   });
   for (const b of $$('[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== 'studio' && b.dataset.mode !== 'exhibition') { setUrl('mode', null); setUrl('scene', null); } });
+  faq = initFaq($('#faq'), () => state.lang);
   applyLang();
+  faq.openFromHash();
   initHero({ el: $('#heroBoard'), section: $('#hero'), perf: scene.perf, dataSrc: 'assets/hero/pico-ice.hero.json', fallbackSrc: 'assets/hero/pico-ice.svg', ui: { range: $('#heroRange'), toggle: $('#heroToggle'), reset: $('#heroReset') } });
   $('#explore').onclick = () => openSample(GALLERY[0]);
   $('#lang').onclick = () => { state.lang = state.lang === 'ko' ? 'en' : 'ko'; applyLang(); };
@@ -802,11 +809,13 @@ function init() {
   for (const ev of ['dragleave', 'drop']) addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
   addEventListener('drop', (e) => openFile(e.dataTransfer.files[0]));
   $('#urlform').onsubmit = (e) => { e.preventDefault(); if ($('#url').value.trim()) openUrl($('#url').value); };
+  // The questions live on the landing page. From a board, go back there first; the link then jumps as usual.
+  $('#navFaq').onclick = () => { if (!$('#board').hidden) $('#back').click(); };
   $('#back').onclick = () => {
     studio.close();
     scene.onLeave();
     state.board = null;
-    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false;
+    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false; $('#faq').hidden = false;
     clearError();
     document.title = 'pcb-readme · Hardware context compiler for KiCad boards';
     const keep = new URLSearchParams();

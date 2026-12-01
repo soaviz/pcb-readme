@@ -138,7 +138,7 @@ async def main():
         await pg.click('.int-tabs [data-file="AGENTS.md"]')
         check('S03 AGENTS.md shown is the real export', 'Do not infer circuit function' in await pg.text_content('.int-md'))
         _, md = await grab(pg, '[data-dl="HARDWARE.md"]')
-        check('S03 existing exports work from the scene', md.startswith(b'# ') and hwj['passport_version'] == '0.1')
+        check('S03 existing exports work from the scene', md.startswith(b'# ') and hwj['passport_version'] == '0.2')
 
         # ---------------- S02 anatomy ----------------
         await scene(pg, 'anatomy')
