@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { loadBoard } from '../src/index.js';
 import { traceNet, arcLength, padOutline } from '../src/intelligence/net-trace.js';
 import { netMembers } from '../viz/GeometryAdapter.js';
+import { along, drawNetPulse, SPEED } from '../viz/net-pulse.js';
 
 const load = (url, filename) => loadBoard(readFileSync(new URL(url, import.meta.url), 'utf8'), { filename });
 const fixture = load('./fixtures/net-trace.kicad_pcb', 'net-trace.kicad_pcb');
@@ -143,4 +144,30 @@ test('pico-ice GND from U6 reaches U3 pad 19 through the fill that touches the e
   assert.equal(ep.length, 10);
   assert.equal(new Set(ep.map((p) => p.at)).size, 1);
   assertInvariants(r);
+});
+
+test('net pulse draws each stretch from the end the light enters, along the real arc', () => {
+  assert.deepEqual(along({ a: [0, 0], b: [10, 0] }, 0.2, 0.5), [[2, 0], [5, 0]]);
+  assert.deepEqual(along({ a: [0, 0], b: [10, 0] }, 1, 0.5), [[10, 0], [5, 0]], 'backwards when the light enters at the far end');
+  const arc = { a: [10, 6], m: [12, 8], b: [14, 6] };
+  for (const [f0, f1, first, last] of [[0, 0.5, [10, 6], [12, 8]], [1, 0.5, [14, 6], [12, 8]], [0, 1, [10, 6], [14, 6]]]) {
+    const pts = along(arc, f0, f1);
+    assert.ok(pts.length > 2);
+    assert.ok(near(pts[0][0], first[0], 1e-9) && near(pts[0][1], first[1], 1e-9) && near(pts.at(-1)[0], last[0], 1e-9) && near(pts.at(-1)[1], last[1], 1e-9));
+    assert.ok(pts.every(([x, y]) => near(Math.hypot(x - 12, y - 6), 2, 1e-9)), 'every point on the circle');
+  }
+});
+
+test('net pulse uses the trace for a net with tracks and the earlier wave for a net without', () => {
+  assert.ok(SPEED > 0);
+  const traced = drawNetPulse({ layer: null, board: pico, net: '+3V3', from: 'U6' });
+  assert.equal(traced.mode, 'trace');
+  assert.deepEqual([traced.counts.tracks, traced.counts.vias, traced.counts.pads], [86, 23, 46]);
+  assert.ok(near(traced.duration, (traced.trace.total / SPEED) * 1000, 1e-6), 'one speed for every net: duration follows the distance');
+  const bare = [...new Set(pico.footprints.flatMap((f) => f.pads.map((p) => p.net)).filter(Boolean))].find((n) => !netMembers(pico, n).segs.length && !netMembers(pico, n).arcs.length);
+  assert.ok(bare, 'pico-ice has a net with pads and no tracks');
+  const from = pico.footprints.find((f) => f.pads.some((p) => p.net === bare)).ref;
+  const waved = drawNetPulse({ layer: null, board: pico, net: bare, from });
+  assert.equal(waved.mode, 'wave');
+  assert.equal(waved.trace, undefined);
 });

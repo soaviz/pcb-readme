@@ -68,14 +68,24 @@ be set with `?mode=immersive` or `?mode=engineering`. Nothing else is stored.
 ## Net Pulse
 
 - Trigger: choose a net chip in the focus card. Choose it again to turn it off.
-- Result: every track segment, via and pad that the file assigns to that net is lit. The reveal starts at
-  the focused part and spreads outward along the drawn copper in about one second. The card states the
-  counts.
+- Result: every track segment, via and pad that the file assigns to that net is lit. Light starts at the
+  focused part's pads and runs along the drawn tracks at one presentation speed, 30 mm of track per second,
+  the same on every board. Each stretch of track is drawn from the end the light enters, at the moment it
+  gets there; pads and vias light when it arrives. The card states the counts.
+- The distances come from `src/intelligence/net-trace.js`: tracks joined where their copper overlaps
+  (track ends, pads, vias, pads stacked on each other), vias across the layers they span, filled zones
+  wherever their filled outline touches. Inside a zone there is no track, so the light spreads in a straight
+  line from where it entered.
 - This shows connectivity as drawn in the file. It is not an electrical simulation. There is no direction,
-  no current, no voltage and no timing in it, and the card says so every time.
-- Track pieces that are joined only through a filled zone are not reached by the walk along tracks. They
-  are still lit, at the end of the reveal.
-- `low` tier and reduced motion: the whole net appears at once.
+  no current, no voltage and no timing in it. The card says so, and while the net is lit the stage reads
+  "Connectivity, not current direction or magnitude" (Korean: "연결 표시입니다. 전류의 방향이나 크기가
+  아닙니다"). The speed is a presentation choice and says nothing about signals.
+- Copper of the net that the drawn copper does not join to the focused part stays dim, and the card says
+  how many pads that is. Nothing is joined that the geometry does not join.
+- A net without tracks (or a file whose tracks carry no net names) falls back to the earlier reveal:
+  pieces appear in steps away from the part, in about one second.
+- `low` tier: each stretch fades in when the light reaches it, zones fade in when it enters them.
+  Reduced motion: the whole lit net appears at once.
 
 ## Layer stack
 

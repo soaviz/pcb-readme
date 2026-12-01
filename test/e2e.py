@@ -296,6 +296,15 @@ async def main():
         info = await pg.inner_text('#netInfo')
         check('net pulse lights exactly the tracks, vias and pads of the net', await pg.locator('#stage .netpulse .np').count() == 86 and await pg.locator('#stage .netpulse .npv').count() == 23 and await pg.locator('#stage .netpulse .npp').count() == 46, info)
         check('net pulse states its counts and that it is not a simulation', '86 track segments' in info and '23 vias' in info and 'not an electrical simulation' in info)
+        pulse = await pg.evaluate('''() => { const g = document.querySelector('#stage .netpulse'); const t0 = (e) => parseFloat(e.style.getPropertyValue('--t0')) || 0;
+            const runs = [...g.querySelectorAll('.np .run')], pads = [...g.querySelectorAll('.npp')];
+            return { mode: g.dataset.mode, total: Number(g.dataset.total), speed: Number(g.dataset.speed), runs: runs.length, unit: runs.every((r) => r.getAttribute('pathLength') === '1'),
+              src: pads.filter((p) => p.classList.contains('src')).map(t0), last: Math.max(...pads.map(t0)), off: g.querySelectorAll('.off').length } }''')
+        check('net pulse runs light along the drawn tracks, timed by distance at one speed', pulse['mode'] == 'trace' and pulse['runs'] >= 86 and pulse['unit'] and pulse['off'] == 0 and pulse['src'] and max(pulse['src']) == 0 and 0 < pulse['last'] <= pulse['total'] / pulse['speed'] * 1000 + 1, json.dumps(pulse))
+        check('net pulse says it shows connectivity, not current', await pg.inner_text('#readout') == 'Connectivity, not current direction or magnitude')
+        await pg.wait_for_function('''() => { const g = document.querySelector('#stage .netpulse'); return g && [...g.querySelectorAll('.np .run')].every((r) => parseFloat(getComputedStyle(r).strokeDashoffset) < 0.001)
+            && [...g.querySelectorAll('.npp, .npv')].every((e) => getComputedStyle(e).opacity === '1') && [...g.querySelectorAll('clipPath circle')].every((c) => Number(c.getAttribute('r')) > 0) }''', timeout=8000)
+        check('when the light has run its course every track, via and pad of the net is lit', True)
         await pg.focus('#stage')
         await pg.keyboard.press('.')
         await pg.wait_for_function("document.querySelector('#stage').dataset.focus !== 'U6'")
@@ -371,6 +380,13 @@ async def main():
         await pg.locator('.hit[data-ref="U6"]').first.click(force=True)
         await pg.wait_for_selector('#focus:not([hidden])')
         check('reduced motion cuts straight to the focused component', await pg.evaluate(vbw) < 60)
+        await pg.locator('#focus .net.more').click()
+        await pg.locator('#focus .net[data-net="GND"]').click()
+        await pg.wait_for_selector('#stage .viz .netpulse .np', state='attached')
+        still = await pg.evaluate('''() => { const g = document.querySelector('#stage .netpulse'); const all = [...g.querySelectorAll('.run, .npp, .npv, .npz')];
+            return { anim: all.filter((e) => getComputedStyle(e).animationName !== 'none').length, dash: [...g.querySelectorAll('.run')].filter((r) => parseFloat(getComputedStyle(r).strokeDashoffset) > 0.001).length,
+              dim: [...g.querySelectorAll('.npp, .npv')].filter((e) => getComputedStyle(e).opacity !== '1').length, zero: [...g.querySelectorAll('clipPath circle')].filter((c) => Number(c.getAttribute('r')) === 0).length, runs: g.querySelectorAll('.run').length } }''')
+        check('reduced motion shows the whole net pulse at once, with nothing moving', still['runs'] > 0 and still['anim'] == 0 and still['dash'] == 0 and still['dim'] == 0 and still['zero'] == 0, json.dumps(still))
         await pg.click('[data-mode="exhibition"]')
         await pg.wait_for_selector('#exhibit:not([hidden])')
         check('reduced motion starts the exhibition paused', await pg.inner_text('#exPlay') == 'Play')
@@ -394,6 +410,10 @@ async def main():
         await pg.locator('.hit[data-ref="U6"]').first.click(force=True)
         await pg.wait_for_selector('#focus:not([hidden])')
         check('focus card fits a phone screen', await overflow(pg) <= 0 and '앞면' in await pg.inner_text('#focus'))
+        await pg.locator('#focus .net.more').click()
+        await pg.locator('#focus .net[data-net="+3V3"]').click()
+        await pg.wait_for_selector('#stage .viz .netpulse .np', state='attached')
+        check('net pulse note is in Korean and fits a phone screen', await pg.inner_text('#readout') == '연결 표시입니다. 전류의 방향이나 크기가 아닙니다' and await overflow(pg) <= 0)
         await pg.click('#explode')
         await pg.wait_for_selector('#exploded .explane')
         check('layer stack fits a phone screen', await overflow(pg) <= 0)

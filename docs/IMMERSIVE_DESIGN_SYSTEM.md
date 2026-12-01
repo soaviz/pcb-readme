@@ -76,7 +76,8 @@ smaller size and a taller line height, set in `:lang(ko)`.
 | Draw | 950 to 1500 ms, `cubic-bezier(.5, 0, .2, 1)` | Copper being drawn |
 | Fade | 350 to 700 ms | Pads, silkscreen, overlays, captions |
 | Camera | 700 to 900 ms in the viewer, 1600 ms in the exhibition, ease in-out | Moving the viewBox |
-| Reveal step | 4 to 40 ms per step, about 1 s in total | Net Pulse spreading outward |
+| Net Pulse speed | 30 mm of drawn track per second, linear | Light running along a net's tracks |
+| Reveal step | 4 to 40 ms per step, about 1 s in total | Net Pulse on a net without tracks |
 
 Three tiers, chosen by `PerformanceManager`: `full`, `low` (short fades, no per-track drawing, no idle
 motion) and `off` (reduced motion: end states only). All animation pauses while the tab is hidden.

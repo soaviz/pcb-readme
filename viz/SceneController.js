@@ -185,12 +185,14 @@ export function createScene(api) {
     if (!c) return;
     netName = name;
     for (const b of $$('#focus .net[data-net]')) b.setAttribute('aria-pressed', String(b.dataset.net === name));
-    if (!name) { drawSpot(c); $('#netInfo').textContent = t('fPick'); camera.flyTo(frame(c.box, 3.2), { duration: 700 }); return; }
+    if (!name) { drawSpot(c); $('#netInfo').textContent = t('fPick'); setReadout(''); camera.flyTo(frame(c.box, 3.2), { duration: 700 }); return; }
     const mod = await import('./net-pulse.js');
     if (netName !== name || focusComp !== c) return;
-    const wave = mod.drawNetPulse({ layer: vizLayer(), board: board(), net: name, from: c.ref, side: state.side, perf });
+    const wave = mod.drawNetPulse({ layer: vizLayer(), board: board(), net: name, from: c.ref, side: state.side, perf, motion });
     vizLayer().append(el('path', { class: 'ring', d: holeOf(c) }));
-    $('#netInfo').textContent = t('fNetInfo')(name, wave.counts);
+    const missed = wave.trace ? wave.trace.unreached.pads.length : 0;
+    $('#netInfo').textContent = t('fNetInfo')(name, wave.counts) + (missed ? ' ' + t('fNetMissed')(missed, c.ref) : '');
+    setReadout(t('npNote'));
     if (wave.box) {
       const b = wave.box, cb = c.box;
       const u = { x0: Math.min(b.x0, cb.x0), y0: Math.min(b.y0, cb.y0), x1: Math.max(b.x1, cb.x1), y1: Math.max(b.y1, cb.y1) };

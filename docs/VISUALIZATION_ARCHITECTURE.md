@@ -76,7 +76,7 @@ timestamp.
 |---|---|
 | Component position and box | footprint `at` and pad geometry |
 | Net membership | `net` of pads, segments, arcs, vias |
-| Net Pulse order | breadth-first walk over shared track end points, starting at the focused part's pads |
+| Net Pulse timing | distance along drawn tracks from the focused part's pads (`src/intelligence/net-trace.js`), divided by a fixed presentation speed of 30 mm/s; straight-line spread inside filled zones. A net without tracks uses a breadth-first walk over shared track end points |
 | Layer planes and totals | `layers` table and per-layer track tallies |
 | Exhibition stops | components sorted by pad count |
 | Identity card bars | SHA-256 of the file text |
