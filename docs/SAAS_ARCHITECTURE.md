@@ -28,7 +28,7 @@ Altium, EasyEDA and other design tools through files they document.
 | Part | Where | State |
 | --- | --- | --- |
 | Local engine | `src/` of this repository | Released parts on the live site; v0.3–0.5 on branches |
-| Control plane | `pcb-readme-cloud/supabase/migrations`, `src/api` | Built in development mode, 19 tests on Postgres 18 (PGlite). Not deployed |
+| Control plane | `pcb-readme-cloud/supabase/migrations`, `src/api` | Built in development mode, 20 tests on Postgres 18 (PGlite), including a JSON API for projects and revisions. Not deployed |
 | Compute workers | `pcb-readme-cloud/src/jobs` | Built: claim, isolated child process with time and heap limits, settle. Container hardening is a deployment task |
 | Billing and entitlements | `pcb-readme-cloud/src/billing`, migrations 0002 and 0004 | Built with a development provider that moves no money. No real provider chosen |
 | Integration | `src/adapters/` (core), `action.yml`, `src/mcp.js` | Registry and generic placement import built; hosted MCP not built |
@@ -51,7 +51,7 @@ publishes it privately.
 | Wording on screen | "Your files stay on your device." (Workspace → Connect) | "Save, collaborate, and automate in your private workspace." |
 | Cost to the user | 0, always | credits for metered jobs; local work costs 0 credits |
 
-## Data model (migrations 0001–0005)
+## Data model (migrations 0001–0006)
 
 Tenant: the **organization**. Every user gets a personal organization on first sign-in.
 

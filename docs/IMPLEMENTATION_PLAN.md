@@ -10,7 +10,7 @@ or deployed unless it says so.
 | --- | --- | --- |
 | 0 Repository audit | done | baseline npm test 85/85, e2e 159/159, studio 137/137 on Chromium and WebKit; backup branch `backup/pre-saas-2026-12-01` |
 | 1 Open core engineering | done | `feat/hardware-review`: multi-candidate compare, semantic diff, overlay, comparison schema, hashes and git revisions |
-| 2 Cloud MVP | built in development mode | `pcb-readme-cloud`: auth model, migrations, RLS, workspaces, projects, revisions, storage registry, local/cloud wording. Not deployed; Supabase Auth providers not configured |
+| 2 Cloud MVP | built in development mode | `pcb-readme-cloud`: auth model, migrations, RLS, workspaces, projects, revisions, storage registry, local/cloud wording, a development JSON API (consent, project, revision upload, comparison job, result). Not deployed; Supabase Auth providers and Storage not configured |
 | 3 Revenue infrastructure | built in development mode | plans from config, entitlements, development checkout, subscription lifecycle by events, credit ledger, usage page, pricing page (in the cloud package). No provider, no live billing |
 | 4 Cost-controlled compute | built in development mode | job queue, isolated worker, guards, budget thresholds, kill switch, cost model, first local measurement. Container hardening and host benchmarks not done |
 | 5 Hardware review | done for deterministic parts | `feat/hardware-context`: wiring, intent, preflight, imported DRC/ERC. AI explanation and AI review **not built** (no provider; kinds disabled) |
@@ -26,7 +26,8 @@ or deployed unless it says so.
 | `test/e2e.py` Chromium / WebKit | 159 / 159, 159 / 159 |
 | `test/e2e_studio.py` Chromium / WebKit | 137 / 137, 137 / 137 |
 | `test/e2e_workspace.py` Chromium / WebKit | 46 / 46, 46 / 46 |
-| `pcb-readme-cloud` `npm test` (Postgres 18 via PGlite) | 19 / 19 |
+| `pcb-readme-cloud` `npm test` (Postgres 18 via PGlite) | 20 / 20 |
+| GitHub CI on soaviz/pcb-readme#5–#8 | unit, browser (Chromium, WebKit) and Action checks pass |
 
 No original assertion was removed or weakened. WebKit runs use Playwright 1.64.1 (WebKit build 2370); 1.65.2's
 WebKit cannot click on this Mac.
@@ -84,6 +85,7 @@ DEV_ADMIN_EMAIL=you@example.test npm run dev      # development cloud pages, htt
 
 ## Next executable task
 
-Without the owner: publish the pricing statuses on the public site only after approval; meanwhile extend tests
-of the cloud package to an HTTP API for projects and revisions (create, upload with consent, list revisions,
-compare two revisions as a job), still in development mode.
+Done in development mode: the JSON API for projects and revisions (consent, upload, list, comparison job,
+result), with a second tenant refused at every step (`pcb-readme-cloud/test/api.test.js`). Next, needing a
+Supabase project: replace the in-memory development store with a private Storage bucket and signed URLs, then
+re-run the RLS and credit concurrency tests over real connections.
