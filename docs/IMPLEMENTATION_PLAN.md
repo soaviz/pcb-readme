@@ -42,8 +42,8 @@ DEV_ADMIN_EMAIL=you@example.test npm run dev      # development cloud pages, htt
 
 ## Deployment instructions (for later, with the owner's approval)
 
-1. Create the private repository from `~/pcb-readme-cloud` (`gh repo create … --private --source . --push`)
-   and pin the core to a release tag.
+1. Private repository `soaviz/pcb-readme-cloud` exists (created 1 December 2026). Pin the core to a release tag
+   once one exists.
 2. Create one Supabase project in the region nearest the users; apply `supabase/migrations/0001…0005` in order
    with the Supabase CLI; run the seed from `config/` (`seedSql()`); re-run the RLS and concurrency tests against
    it with real concurrent connections.
@@ -58,7 +58,8 @@ DEV_ADMIN_EMAIL=you@example.test npm run dev      # development cloud pages, htt
 
 ## Production readiness checklist
 
-- [ ] Owner approval for the private repository, Supabase project, Vercel project and their costs
+- [x] Private repository created with the owner's approval
+- [ ] Owner approval for the Supabase project, Vercel project and their costs
 - [ ] Migrations applied to a staging Supabase project; RLS and credit concurrency re-tested over real connections
 - [ ] Supabase Auth providers configured; account deletion tested end to end including storage erasure
 - [ ] Storage bucket private, signed URLs short-lived, erasure job scheduled
@@ -74,7 +75,6 @@ DEV_ADMIN_EMAIL=you@example.test npm run dev      # development cloud pages, htt
 
 | Blocker | Needed | Effect until then |
 | --- | --- | --- |
-| Private GitHub repository | owner approval to create `soaviz/pcb-readme-cloud` | package stays local at `~/pcb-readme-cloud` with no remote |
 | Supabase project, Vercel project | owner account and approval of cost | cloud mode runs only on the developer's machine |
 | Payment provider | merchant eligibility for a Korean business, terms, owner decision | development provider only; Developer plan "waiting for billing approval" |
 | AI provider and budget | provider choice, key, token budget | AI explanation and review job kinds disabled |

@@ -24,10 +24,10 @@
     },
     "private": {
       "path": "~/pcb-readme-cloud",
-      "remote": null,
+      "remote": "github.com/soaviz/pcb-readme-cloud (private)",
       "licence": "UNLICENSED",
       "branch": "main",
-      "pushed": false
+      "pushed": true
     }
   },
   "baseline": {
@@ -326,7 +326,6 @@
     "cloud_npm_test": "20/20"
   },
   "blockers": [
-    "Private GitHub repository needs owner approval",
     "Supabase and Vercel projects need owner accounts and cost approval",
     "Payment provider: eligibility for a Korean business, terms, owner decision",
     "AI provider and token budget",

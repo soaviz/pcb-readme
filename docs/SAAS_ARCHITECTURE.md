@@ -1,7 +1,7 @@
 # pcb-readme: open core and cloud architecture
 
 Status, 1 December 2026. **The open core is built and tested. The cloud control plane is built and tested in
-development mode only, in a separate private package that is not published and not deployed.** No account,
+development mode only, in a separate private repository that is not deployed.** No account,
 payment, storage bucket or AI call exists in production. The live site keeps working exactly as before:
 no login, no upload, no analytics.
 
@@ -17,7 +17,7 @@ Altium, EasyEDA and other design tools through files they document.
   files    │                  browser page and CLI, no network, no account                             │
            └───────────────────────────────────────────┬────────────────────────────────────────────────┘
                                                        │ versioned dependency (pinned tag)
-           ┌──────────────── private: pcb-readme-cloud (local repository today, no remote) ─────────────┐
+           ┌──────────────── private: github.com/soaviz/pcb-readme-cloud ───────────────────────────────┐
            │ 2 Control plane  Supabase Auth + Postgres (RLS) · organizations · projects · revisions      │
            │ 3 Compute        Postgres job queue · isolated workers running the local engine            │
            │ 4 Billing        plans · entitlements · credit ledger · billing adapter · webhooks         │
@@ -37,9 +37,8 @@ Altium, EasyEDA and other design tools through files they document.
 
 The core stays MIT and complete on its own: every free feature keeps working with no account and no network.
 Billing internals, server code and operational configuration live in `pcb-readme-cloud`, which depends on a
-pinned version of the core. A private GitHub repository is created only with the owner's approval, so the
-package lives at `~/pcb-readme-cloud` as a git repository with no remote; its README has the one command that
-publishes it privately.
+pinned version of the core. With the owner's approval it is a private GitHub repository,
+`soaviz/pcb-readme-cloud`, created on 1 December 2026; nothing from it is deployed.
 
 ## Local mode and cloud mode
 
