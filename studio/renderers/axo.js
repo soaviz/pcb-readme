@@ -74,6 +74,53 @@ export function attachOrbit(el, view, change, { zoom = true } = {}) {
   return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); el.removeEventListener('keydown', key); };
 }
 
+// Bitmap stand-ins for the planes while the view turns. A plane is thousands of vector paths, and changing its
+// transform makes the browser draw all of them again on every frame. Each plane is drawn once to a picture
+// here; while the scene has the class "moving" the picture is shown in its place, under the same transform.
+// When the view rests the vector drawing returns, so nothing is ever exported or inspected as a bitmap.
+// `planes` are the <g class="plane"> elements, `box` is [x0, y0, x1, y1] in board millimetres.
+export function planeProxies(svg, planes, { style = '', box, maxPx = 1500 } = {}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const [x0, y0, x1, y1] = box, w = x1 - x0, hgt = y1 - y0;
+  const k = maxPx / Math.max(w, hgt), W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(hgt * k));
+  const urls = [];
+  let dead = false;
+  const one = (g) => new Promise((done) => {
+    const inner = [...g.children].filter((c) => !c.classList.contains('hits') && !c.classList.contains('proxy')).map((c) => c.outerHTML).join('');
+    const text = `<svg xmlns="${NS}" viewBox="${x0} ${y0} ${w} ${hgt}" width="${W}" height="${H}">${style}<g class="${g.getAttribute('class')}">${inner}</g></svg>`;
+    const src = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+    const img = new Image();
+    const finish = (ok) => { URL.revokeObjectURL(src); done(ok); };
+    img.onerror = () => finish(false);
+    img.onload = () => {
+      if (dead) return finish(false);
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      c.getContext('2d').drawImage(img, 0, 0, W, H);
+      c.toBlob((blob) => {
+        if (dead || !blob) return finish(false);
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        const im = document.createElementNS(NS, 'image');
+        im.setAttribute('class', 'proxy'); im.setAttribute('x', x0); im.setAttribute('y', y0); im.setAttribute('width', w); im.setAttribute('height', hgt);
+        im.setAttribute('preserveAspectRatio', 'none'); im.setAttribute('href', url); im.setAttribute('aria-hidden', 'true');
+        // the browser must have decoded the picture before it replaces the drawing, or the first frame blinks
+        const pre = new Image();
+        pre.onload = pre.onerror = () => { if (!dead) g.insertBefore(im, g.querySelector(':scope > .hits')); finish(!dead); }; // under the click targets
+        pre.src = url;
+      }, 'image/png');
+    };
+    img.src = src;
+  });
+  const ready = (async () => {
+    let all = true;
+    for (const g of planes) { if (dead) return false; all = (await one(g)) && all; await new Promise((r) => setTimeout(r, 0)); }
+    if (!dead && all) { svg.classList.add('has-proxy'); svg.dataset.proxy = `${W}x${H}`; }
+    return all && !dead;
+  })();
+  return { ready, dispose() { dead = true; svg.classList.remove('has-proxy'); for (const u of urls) URL.revokeObjectURL(u); for (const g of planes) for (const im of [...g.querySelectorAll(':scope > .proxy')]) im.remove(); } };
+}
+
 // SVG text of the current picture to a PNG blob.
 export function svgToPng(svgText, width, height, scale = 2) {
   return new Promise((resolve, reject) => {

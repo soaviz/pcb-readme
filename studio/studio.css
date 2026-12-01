@@ -131,3 +131,11 @@
 .route-svg .rem path.recut, .route-svg[class] .add path.recut { stroke: #5fa88c; stroke-dasharray: none; opacity: .75; }
 .st-legend .lg-recut::before { background: #5fa88c; }
 .route-metrics table + table { margin-top: 1rem; }
+
+/* while a view turns, each plane is shown as one picture of itself (see planeProxies in renderers/axo.js) */
+.axo .plane > .proxy { display: none; pointer-events: none; }
+/* the click targets stay: a part can be picked the instant the view stops, or while it still turns */
+.axo.has-proxy.moving .plane > :not(.proxy):not(.hits) { display: none; }
+.axo.has-proxy.moving .plane > .proxy { display: inline; }
+.axo-stage { position: relative; }
+.axo-stage .blocks-canvas { position: absolute; pointer-events: none; }

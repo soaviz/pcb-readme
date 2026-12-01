@@ -1,6 +1,6 @@
 // Scene B, Circuit Anatomy. The copper layers of the board, pulled apart. Every plane is the viewer's own
 // drawing of that layer under an orthographic (affine) transform, so the geometry is exact and exports as SVG.
-import { createProjection, projectedBounds, splitBoardSvg, attachOrbit, displayHeight, svgToPng, escAttr, h, button } from '../renderers/axo.js';
+import { createProjection, projectedBounds, splitBoardSvg, attachOrbit, displayHeight, planeProxies, svgToPng, escAttr, h, button } from '../renderers/axo.js';
 
 const EXTRA = { F: ['F.Pads', 'TH', 'Vias', 'Holes', 'F.Silk'], B: ['B.Pads', 'B.Silk'] };
 const HOME = { az: -32, el: 52, scale: 1 };
@@ -56,11 +56,11 @@ export async function mount(root, ctx) {
 
   let tween = null;
   const stop = () => { if (tween) { tween.cancel(); tween = null; } };
-  const explodeTo = (target) => { stop(); const from = view.explode; tween = ctx.motion.tween({ duration: ctx.perf.tier === 'low' ? 300 : 800, update: (k) => { view.explode = from + (target - from) * k; apply(); } }); };
+  const explodeTo = (target) => { stop(); const from = view.explode; tween = ctx.motion.tween({ duration: ctx.perf.tier === 'low' ? 300 : 800, update: (k) => { view.explode = from + (target - from) * k; moving(); apply(); } }); };
   const setView = (v) => { stop(); Object.assign(view, v); apply(); };
 
   const range = h('input', { type: 'range', id: 'anatExplode', min: '0', max: '100', value: '0', 'aria-label': st('anatSep') });
-  range.addEventListener('input', () => { stop(); view.explode = Number(range.value) / 100; apply(); });
+  range.addEventListener('input', () => { stop(); view.explode = Number(range.value) / 100; moving(); apply(); });
 
   const legend = h('ol', { class: 'layer-legend' });
   layers.forEach((l) => {
@@ -68,7 +68,7 @@ export async function mount(root, ctx) {
     cb.addEventListener('change', () => { cb.checked ? hidden.delete(l.name) : hidden.add(l.name); apply(); });
     legend.append(h('li', {}, cb, h('button', { type: 'button', class: 'layer-btn', dataset: { layer: l.name }, onclick: () => store.select(l.id, 'anatomy') }, h('b', { text: l.name }), h('span', { text: st('layerFacts', l.type || st('copper'), ctx.num(l.segments), ctx.num(l.length), l.zones) }))));
   });
-  const exportSvg = () => { const c = svg.cloneNode(true); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); const r = svg.getBoundingClientRect(); c.setAttribute('width', Math.round(r.width)); c.setAttribute('height', Math.round(r.height)); for (const x of c.querySelectorAll('.hits')) x.remove(); return { text: c.outerHTML, w: r.width, h: r.height }; };
+  const exportSvg = () => { const c = svg.cloneNode(true); c.classList.remove('moving', 'has-proxy'); for (const im of c.querySelectorAll('.proxy')) im.remove(); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); const r = svg.getBoundingClientRect(); c.setAttribute('width', Math.round(r.width)); c.setAttribute('height', Math.round(r.height)); for (const x of c.querySelectorAll('.hits')) x.remove(); return { text: c.outerHTML, w: r.width, h: r.height }; };
   ctx.controls.append(
     h('div', { class: 'st-row' }, button(st('anatAssemble'), () => explodeTo(0), { id: 'anatAssemble' }), button(st('anatExplodeBtn'), () => explodeTo(1), { id: 'anatExplodeBtn' }), h('label', { class: 'st-range' }, h('span', { text: st('anatSep') }), range)),
     h('div', { class: 'st-row' }, button(st('viewIso'), () => setView({ ...HOME, flip: false }), { id: 'anatIso' }), button(st('viewTop'), () => setView({ az: 0, el: 90, flip: false }), { id: 'anatTop' }), button(st('viewBottom'), () => setView({ az: 0, el: 90, flip: true }), { id: 'anatBottom' }),
@@ -89,5 +89,8 @@ export async function mount(root, ctx) {
   const unsub = store.subscribe(paint);
   apply(); paint(store.getState());
   if (!ctx.perf.reduced) explodeTo(1);
-  return { resize: apply, pause: stop, dispose() { stop(); clearTimeout(calm); unsub(); detach(); } };
+  // Pictures of the planes for use while the view turns. Made after the first paint, one plane at a time.
+  let proxies = null;
+  const proxyTimer = setTimeout(() => { proxies = planeProxies(svg, [...planeEl.values()], { style: parts.style, box: [x0 - 2, y0 - 2, x1 + 2, y1 + 2] }); }, 60);
+  return { resize: apply, pause: stop, dispose() { stop(); clearTimeout(calm); clearTimeout(proxyTimer); if (proxies) proxies.dispose(); unsub(); detach(); } };
 }
