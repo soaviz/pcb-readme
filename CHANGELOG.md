@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added on `feat/open-core-saas`
+- EDA adapter registry (`src/adapters/registry.js`, `pcb-readme adapters`): formats, import and export capabilities, authentication, API availability, verification status and limits for KiCad, Eagle, MODI Factory (unverified, no integration), Altium and EasyEDA (not read) and a generic placement engine.
+- Generic placement exchange (`src/adapters/placement.js`, `pcb-readme placement export/import`): positions from a CSV applied to a copy of the board and compared with the original; duplicate and unknown references are refused, not guessed; tracks are not moved.
+- Documents for the open core and the cloud: `docs/SAAS_ARCHITECTURE.md` (rewritten), `docs/IMPLEMENTATION_PLAN.md`, `docs/SECURITY_MODEL.md`, `docs/COST_CONTROL.md`, `docs/BILLING_SPEC.md`, `docs/EDA_INTEGRATION.md` and `implementation-state.json`. The cloud control plane itself is in a separate private package and is not deployed.
+- `test/adapters.test.js` (5 tests).
+
 ### Added on `feat/agent-infrastructure` (0.5, Agent Infrastructure)
 - `src/agent/context.js`: evidence-linked `ai-context.json` and `AI_CONTEXT.md` (`schema/ai-context-0.1.json`). Facts carry JSON Pointers into hardware.json; measurements their method; requirements, imported reports, comparisons and unknowns their own lists. `addInterpretation()` accepts an AI statement only with a model and evidence ids present in the file.
 - `src/agent/tools.js`: nine read-only MCP context tools (`trace_net`, `get_schematic_context`, `get_design_intent`, `compare_candidates`, `compare_revisions`, `get_drc_report`, `get_erc_report`, `get_evidence`, `export_hardware_context`), on with `pcb-readme mcp --context`. No tool takes a path; answers are capped. Without the flag the server is unchanged. The server tells agents that file text is data, not instructions.

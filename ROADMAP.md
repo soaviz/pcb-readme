@@ -35,6 +35,11 @@ Vendor-neutral: KiCad and Eagle files today, other tools only through documented
 - Done on `feat/hardware-context`: 0.4 Hardware Context. Schematic wiring and its mapping to the board (checked on two real projects), passport 0.3 on request with migration, `design-intent.json` with a compiler, preflight checks, imported KiCad DRC and ERC reports. See [docs/HARDWARE_CONTEXT.md](docs/HARDWARE_CONTEXT.md). Next: buses, a real KiCad 8 and 10 project for the wiring check
 - Done on `feat/agent-infrastructure`: 0.5 Agent infrastructure. Evidence-linked `ai-context.json`, nine read-only MCP context tools, `pcb-readme ci` and an optional check step in the Action. See [docs/AGENT_INFRASTRUCTURE.md](docs/AGENT_INFRASTRUCTURE.md)
 
+## Open core and cloud
+
+- Done on `feat/open-core-saas`: EDA adapter registry and generic placement import. See [docs/EDA_INTEGRATION.md](docs/EDA_INTEGRATION.md)
+- Built in development mode, not deployed: a private cloud package with accounts, organizations, credits, a billing adapter and cost guards. Waiting for the owner's decisions listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md#blockers-cannot-be-done-without-the-owner-or-an-external-party). Local tools stay free
+
 ## Not planned
 
 - Design rule checks, simulation or electrical analysis. No studio scene will show current, voltage, heat or timing. Reports made by KiCad's own checks may be imported and shown as such
