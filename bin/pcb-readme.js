@@ -14,13 +14,17 @@ import { readSchematicNets, mapSchematicToBoard } from '../src/schematic-nets.js
 import { evaluateIntent, intentMarkdown, intentTemplate } from '../src/intent/intent.js';
 import { makeReview, reviewMarkdown } from '../src/review/review.js';
 import { readKicadReport } from '../src/review/reports.js';
+import { createContextTools } from '../src/agent/tools.js';
+import { buildContext, contextMarkdown } from '../src/agent/context.js';
 import { execFileSync } from 'node:child_process';
 
 const HELP = `pcb-readme <board.kicad_pcb | board.brd> [options]
 pcb-readme compare <a.kicad_pcb> <b.kicad_pcb>
 pcb-readme compare <board> <board> [more boards ...] [--json] [-o dir] [--baseline n] [--align file|bbox-min]
 pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
-pcb-readme mcp <hardware.json | board.kicad_pcb>
+pcb-readme mcp <hardware.json | board.kicad_pcb> [--context] [--candidate b.kicad_pcb] [--intent i.json] [--drc r.json] [--erc r.json]
+pcb-readme context <board> [--candidate b.kicad_pcb] [--intent i.json] [--drc r.json] [--erc r.json] [-o dir]
+pcb-readme ci <board> [--base <git revision>] [--intent i.json] [--drc r.json] [--summary file] [-o dir]
 pcb-readme galaxy <board> <board> [more boards ...] [-o dir]
 pcb-readme intent <board> <design-intent.json> [--json] [-o dir]
 pcb-readme intent <board> --template
@@ -52,6 +56,13 @@ Options
   --drc <file>        preflight: a DRC report written by KiCad as JSON (kicad-cli pcb drc --format json)
   --erc <file>        preflight: an ERC report written by KiCad as JSON (kicad-cli sch erc --format json)
   --template          intent: print a starting design-intent.json for the board
+  --context           mcp: add the read-only context tools (trace_net, get_schematic_context, get_design_intent,
+                      compare_candidates, compare_revisions, get_drc_report, get_erc_report, get_evidence,
+                      export_hardware_context). On by itself when --candidate, --intent, --drc or --erc is given
+  --candidate <file>  mcp, context: another board to compare with (repeat for more)
+  --intent <file>     mcp, context, ci: a design-intent.json to check
+  --base <revision>   ci: compare the board with its version at this git revision
+  --summary <file>    ci: append the Markdown summary to this file (the Action passes $GITHUB_STEP_SUMMARY)
   -h, --help          show this help
 
 Board files: KiCad .kicad_pcb, and Eagle .brd in XML form (Eagle 6 and later).
@@ -106,6 +117,11 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--drc') (opt.drc || (opt.drc = [])).push(argv[++i]);
   else if (a === '--erc') (opt.erc || (opt.erc = [])).push(argv[++i]);
   else if (a === '--template') opt.template = true;
+  else if (a === '--context') opt.context = true;
+  else if (a === '--candidate') (opt.candidate || (opt.candidate = [])).push(argv[++i]);
+  else if (a === '--intent') opt.intent = argv[++i];
+  else if (a === '--base') opt.base = argv[++i];
+  else if (a === '--summary') opt.summary = argv[++i];
   else files.push(a);
 }
 const read = (p, title) => loadBoard(readFileSync(p, 'utf8'), { filename: basename(p), title });
@@ -178,6 +194,56 @@ const writeOut = (names) => { const dir = resolve(opt.out); mkdirSync(dir, { rec
 const checkTime = () => { if (opt.generatedAt && Number.isNaN(Date.parse(opt.generatedAt))) throw new Error(`--generated-at needs an ISO 8601 time, got "${opt.generatedAt}"`); return opt.generatedAt; };
 const outGivenAny = argv.includes('-o') || argv.includes('--out');
 
+// Everything the context tools and the context export may read: only files named on the command line.
+function gatherContext(p) {
+  const text = readFileSync(p, 'utf8');
+  if (/^\s*\{/.test(text)) return { passport: JSON.parse(text) };
+  const board = loadBoard(text, { filename: basename(p) });
+  const sch = schematicFor(p);
+  const source = boardSource(p, text);
+  const wiringMapping = sch.wiring ? mapSchematicToBoard(sch.wiring, board) : null;
+  const passport = makePassport(board, { ...sch, wiringMapping: wiringMapping || undefined, passportVersion: sch.wiring ? '0.3' : '0.2', source: { kind: 'local', ...source } });
+  const reports = [...(opt.drc || []), ...(opt.erc || [])].map((f) => readKicadReport(readFileSync(f, 'utf8'), { file: basename(f) }));
+  const review = makeReview(board, { source, schematic: sch.schematic || null, wiring: sch.wiring || null, reports });
+  let intentReport = null;
+  if (opt.intent) { const it = readFileSync(opt.intent, 'utf8'); intentReport = evaluateIntent(JSON.parse(it), board, { schematic: sch.schematic || null, source, intentText: it }); }
+  const comparison = opt.candidate && opt.candidate.length ? compareCandidates([{ board, source: candidateSource(text, { file: basename(p), label: basename(p) }), label: basename(p) }, ...opt.candidate.map((f) => { const c = readRevision(f); return { board: loadBoard(c.text, { filename: c.name }), source: candidateSource(c.text, { file: c.name, label: c.label, git: c.git }), label: c.label }; })]) : null;
+  return { passport, board, schematic: sch.schematic || null, wiring: sch.wiring || null, wiringMapping, reports, review, intentReport, intentFile: opt.intent ? basename(opt.intent) : null, comparison };
+}
+
+// What the GitHub Action runs: the comparison with a base revision, the intent check and the review, as one
+// Markdown summary. Exit code 2 when a requirement fails, so a workflow can stop on it.
+async function runCi(p) {
+  const text = readFileSync(p, 'utf8');
+  const board = loadBoard(text, { filename: basename(p) });
+  const source = boardSource(p, text);
+  const sch = schematicFor(p);
+  const parts = [`# pcb-readme check: ${basename(p)}`, '', `SHA-256 \`${source.sha256}\`. Deterministic checks of the design files. Not a design rule check.`, ''];
+  const out = [];
+  let failed = 0;
+  if (opt.base) {
+    const before = readRevision(`${p}@${opt.base}`);
+    const doc = compareCandidates([{ board: loadBoard(before.text, { filename: before.name }), source: candidateSource(before.text, { file: before.name, label: before.label, git: before.git }), label: before.label }, { board, source: candidateSource(text, { file: basename(p), label: basename(p) }), label: basename(p) }], { now: checkTime() });
+    parts.push(comparisonMarkdown(doc).replace(/^# /, '## '), '');
+    out.push(['comparison.json', comparisonJson(doc)], ['COMPARISON.md', comparisonMarkdown(doc)]);
+  }
+  if (opt.intent) {
+    const it = readFileSync(opt.intent, 'utf8');
+    const rep = evaluateIntent(JSON.parse(it), board, { schematic: sch.schematic || null, source, now: checkTime(), intentText: it });
+    failed = rep.counts.fail;
+    parts.push(intentMarkdown(rep).replace(/^# /, '## '), '');
+    out.push(['intent-report.json', JSON.stringify(rep, null, 2) + '\n'], ['INTENT_REPORT.md', intentMarkdown(rep)]);
+  }
+  const reports = [...(opt.drc || []), ...(opt.erc || [])].map((f) => readKicadReport(readFileSync(f, 'utf8'), { file: basename(f) }));
+  const rv = makeReview(board, { source, schematic: sch.schematic || null, wiring: sch.wiring || null, reports, now: checkTime() });
+  parts.push(reviewMarkdown(rv).replace(/^# /, '## '));
+  out.push(['review.json', JSON.stringify(rv, null, 2) + '\n'], ['REVIEW.md', reviewMarkdown(rv)]);
+  const md = parts.join('\n');
+  if (opt.summary) writeFileSync(opt.summary, md + '\n', { flag: 'a' });
+  if (outGivenAny) { const dir = writeOut(out); console.log(`Wrote ${out.map((x) => x[0]).join(', ')} to ${dir}`); } else if (!opt.summary) process.stdout.write(md + '\n');
+  if (failed) { console.error(`pcb-readme: ${failed} requirement(s) of the design intent failed`); process.exitCode = 2; }
+}
+
 try {
   if (files[0] === 'intent') {
     if (!files[1]) throw new Error('intent needs a board file, then a design-intent.json (or --template)');
@@ -228,7 +294,19 @@ try {
     console.log(JSON.stringify(createQuery(passportOf(files[1])).call(files[2], args), null, 2));
   } else if (files[0] === 'mcp') {
     if (files.length !== 2) throw new Error('mcp needs one file: hardware.json or a board file');
-    await serveMcp(passportOf(files[1]));
+    const extra = opt.context || opt.candidate || opt.intent || opt.drc || opt.erc;
+    if (!extra) await serveMcp(passportOf(files[1]));
+    else { const k = gatherContext(files[1]); await serveMcp(k.passport, { toolset: createContextTools(k) }); }
+  } else if (files[0] === 'context') {
+    if (files.length !== 2) throw new Error('context needs one board file');
+    const k = gatherContext(files[1]);
+    if (!k.board) throw new Error('context needs a board file (.kicad_pcb or .brd), not hardware.json');
+    const ctx = buildContext({ passport: k.passport, board: k.board, intentReport: k.intentReport, intentFile: k.intentFile, review: k.review, comparison: k.comparison ? JSON.parse(comparisonJson(k.comparison)) : null, now: checkTime() });
+    if (outGivenAny) { const dir = writeOut([['ai-context.json', JSON.stringify(ctx, null, 2) + '\n'], ['AI_CONTEXT.md', contextMarkdown(ctx)]]); console.log(`${ctx.facts.length} facts, ${ctx.measured.length} measured, ${ctx.requirements.length} requirements, ${ctx.imported.length} imported reports, ${ctx.unknowns.length} unknowns. Wrote ai-context.json and AI_CONTEXT.md to ${dir}`); }
+    else process.stdout.write(opt.json ? JSON.stringify(ctx, null, 2) + '\n' : contextMarkdown(ctx));
+  } else if (files[0] === 'ci') {
+    if (files.length !== 2) throw new Error('ci needs one board file');
+    await runCi(files[1]);
   } else if (files[0] === 'compare') {
     const list = files.slice(1);
     const outGiven = argv.includes('-o') || argv.includes('--out');

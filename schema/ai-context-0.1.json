@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soaviz.github.io/pcb-readme/schema/ai-context-0.1.json",
+  "title": "AI Context 0.1",
+  "description": "Evidence-linked hardware context for AI agents. Every statement has a class and evidence. AI interpretations must cite evidence ids; pcb-readme writes none.",
+  "type": "object",
+  "required": [
+    "context_version",
+    "generated",
+    "sources",
+    "classes",
+    "rules",
+    "facts",
+    "measured",
+    "requirements",
+    "imported",
+    "comparisons",
+    "unknowns",
+    "interpretations"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "context_version": {
+      "const": "0.1"
+    },
+    "generated": {
+      "type": "object",
+      "required": [
+        "tool",
+        "tool_version",
+        "at",
+        "method"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "sha256"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "object",
+      "required": [
+        "extracted",
+        "measured",
+        "estimate",
+        "requirement",
+        "imported",
+        "unknown",
+        "interpretation"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "statement",
+          "value",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[FMRICUA]\\d+$"
+          },
+          "class": {
+            "const": "extracted"
+          },
+          "evidence": {
+            "type": "object",
+            "required": [
+              "source",
+              "pointer"
+            ]
+          }
+        }
+      }
+    },
+    "measured": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "statement",
+          "method",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[FMRICUA]\\d+$"
+          },
+          "class": {
+            "enum": [
+              "measured",
+              "estimate"
+            ]
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "requirement",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[FMRICUA]\\d+$"
+          },
+          "class": {
+            "const": "requirement"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown",
+              "not_applicable"
+            ]
+          }
+        }
+      }
+    },
+    "imported": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[FMRICUA]\\d+$"
+          },
+          "class": {
+            "const": "imported"
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[FMRICUA]\\d+$"
+          },
+          "class": {
+            "enum": [
+              "extracted",
+              "measured",
+              "estimate",
+              "requirement",
+              "imported",
+              "unknown",
+              "interpretation"
+            ]
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[FMRICUA]\\d+$"
+          },
+          "class": {
+            "const": "unknown"
+          }
+        }
+      }
+    },
+    "interpretations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "text",
+          "generated_by",
+          "model",
+          "evidence"
+        ],
+        "properties": {
+          "class": {
+            "const": "interpretation"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

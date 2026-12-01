@@ -23,10 +23,31 @@ inputs:
   commit-message:
     description: Message for that commit.
     default: Update hardware passport
+  check:
+    description: 'Set to "true" to also run pcb-readme ci: preflight checks, and the comparison and intent check below when given. The result goes to the job summary and to RUNNER_TEMP/pcb-readme-check, never into the committed folder.'
+    default: 'false'
+  compare-base:
+    description: 'Git revision to compare the board with, for example the base of a pull request (github.event.pull_request.base.sha). Needs actions/checkout with fetch-depth: 0.'
+    default: ''
+  intent:
+    description: Path to a design-intent.json to check the board against.
+    default: ''
+  drc-report:
+    description: Path to a DRC report written by kicad-cli as JSON, to include as written. pcb-readme does not run a DRC.
+    default: ''
+  erc-report:
+    description: Path to an ERC report written by kicad-cli as JSON, to include as written.
+    default: ''
+  fail-on-intent:
+    description: 'Set to "true" to fail the step when a design-intent requirement fails.'
+    default: 'false'
 outputs:
   changed:
     description: '"true" when the generated files differ from what is committed.'
     value: ${{ steps.generate.outputs.changed }}
+  intent-failures:
+    description: 'Number of failed design-intent requirements when check is "true" and intent is given, else empty.'
+    value: ${{ steps.check.outputs.intent-failures }}
 runs:
   using: composite
   steps:
@@ -51,6 +72,32 @@ runs:
         if [ -n "$PCB_LICENSE" ]; then args+=(--license "$PCB_LICENSE"); fi
         node "$GITHUB_ACTION_PATH/bin/pcb-readme.js" "${args[@]}"
         if [ -n "$(git status --porcelain -- "$PCB_OUT")" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+    - id: check
+      if: inputs.check == 'true'
+      shell: bash
+      env:
+        PCB_BOARD: ${{ inputs.board }}
+        PCB_OUT: ${{ inputs.out }}
+        PCB_BASE: ${{ inputs.compare-base }}
+        PCB_INTENT: ${{ inputs.intent }}
+        PCB_DRC: ${{ inputs.drc-report }}
+        PCB_ERC: ${{ inputs.erc-report }}
+        PCB_FAIL: ${{ inputs.fail-on-intent }}
+      run: |
+        set -uo pipefail
+        args=(ci "$PCB_BOARD" -o "$RUNNER_TEMP/pcb-readme-check" --summary "$GITHUB_STEP_SUMMARY")
+        if [ -n "$PCB_BASE" ]; then args+=(--base "$PCB_BASE"); fi
+        if [ -n "$PCB_INTENT" ]; then args+=(--intent "$PCB_INTENT"); fi
+        if [ -n "$PCB_DRC" ]; then args+=(--drc "$PCB_DRC"); fi
+        if [ -n "$PCB_ERC" ]; then args+=(--erc "$PCB_ERC"); fi
+        node "$GITHUB_ACTION_PATH/bin/pcb-readme.js" "${args[@]}"
+        code=$?
+        fails=""
+        if [ -f "$RUNNER_TEMP/pcb-readme-check/intent-report.json" ]; then fails=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).counts.fail)' "$RUNNER_TEMP/pcb-readme-check/intent-report.json"); fi
+        echo "intent-failures=$fails" >> "$GITHUB_OUTPUT"
+        if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then exit "$code"; fi
+        if [ "$code" -eq 2 ] && [ "$PCB_FAIL" = "true" ]; then exit 1; fi
+        exit 0
     - if: inputs.commit == 'true' && steps.generate.outputs.changed == 'true'
       shell: bash
       env:
