@@ -8,7 +8,7 @@ pcb-readme is an open source hardware context compiler. It reads a KiCad board f
 
 | | |
 | --- | --- |
-| Live product | <https://soaviz.github.io/pcb-readme/> |
+| Live product | <https://pcb-readme.vercel.app/> |
 | Repository | <https://github.com/soaviz/pcb-readme> (MIT) |
 | Current version | 0.2.0 |
 | My role | Product definition, scope, verification criteria, release. Code was written with AI coding tools, and the README says so. |

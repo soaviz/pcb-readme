@@ -4,7 +4,7 @@
 
 모든 값은 보드 파일에서 추출합니다. AI 모델을 쓰지 않고, 추론하지 않으며, 파일을 어디에도 업로드하지 않습니다.
 
-**[라이브 데모 열기 →](https://soaviz.github.io/pcb-readme/?sample=pico-ice&lang=ko)**
+**[라이브 데모 열기 →](https://pcb-readme.vercel.app/?sample=pico-ice&lang=ko)**
 
 ## 지금 작동하는 것
 
@@ -50,7 +50,7 @@
 
 ## 사용법
 
-1. <https://soaviz.github.io/pcb-readme/> 를 엽니다.
+1. <https://pcb-readme.vercel.app/> 를 엽니다.
 2. `.kicad_pcb` 파일을 놓거나 GitHub 주소를 붙여 넣습니다. 파일이 없으면 화면 아래 체험용 보드 6개 중 하나를 누릅니다.
 3. 패스포트 파일과 카드를 받거나 zip으로 한 번에 받습니다.
 

@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ## [Unreleased]
 
 ### Added on `feat/open-core-saas`
+- The live site's address is now https://pcb-readme.vercel.app/ in the README files, `package.json`, the social preview image and the example output. Schema identifiers keep their `soaviz.github.io` URLs, since every passport already written names them.
 - EDA adapter registry (`src/adapters/registry.js`, `pcb-readme adapters`): formats, import and export capabilities, authentication, API availability, verification status and limits for KiCad, Eagle, MODI Factory (unverified, no integration), Altium and EasyEDA (not read) and a generic placement engine.
 - Generic placement exchange (`src/adapters/placement.js`, `pcb-readme placement export/import`): positions from a CSV applied to a copy of the board and compared with the original; duplicate and unknown references are refused, not guessed; tracks are not moved.
 - Documents for the open core and the cloud: `docs/SAAS_ARCHITECTURE.md` (rewritten), `docs/IMPLEMENTATION_PLAN.md`, `docs/SECURITY_MODEL.md`, `docs/COST_CONTROL.md`, `docs/BILLING_SPEC.md`, `docs/EDA_INTEGRATION.md` and `implementation-state.json`. The cloud control plane itself is in a separate private package and is not deployed.

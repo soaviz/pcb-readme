@@ -4,11 +4,11 @@
 
 Every value is extracted from the board file. No AI model is used, nothing is inferred, and nothing is uploaded.
 
-**[Open the live demo →](https://soaviz.github.io/pcb-readme/?sample=pico-ice)**
+**[Open the live demo →](https://pcb-readme.vercel.app/?sample=pico-ice)**
 
 [![test](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml/badge.svg)](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1f8a63)](LICENSE) [![version 0.2.0](https://img.shields.io/badge/version-0.2.0-e2bd62)](CHANGELOG.md)
 
-[![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
+[![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://pcb-readme.vercel.app/?sample=pico-ice)
 
 ## Studio preview
 
@@ -93,14 +93,14 @@ None of this exists yet. It is listed so nobody assumes it does.
 
 ### In the browser
 
-1. Open <https://soaviz.github.io/pcb-readme/>.
+1. Open <https://pcb-readme.vercel.app/>.
 2. Drop a `.kicad_pcb` file, or paste a GitHub URL (a repository, or a link to the board file). No board at hand? Tap one of the six open hardware boards at the bottom of the page.
 3. Download the passport files, the cards, or everything as a zip.
 
 A board that lives on GitHub gets a shareable page with no setup:
 
 ```
-https://soaviz.github.io/pcb-readme/?src=https://github.com/OWNER/REPO/blob/main/path/to/board.kicad_pcb
+https://pcb-readme.vercel.app/?src=https://github.com/OWNER/REPO/blob/main/path/to/board.kicad_pcb
 ```
 
 ### On the command line
