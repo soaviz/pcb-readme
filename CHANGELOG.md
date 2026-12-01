@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added on `feat/hardware-context` (0.4, Hardware Context)
+- `src/schematic-nets.js`: schematic wiring of KiCad 6+ projects as nets (pins placed from embedded symbol definitions with rotation and mirror, wires, junctions, local, global and hierarchical labels, power symbols, hidden power input pins, sheet instances), and `mapSchematicToBoard` (same, split, merged, differs, not on board). Checked on HackRF One (379 of 379 nets) and pico-ice Rev3 (97 of 97). Buses are not read.
+- Passport 0.3 (`schema/hardware-passport-0.3.json`) with `schematic.wiring`, written only with `--passport-version 0.3`. 0.2 stays the default. `migratePassport()` upgrades 0.1 and 0.2 files and records that it did.
+- Design Intent Compiler (`src/intent/intent.js`, `schema/design-intent-0.1.json`, `schema/intent-report-0.1.json`): 17 requirement kinds and component constraints, validated before evaluation, each result pass, fail, unknown or not applicable with classed evidence. `pcb-readme intent`, exit code 2 on a failure, `--template`.
+- Preflight (`src/review/preflight.js`): twelve file-hygiene checks. Not a design rule check.
+- Import of KiCad DRC and ERC JSON reports (`src/review/reports.js`), checked against KiCad's published structure and linked to the board by uuid; `review.json` (`schema/review-0.1.json`) and `REVIEW.md`. `pcb-readme preflight --drc --erc`.
+- The parser records every zone definition, filled or not (`board.zoneDefs`).
+- Workspace sections Intent and Review. New modules are exported from `src/index.js`.
+- Fixtures `wired-*.kicad_sch`, `wired-board.kicad_pcb`, `wired-drc.json`, `wired-erc.json`, `wired-intent.json`; `test/context.test.js` (12 tests); 14 more browser checks.
+
 ### Added on `feat/hardware-review` (0.3, Hardware Review)
 - `src/review/compare.js`: comparison of two or more candidate boards. A table of figures, each classed extracted, measured or estimate with its method. Routed track length is measured from drawn copper; a per-net Euclidean minimum spanning tree of pad centres is reported separately as a placement estimate, also for the nets that have no copper yet. Nets joined by drawn copper are counted with Net Trace started from one pad.
 - Component-level diff (reference, value, footprint, movement, rotation, side, pad nets) and net-level diff (pads joined and left as `REF.pad`, new and gone nets, same pads under another name), on top of the existing component pairing and track, via and zone comparison.
