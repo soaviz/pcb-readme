@@ -272,13 +272,22 @@ export function loadBoard(text, meta = {}) {
     generator: (kid(root, 'generator') || [])[1] || '',
     copper: [], footprints: [], segs: [], arcs: [], vias: [], g: [], texts: [], zones: [], nets: new Set(),
   };
+  // Board-level text variables: (property "NAME" "value") at the top level. A title block may refer to them as ${NAME}.
+  b.properties = [];
+  for (const c of root) if (Array.isArray(c) && c[0] === 'property' && typeof c[1] === 'string') b.properties.push({ name: c[1], value: String(c[2] ?? '') });
+  const vars = new Map(b.properties.map((p) => [p.name.toUpperCase(), p.value]));
+  // Only variables the file itself defines are filled in. Anything else stays as written.
+  const fill = (v) => String(v ?? '').replace(/\$\{([^}]+)\}/g, (m, k) => (vars.has(k.toUpperCase()) ? vars.get(k.toUpperCase()) : m));
+  b.comments = [];
   const tb = kid(root, 'title_block');
   if (tb) {
     const t = kid(tb, 'title');
-    if (t && t[1] && !b.title && !t[1].includes('${')) b.title = t[1];
-    b.rev = (kid(tb, 'rev') || [])[1] || '';
-    b.company = (kid(tb, 'company') || [])[1] || '';
-    b.date = (kid(tb, 'date') || [])[1] || '';
+    const title = t && t[1] ? fill(t[1]) : '';
+    if (title && !b.title && !title.includes('${')) b.title = title;
+    b.rev = fill((kid(tb, 'rev') || [])[1] || '');
+    b.company = fill((kid(tb, 'company') || [])[1] || '');
+    b.date = fill((kid(tb, 'date') || [])[1] || '');
+    for (const c of tb) if (Array.isArray(c) && c[0] === 'comment' && c[2] != null && String(c[2]) !== '') b.comments.push({ n: Number(c[1]), raw: String(c[2]), text: fill(c[2]) });
   }
   const lay = kid(root, 'layers');
   b.layerInfo = [];
@@ -633,6 +642,18 @@ export function renderSVG(b, o = {}) {
 }
 
 /* ---------- text outputs ---------- */
+// A licence the designer wrote into the board file. Looks in two places only: a board text variable named
+// LICENSE or LICENCE, and a title block comment that says "licence" or names a well-known open hardware or
+// software licence. The text is returned as written. Nothing is normalised and no licence is guessed.
+const LICENCE_WORD = /\blicen[sc]e[ds]?\b/i;
+const LICENCE_NAME = /\b(CERN[- ]?OHL|CC[- ]BY|CC0|Creative Commons|TAPR|Solderpad|Apache[- ]2|GPL|MIT License|MIT Licence|BSD[- ]\d|MPL[- ]2|Unlicense|Public Domain)\b/i;
+export function licenseInFile(b) {
+  const prop = (b.properties || []).find((p) => /^licen[sc]e$/i.test(p.name) && p.value.trim());
+  if (prop) return { text: prop.value.trim(), field: `board text variable "${prop.name}"` };
+  const c = (b.comments || []).find((x) => !x.text.includes('${') && (LICENCE_WORD.test(x.text) || LICENCE_NAME.test(x.text)));
+  return c ? { text: c.text.trim(), field: `title block comment ${c.n}` } : null;
+}
+
 export function summary(b, lang = 'en') {
   const s = b.stats;
   if (lang === 'ko') return `${s.layers}층, ${s.width} × ${s.height} mm 보드. 부품 ${s.components}개, 넷 ${s.nets}개, 비아 ${s.vias}개, 배선 길이 ${s.trackLength.toLocaleString('en-US')} mm.`;

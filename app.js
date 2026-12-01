@@ -1,7 +1,7 @@
 import { createScene } from './viz/SceneController.js';
 import { initHero } from './viz/hero.js';
 import { createStudio } from './studio/bootstrap.js';
-import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
+import { loadBoard, licenseInFile, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -361,6 +361,9 @@ async function show(text, meta) {
   state.sample = meta.sample || null;
   state.link = meta.link || '';
   state.source = { ...meta.source, bytes: new Blob([text]).size, sha256: null };
+  // A licence the designer wrote in the board file is shown when nobody else declared one. The passport says where it came from.
+  const inFile = licenseInFile(board);
+  if (!state.source.license && inFile) state.source.license = { name: inFile.text, statedBy: `designer in the board file (${inFile.field})` };
   state.consent = { publicListing: false, aiTraining: false };
   state.titleEdited = false;
   $('#cPublic').checked = false; $('#cTrain').checked = false;

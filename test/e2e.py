@@ -240,6 +240,15 @@ async def main():
         await pg.wait_for_selector('#stage svg')
         check('a file can be uploaded while the entrance animation is still running', 'Local file' in await pg.inner_text('#source') and await pg.locator('.stat').count() == 9)
         await pg.click('#back')
+        # a licence the designer wrote in the board file is shown and exported with its origin
+        await pg.set_input_files('#file', {'name': 'lic.kicad_pcb', 'mimeType': 'text/plain', 'buffer': (ROOT / 'test/fixtures/licence-vars.kicad_pcb').read_bytes()})
+        await pg.wait_for_selector('#stage svg')
+        lic_json = json.loads((await grab(pg, '[data-export="hardware.json"]'))[1])
+        check('a licence written in the board file is shown and exported with where it was read',
+              'Licensed under the CERN-OHL-P v2' in await pg.inner_text('#source') and await pg.input_value('#title') == 'Variable Board'
+              and lic_json['source']['license']['stated_by'] == 'designer in the board file (board text variable "LICENSE")' and lic_json['source']['license_in_file']['text'] == 'Licensed under the CERN-OHL-P v2',
+              json.dumps(lic_json['source'].get('license')))
+        await pg.click('#back')
         await pg.wait_for_selector('#heroBoard.awake svg .trk', state='attached')
         check('hero draws the real geometry of the bundled board', await pg.locator('#heroBoard svg .trk').count() > 10 and await pg.locator('#heroBoard svg .pad').count() > 300)
         check('hero credits the board, its authors and its licence', 'pico-ice' in await pg.inner_text('#heroPlate') and 'MIT' in await pg.inner_text('#heroPlate'))

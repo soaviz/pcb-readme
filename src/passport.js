@@ -2,7 +2,7 @@
 // its human-readable twin (HARDWARE.md) and the rules an AI agent must follow (AGENTS.md).
 // Every value comes from the board file or from what the exporter typed. Nothing is inferred.
 
-import { VERSION } from './core.js';
+import { VERSION, licenseInFile } from './core.js';
 
 export const PASSPORT_VERSION = '0.1';
 export const SCHEMA_URL = 'https://soaviz.github.io/pcb-readme/schema/hardware-passport-0.1.json';
@@ -39,7 +39,10 @@ export const AGENT_RULES = [
 export function makePassport(board, meta = {}) {
   const s = board.stats;
   const src = meta.source || {};
-  const lic = src.license || null;
+  // A licence written in the board file is always reported. It becomes the stated licence only when nobody
+  // declared one to the tool, and it says where it was read from.
+  const inFile = licenseInFile(board);
+  const lic = src.license || (inFile ? { name: inFile.text, statedBy: `designer in the board file (${inFile.field})` } : null);
 
   const layers = board.layerInfo.map((l) => {
     const t = board.perLayer.get(l.name) || { segments: 0, length: 0 };
@@ -89,6 +92,7 @@ export function makePassport(board, meta = {}) {
       repository: src.repository || null, ref: src.ref || null,
       license: lic ? { name: lic.name, url: lic.url || null, stated_by: lic.statedBy || 'repository' } : null,
       license_note: lic ? null : 'No licence was declared to this tool. Check with the owner before reuse.',
+      license_in_file: inFile,
       sha256: src.sha256 || null, bytes: src.bytes ?? null,
       kicad_format_version: board.version || null, kicad_generator: board.generator || null,
     },
