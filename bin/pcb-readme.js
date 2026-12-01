@@ -8,9 +8,13 @@ import { createQuery, QUERY_TOOLS } from '../src/query.js';
 import { loadSchematic, buildSchematic } from '../src/schematic.js';
 import { serveMcp } from '../src/mcp.js';
 import { boardSignature, buildGalaxy, galaxySvg, galaxyMarkdown } from '../src/intelligence/galaxy.js';
+import { compareCandidates, comparisonJson, comparisonMarkdown, candidateSource } from '../src/review/compare.js';
+import { overlayFor } from '../src/review/overlay.js';
+import { execFileSync } from 'node:child_process';
 
 const HELP = `pcb-readme <board.kicad_pcb | board.brd> [options]
 pcb-readme compare <a.kicad_pcb> <b.kicad_pcb>
+pcb-readme compare <board> <board> [more boards ...] [--json] [-o dir] [--baseline n] [--align file|bbox-min]
 pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
 pcb-readme mcp <hardware.json | board.kicad_pcb>
 pcb-readme galaxy <board> <board> [more boards ...] [-o dir]
@@ -32,9 +36,19 @@ Options
   --stable            keep the timestamp of an existing hardware.json when the board file is unchanged,
                       so that regenerating makes no diff (used by the GitHub Action)
   --generated-at <t>  ISO 8601 time to record instead of now
+  --baseline <n>      compare: which board the others are compared with, counted from 1 (default: 1)
+  --align <mode>      compare: file (default) compares coordinates as written; bbox-min puts the corners of
+                      the two bounding boxes on top of each other
+  --nets              compare: add per-net figures for every candidate to comparison.json
+  --no-connectivity   compare: skip the check of which nets the drawn copper joins (faster on large boards)
   -h, --help          show this help
 
 Board files: KiCad .kicad_pcb, and Eagle .brd in XML form (Eagle 6 and later).
+
+"compare" with two boards and no other option prints the short table it always printed. With three or more
+boards, --json or -o it writes a hardware review: comparison.json, COMPARISON.md and one overlay SVG per
+candidate. A board may be named path@revision to read it from git (for example board.kicad_pcb@v1.0);
+the commit is recorded with the file's SHA-256.
 
 Questions for "query" (answers are JSON read from the passport, nothing is inferred)
 ${QUERY_TOOLS.map((t) => `  ${t.name.padEnd(21)}${t.description.split('. ')[0]}`).join('\n')}
@@ -66,6 +80,10 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--source-url') opt.sourceUrl = argv[++i];
   else if (a === '--license') opt.license = argv[++i];
   else if (a === '--card') opt.card = argv[++i];
+  else if (a === '--baseline') opt.baseline = argv[++i];
+  else if (a === '--align') opt.align = argv[++i];
+  else if (a === '--nets') opt.nets = true;
+  else if (a === '--no-connectivity') opt.noConnectivity = true;
   else files.push(a);
 }
 const read = (p, title) => loadBoard(readFileSync(p, 'utf8'), { filename: basename(p), title });
@@ -101,6 +119,36 @@ const passportOf = (p) => {
   return makePassport(loadBoard(text, { filename: basename(p) }), { ...schematicFor(p), source: { kind: 'local', file: basename(p), sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) } });
 };
 
+// A board for comparison: a file on disk, or path@revision read with git. What git said is recorded.
+const git = (cwd, args) => { try { return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); } catch { return null; } };
+function readRevision(arg) {
+  if (existsSync(arg)) {
+    const abs = resolve(arg), dir = dirname(abs);
+    const top = (git(dir, ['rev-parse', '--show-toplevel']) || '').trim();
+    let info = null;
+    if (top) {
+      const rel = abs.slice(top.length + 1);
+      const last = (git(dir, ['log', '-1', '--format=%H %cI', '--', abs]) || '').trim().split(' ');
+      const dirty = (git(dir, ['status', '--porcelain', '--', abs]) || '').trim();
+      info = { ref: 'working tree', path: rel, commit: (git(dir, ['rev-parse', 'HEAD']) || '').trim() || null, last_commit_touching_file: last[0] || null, last_commit_date: last[1] || null, uncommitted_changes: dirty ? true : false };
+    }
+    return { text: readFileSync(arg, 'utf8'), name: basename(arg), label: basename(arg), git: info };
+  }
+  const m = /^(.+)@([^@]+)$/.exec(arg);
+  if (!m) throw new Error(`no such file: ${arg}`);
+  const [, path, ref] = m;
+  const abs = resolve(path), dir = existsSync(dirname(abs)) ? dirname(abs) : process.cwd();
+  const top = (git(dir, ['rev-parse', '--show-toplevel']) || '').trim();
+  if (!top) throw new Error(`${path} is not in a git repository, so ${arg} cannot be read`);
+  const rel = abs.slice(top.length + 1).split('\\').join('/');
+  const commit = (git(top, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) || '').trim();
+  if (!commit) throw new Error(`git does not know the revision "${ref}"`);
+  const text = git(top, ['show', `${commit}:${rel}`]);
+  if (text === null) throw new Error(`${rel} does not exist at ${ref}`);
+  const date = (git(top, ['show', '-s', '--format=%cI', commit]) || '').trim() || null;
+  return { text, name: basename(path), label: `${basename(path)}@${ref}`, git: { ref, path: rel, commit, commit_date: date, uncommitted_changes: false } };
+}
+
 try {
   if (files[0] === 'galaxy') {
     const list = files.slice(1);
@@ -130,9 +178,32 @@ try {
     if (files.length !== 2) throw new Error('mcp needs one file: hardware.json or a board file');
     await serveMcp(passportOf(files[1]));
   } else if (files[0] === 'compare') {
-    if (files.length !== 3) throw new Error('compare needs two board files');
-    const a = read(files[1]), b = read(files[2]);
-    console.log(makeCompare(a, b, { a: basename(files[1]), b: basename(files[2]) }));
+    const list = files.slice(1);
+    const outGiven = argv.includes('-o') || argv.includes('--out');
+    const full = list.length > 2 || opt.json || outGiven || opt.baseline || opt.align || opt.nets;
+    if (list.length < 2) throw new Error('compare needs at least two board files');
+    if (!full) {
+      // The original two-board table, unchanged.
+      const a = read(list[0]), b = read(list[1]);
+      console.log(makeCompare(a, b, { a: basename(list[0]), b: basename(list[1]) }));
+    } else {
+      if (opt.align && !['file', 'bbox-min'].includes(opt.align)) throw new Error(`--align is file or bbox-min, got "${opt.align}"`);
+      const baseline = opt.baseline ? Number(opt.baseline) - 1 : 0;
+      if (!Number.isInteger(baseline) || baseline < 0 || baseline >= list.length) throw new Error(`--baseline is a number from 1 to ${list.length}`);
+      const now = opt.generatedAt;
+      if (now && Number.isNaN(Date.parse(now))) throw new Error(`--generated-at needs an ISO 8601 time, got "${now}"`);
+      const candidates = list.map((arg) => { const c = readRevision(arg); return { board: loadBoard(c.text, { filename: c.name }), source: candidateSource(c.text, { file: c.name, label: c.label, git: c.git }), label: c.label }; });
+      const doc = compareCandidates(candidates, { baseline, align: opt.align || 'file', connectivity: !opt.noConnectivity, now });
+      if (!outGiven) { process.stdout.write(opt.json ? comparisonJson(doc, { nets: opt.nets }) : comparisonMarkdown(doc)); }
+      else {
+        const dir = resolve(opt.out);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, 'comparison.json'), comparisonJson(doc, { nets: opt.nets }));
+        writeFileSync(join(dir, 'COMPARISON.md'), comparisonMarkdown(doc));
+        const svgs = doc.diffs.map((d) => { const name = `overlay-${d.from}-${d.to}.svg`; writeFileSync(join(dir, name), overlayFor(doc, d.to)); return name; });
+        console.log(`${doc.candidates.length} boards compared with ${doc.baseline}. Wrote comparison.json, COMPARISON.md and ${svgs.join(', ')} to ${dir}`);
+      }
+    }
   } else if (files.length === 1) {
     const text = readFileSync(files[0], 'utf8');
     const b = loadBoard(text, { filename: basename(files[0]), title: opt.title });

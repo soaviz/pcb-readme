@@ -1,0 +1,1238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soaviz.github.io/pcb-readme/schema/hardware-comparison-0.1.json",
+  "title": "Hardware Comparison 0.1",
+  "description": "Deterministic comparison of two or more PCB design files. Figures are classed as extracted (read from a file), measured (computed from drawn geometry) or estimate (straight-line placement figure, not a route). Nothing ranks the candidates.",
+  "type": "object",
+  "required": [
+    "comparison_version",
+    "generated",
+    "value_classes",
+    "metric_definitions",
+    "baseline",
+    "candidates",
+    "identical_files",
+    "diffs",
+    "limits"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "comparison_version": {
+      "const": "0.1"
+    },
+    "generated": {
+      "type": "object",
+      "required": [
+        "tool",
+        "tool_version",
+        "at",
+        "method"
+      ],
+      "properties": {
+        "tool": {
+          "const": "pcb-readme"
+        },
+        "tool_version": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        }
+      }
+    },
+    "value_classes": {
+      "type": "object",
+      "required": [
+        "extracted",
+        "measured",
+        "estimate"
+      ],
+      "properties": {
+        "extracted": {
+          "type": "string"
+        },
+        "measured": {
+          "type": "string"
+        },
+        "estimate": {
+          "type": "string"
+        }
+      }
+    },
+    "metric_definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "class",
+          "method"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "class": {
+            "enum": [
+              "extracted",
+              "measured",
+              "estimate"
+            ]
+          },
+          "method": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "baseline": {
+      "type": "string"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "source",
+          "revision",
+          "metrics"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "file",
+              "sha256",
+              "bytes",
+              "git"
+            ],
+            "properties": {
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "git": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "ref",
+                  "path",
+                  "commit"
+                ],
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "commit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "commit_date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "last_commit_touching_file": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "last_commit_date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "uncommitted_changes": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "revision": {
+            "type": "object",
+            "required": [
+              "title",
+              "title_block_revision",
+              "title_block_date",
+              "format",
+              "format_version",
+              "generator",
+              "basis"
+            ],
+            "properties": {
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title_block_revision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title_block_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "format": {
+                "enum": [
+                  "kicad",
+                  "eagle"
+                ]
+              },
+              "format_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "basis": {
+                "type": "string"
+              }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "identical_files": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "diffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "alignment",
+          "components",
+          "nets",
+          "routing"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "alignment": {
+            "type": "object",
+            "required": [
+              "mode",
+              "offset_mm",
+              "note"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "file",
+                  "bbox-min"
+                ]
+              },
+              "offset_mm": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "components": {
+            "type": "object",
+            "required": [
+              "matched",
+              "unchanged",
+              "changed",
+              "added",
+              "removed",
+              "ambiguous",
+              "by_match",
+              "rule"
+            ],
+            "properties": {
+              "matched": {
+                "type": "integer"
+              },
+              "unchanged": {
+                "type": "integer"
+              },
+              "changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ref",
+                    "match",
+                    "before_index",
+                    "after_index",
+                    "changes"
+                  ],
+                  "properties": {
+                    "ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "match": {
+                      "enum": [
+                        "uuid",
+                        "reference+footprint",
+                        "manual"
+                      ]
+                    },
+                    "before_index": {
+                      "type": "integer"
+                    },
+                    "after_index": {
+                      "type": "integer"
+                    },
+                    "changes": {
+                      "type": "object",
+                      "properties": {
+                        "reference": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "to": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "value": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "to": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "footprint": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "properties": {
+                            "from": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "to": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          }
+                        },
+                        "moved": {
+                          "type": "object",
+                          "required": [
+                            "dx_mm",
+                            "dy_mm",
+                            "distance_mm"
+                          ],
+                          "properties": {
+                            "dx_mm": {
+                              "type": "number"
+                            },
+                            "dy_mm": {
+                              "type": "number"
+                            },
+                            "distance_mm": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "rotated": {
+                          "type": "object",
+                          "required": [
+                            "from_deg",
+                            "to_deg",
+                            "delta_deg"
+                          ],
+                          "properties": {
+                            "from_deg": {
+                              "type": "number"
+                            },
+                            "to_deg": {
+                              "type": "number"
+                            },
+                            "delta_deg": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "side": {
+                          "type": "object",
+                          "required": [
+                            "from",
+                            "to"
+                          ],
+                          "properties": {
+                            "from": {
+                              "enum": [
+                                "front",
+                                "back"
+                              ]
+                            },
+                            "to": {
+                              "enum": [
+                                "front",
+                                "back"
+                              ]
+                            }
+                          }
+                        },
+                        "pad_nets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "pad",
+                              "from",
+                              "to"
+                            ],
+                            "properties": {
+                              "pad": {
+                                "type": "string"
+                              },
+                              "from": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "to": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "index",
+                    "ref",
+                    "value",
+                    "footprint",
+                    "side",
+                    "x_mm",
+                    "y_mm",
+                    "rotation_deg",
+                    "pads"
+                  ],
+                  "properties": {
+                    "index": {
+                      "type": "integer"
+                    },
+                    "ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "footprint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "side": {
+                      "enum": [
+                        "front",
+                        "back"
+                      ]
+                    },
+                    "x_mm": {
+                      "type": "number"
+                    },
+                    "y_mm": {
+                      "type": "number"
+                    },
+                    "rotation_deg": {
+                      "type": "number"
+                    },
+                    "pads": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "index",
+                    "ref",
+                    "value",
+                    "footprint",
+                    "side",
+                    "x_mm",
+                    "y_mm",
+                    "rotation_deg",
+                    "pads"
+                  ],
+                  "properties": {
+                    "index": {
+                      "type": "integer"
+                    },
+                    "ref": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "footprint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "side": {
+                      "enum": [
+                        "front",
+                        "back"
+                      ]
+                    },
+                    "x_mm": {
+                      "type": "number"
+                    },
+                    "y_mm": {
+                      "type": "number"
+                    },
+                    "rotation_deg": {
+                      "type": "number"
+                    },
+                    "pads": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "ambiguous": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ref",
+                    "reason",
+                    "before",
+                    "after"
+                  ],
+                  "properties": {
+                    "ref": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "enum": [
+                        "duplicate-reference",
+                        "footprint-differs"
+                      ]
+                    },
+                    "before": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "index",
+                          "ref",
+                          "value",
+                          "footprint",
+                          "side",
+                          "x_mm",
+                          "y_mm",
+                          "rotation_deg",
+                          "pads"
+                        ],
+                        "properties": {
+                          "index": {
+                            "type": "integer"
+                          },
+                          "ref": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "footprint": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "side": {
+                            "enum": [
+                              "front",
+                              "back"
+                            ]
+                          },
+                          "x_mm": {
+                            "type": "number"
+                          },
+                          "y_mm": {
+                            "type": "number"
+                          },
+                          "rotation_deg": {
+                            "type": "number"
+                          },
+                          "pads": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "after": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "index",
+                          "ref",
+                          "value",
+                          "footprint",
+                          "side",
+                          "x_mm",
+                          "y_mm",
+                          "rotation_deg",
+                          "pads"
+                        ],
+                        "properties": {
+                          "index": {
+                            "type": "integer"
+                          },
+                          "ref": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "footprint": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "side": {
+                            "enum": [
+                              "front",
+                              "back"
+                            ]
+                          },
+                          "x_mm": {
+                            "type": "number"
+                          },
+                          "y_mm": {
+                            "type": "number"
+                          },
+                          "rotation_deg": {
+                            "type": "number"
+                          },
+                          "pads": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "by_match": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "rule": {
+                "type": "string"
+              }
+            }
+          },
+          "nets": {
+            "type": "object",
+            "required": [
+              "unchanged",
+              "added",
+              "removed",
+              "membership_changed",
+              "same_pads_other_name",
+              "rule"
+            ],
+            "properties": {
+              "unchanged": {
+                "type": "integer"
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "membership_changed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "joined",
+                    "left"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "joined": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "left": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "same_pads_other_name": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "before",
+                    "after",
+                    "pads"
+                  ],
+                  "properties": {
+                    "before": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "string"
+                    },
+                    "pads": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "rule": {
+                "type": "string"
+              }
+            }
+          },
+          "routing": {
+            "type": "object",
+            "required": [
+              "tracks",
+              "vias",
+              "zones",
+              "nets",
+              "method"
+            ],
+            "properties": {
+              "tracks": {
+                "type": "object",
+                "required": [
+                  "unchanged",
+                  "added",
+                  "removed",
+                  "added_length_mm",
+                  "removed_length_mm",
+                  "same_path_recut_length_mm",
+                  "new_copper_length_mm",
+                  "gone_copper_length_mm",
+                  "by_layer"
+                ],
+                "properties": {
+                  "unchanged": {
+                    "type": "integer"
+                  },
+                  "added": {
+                    "type": "integer"
+                  },
+                  "removed": {
+                    "type": "integer"
+                  },
+                  "added_length_mm": {
+                    "type": "number"
+                  },
+                  "removed_length_mm": {
+                    "type": "number"
+                  },
+                  "same_path_recut_length_mm": {
+                    "type": "number"
+                  },
+                  "new_copper_length_mm": {
+                    "type": "number"
+                  },
+                  "gone_copper_length_mm": {
+                    "type": "number"
+                  },
+                  "by_layer": {
+                    "type": "object"
+                  }
+                }
+              },
+              "vias": {
+                "type": "object",
+                "required": [
+                  "unchanged",
+                  "added",
+                  "removed"
+                ],
+                "properties": {
+                  "unchanged": {
+                    "type": "integer"
+                  },
+                  "added": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "x_mm",
+                        "y_mm",
+                        "diameter_mm",
+                        "drill_mm",
+                        "net"
+                      ],
+                      "properties": {
+                        "x_mm": {
+                          "type": "number"
+                        },
+                        "y_mm": {
+                          "type": "number"
+                        },
+                        "diameter_mm": {
+                          "type": "number"
+                        },
+                        "drill_mm": {
+                          "type": "number"
+                        },
+                        "net": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "removed": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "x_mm",
+                        "y_mm",
+                        "diameter_mm",
+                        "drill_mm",
+                        "net"
+                      ],
+                      "properties": {
+                        "x_mm": {
+                          "type": "number"
+                        },
+                        "y_mm": {
+                          "type": "number"
+                        },
+                        "diameter_mm": {
+                          "type": "number"
+                        },
+                        "drill_mm": {
+                          "type": "number"
+                        },
+                        "net": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "zones": {
+                "type": "object",
+                "required": [
+                  "before_fills",
+                  "after_fills",
+                  "identical_fills",
+                  "before_area_mm2",
+                  "after_area_mm2"
+                ]
+              },
+              "nets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "routed_length_mm",
+                    "vias",
+                    "copper",
+                    "estimate_mm"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "routed_length_mm": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to",
+                        "delta",
+                        "class"
+                      ],
+                      "properties": {
+                        "from": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "to": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "delta": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "class": {
+                          "const": "measured"
+                        }
+                      }
+                    },
+                    "vias": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "properties": {
+                        "from": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "to": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "copper": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to"
+                      ],
+                      "properties": {
+                        "from": {
+                          "enum": [
+                            "joined",
+                            "partial",
+                            "none",
+                            "single-pad",
+                            "not-checked",
+                            null
+                          ]
+                        },
+                        "to": {
+                          "enum": [
+                            "joined",
+                            "partial",
+                            "none",
+                            "single-pad",
+                            "not-checked",
+                            null
+                          ]
+                        }
+                      }
+                    },
+                    "estimate_mm": {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "to",
+                        "class"
+                      ],
+                      "properties": {
+                        "from": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "to": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "class": {
+                          "const": "estimate"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "method": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "candidate_nets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "pads",
+            "components",
+            "routed",
+            "estimate",
+            "copper"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "pads": {
+              "type": "integer"
+            },
+            "components": {
+              "type": "integer"
+            },
+            "routed": {
+              "type": "object",
+              "required": [
+                "pieces",
+                "length_mm",
+                "vias",
+                "zone_fills"
+              ]
+            },
+            "estimate": {
+              "type": "object",
+              "required": [
+                "mst_mm"
+              ],
+              "properties": {
+                "mst_mm": {
+                  "type": "number"
+                }
+              }
+            },
+            "copper": {
+              "type": "object",
+              "required": [
+                "status",
+                "reached_pads"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "joined",
+                    "partial",
+                    "none",
+                    "single-pad",
+                    "not-checked"
+                  ]
+                },
+                "reached_pads": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
