@@ -7,11 +7,13 @@ import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, makeCompare, summar
 import { createQuery, QUERY_TOOLS } from '../src/query.js';
 import { loadSchematic, buildSchematic } from '../src/schematic.js';
 import { serveMcp } from '../src/mcp.js';
+import { boardSignature, buildGalaxy, galaxySvg, galaxyMarkdown } from '../src/intelligence/galaxy.js';
 
 const HELP = `pcb-readme <board.kicad_pcb | board.brd> [options]
 pcb-readme compare <a.kicad_pcb> <b.kicad_pcb>
 pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
 pcb-readme mcp <hardware.json | board.kicad_pcb>
+pcb-readme galaxy <board> <board> [more boards ...] [-o dir]
 
 Options
   -o, --out <dir>     output folder (default: ./pcb-readme-out)
@@ -38,6 +40,9 @@ Questions for "query" (answers are JSON read from the passport, nothing is infer
 ${QUERY_TOOLS.map((t) => `  ${t.name.padEnd(21)}${t.description.split('. ')[0]}`).join('\n')}
   Examples: pcb-readme query hardware.json get_component ref=U6
             pcb-readme query board.kicad_pcb connected_components ref=U6 max_net_pads=20
+
+"galaxy" compares several boards by what their files share (same value in the same package, footprint
+names, net names) and writes galaxy.md, galaxy.svg and galaxy.json when -o is given.
 
 "mcp" serves the same questions to an AI agent as a Model Context Protocol server on stdin/stdout.`;
 
@@ -97,7 +102,21 @@ const passportOf = (p) => {
 };
 
 try {
-  if (files[0] === 'query') {
+  if (files[0] === 'galaxy') {
+    const list = files.slice(1);
+    if (list.length < 2) throw new Error('galaxy needs at least two board files');
+    const seen = new Map();
+    const sigs = list.map((f) => { const b = read(f); let id = basename(f).replace(/\.(kicad_pcb|brd)$/i, ''); const n = (seen.get(id) || 0) + 1; seen.set(id, n); if (n > 1) id = `${id} (${n})`; return boardSignature(b, id); });
+    const g = buildGalaxy(sigs);
+    if (argv.includes('-o') || argv.includes('--out')) {
+      const dir = resolve(opt.out);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'galaxy.md'), galaxyMarkdown(g));
+      writeFileSync(join(dir, 'galaxy.svg'), galaxySvg(g));
+      writeFileSync(join(dir, 'galaxy.json'), JSON.stringify({ nodes: g.nodes, edges: g.edges, pairs: g.pairs, basis: g.basis }, null, 2) + '\n');
+      console.log(`${g.nodes.length} boards, ${g.edges.length} relations. Wrote galaxy.md, galaxy.svg and galaxy.json to ${dir}`);
+    } else console.log(galaxyMarkdown(g));
+  } else if (files[0] === 'query') {
     if (files.length < 3) throw new Error('query needs a file and a question, for example: pcb-readme query hardware.json get_component ref=U6');
     const args = {};
     for (const a of files.slice(3)) {

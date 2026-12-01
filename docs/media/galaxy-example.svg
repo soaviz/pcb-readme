@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" font-family="system-ui, sans-serif">
+<rect width="1000" height="700" fill="#050a08"/>
+<path d="M500.0 130.0Q553.4 229.2 664.2 209.1" fill="none" stroke="#23936a" stroke-opacity="1.00" stroke-width="6.2"/>
+<text x="567.7" y="199.4" fill="#e2bd62" font-size="13" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#050a08" stroke-width="4">25 shared</text>
+<path d="M500.0 130.0Q566.5 286.9 704.7 386.7" fill="none" stroke="#23936a" stroke-opacity="0.45" stroke-width="1.6"/>
+<text x="584.5" y="272.7" fill="#e2bd62" font-size="13" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#050a08" stroke-width="4">2 shared</text>
+<path d="M664.2 209.1Q619.9 312.6 704.7 386.7" fill="none" stroke="#23936a" stroke-opacity="0.45" stroke-width="1.6"/>
+<text x="652.2" y="305.3" fill="#e2bd62" font-size="13" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#050a08" stroke-width="4">2 shared</text>
+<circle cx="500.0" cy="130.0" r="19.8" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="500.0" y="76.2" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="middle">pico-ice</text>
+<text x="500.0" y="93.2" fill="#93a59b" font-size="12" text-anchor="middle">97 parts, 4 layers</text>
+<circle cx="664.2" cy="209.1" r="21.0" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="691.6" y="167.2" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="start">pico2-ice</text>
+<text x="691.6" y="184.2" fill="#93a59b" font-size="12" text-anchor="start">120 parts, 4 layers</text>
+<circle cx="704.7" cy="386.7" r="17.2" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="735.2" y="393.7" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="start">Helios</text>
+<text x="735.2" y="410.7" fill="#93a59b" font-size="12" text-anchor="start">56 parts, 4 layers</text>
+<circle cx="591.1" cy="529.2" r="15.3" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="603.8" y="569.6" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="start">Adafruit Feather M0 Basic rev C</text>
+<text x="603.8" y="586.6" fill="#93a59b" font-size="12" text-anchor="start">33 parts, 2 layers, Eagle</text>
+<circle cx="408.9" cy="529.2" r="14.5" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="396.5" y="568.9" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="end">Arduino-Pro-Mini</text>
+<text x="396.5" y="585.9" fill="#93a59b" font-size="12" text-anchor="end">25 parts, 2 layers, Eagle</text>
+<circle cx="295.3" cy="386.7" r="31.5" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="250.9" y="396.9" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="end">HackRF One</text>
+<text x="250.9" y="413.9" fill="#93a59b" font-size="12" text-anchor="end">418 parts, 4 layers</text>
+<circle cx="335.8" cy="209.1" r="15.8" fill="#0e4a36" stroke="#e2bd62" stroke-width="1.5"/>
+<text x="312.5" y="170.5" fill="#eef3ee" font-size="15" font-weight="600" text-anchor="end">rp2040_stamp</text>
+<text x="312.5" y="187.5" fill="#93a59b" font-size="12" text-anchor="end">38 parts, 4 layers</text>
+<text x="20" y="684" fill="#93a59b" font-size="12">An edge joins two boards that share at least one bill-of-materials line: the same value text in the same package. Shared text is not proof of a shared design.</text>
+</svg>
