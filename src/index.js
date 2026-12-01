@@ -13,3 +13,5 @@ export * from './intent/intent.js';
 export { sha256Hex } from './hash.js';
 export * from './agent/context.js';
 export { createContextTools, CONTEXT_TOOLS } from './agent/tools.js';
+export * from './adapters/registry.js';
+export * from './adapters/placement.js';

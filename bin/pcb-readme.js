@@ -16,6 +16,8 @@ import { makeReview, reviewMarkdown } from '../src/review/review.js';
 import { readKicadReport } from '../src/review/reports.js';
 import { createContextTools } from '../src/agent/tools.js';
 import { buildContext, contextMarkdown } from '../src/agent/context.js';
+import { ADAPTERS } from '../src/adapters/registry.js';
+import { exportPlacement, importPlacement } from '../src/adapters/placement.js';
 import { execFileSync } from 'node:child_process';
 
 const HELP = `pcb-readme <board.kicad_pcb | board.brd> [options]
@@ -24,6 +26,9 @@ pcb-readme compare <board> <board> [more boards ...] [--json] [-o dir] [--baseli
 pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
 pcb-readme mcp <hardware.json | board.kicad_pcb> [--context] [--candidate b.kicad_pcb] [--intent i.json] [--drc r.json] [--erc r.json]
 pcb-readme context <board> [--candidate b.kicad_pcb] [--intent i.json] [--drc r.json] [--erc r.json] [-o dir]
+pcb-readme placement export <board>
+pcb-readme placement import <board> <placement.csv> [--y-axis up|down] [--origin x,y] [-o dir]
+pcb-readme adapters
 pcb-readme ci <board> [--base <git revision>] [--intent i.json] [--drc r.json] [--summary file] [-o dir]
 pcb-readme galaxy <board> <board> [more boards ...] [-o dir]
 pcb-readme intent <board> <design-intent.json> [--json] [-o dir]
@@ -63,6 +68,8 @@ Options
   --intent <file>     mcp, context, ci: a design-intent.json to check
   --base <revision>   ci: compare the board with its version at this git revision
   --summary <file>    ci: append the Markdown summary to this file (the Action passes $GITHUB_STEP_SUMMARY)
+  --y-axis <up|down>  placement import: direction of Y in the file (down is the board's own convention)
+  --origin <x,y>      placement import: where the file's 0,0 lies on the board, in mm
   -h, --help          show this help
 
 Board files: KiCad .kicad_pcb, and Eagle .brd in XML form (Eagle 6 and later).
@@ -122,6 +129,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--intent') opt.intent = argv[++i];
   else if (a === '--base') opt.base = argv[++i];
   else if (a === '--summary') opt.summary = argv[++i];
+  else if (a === '--y-axis') opt.yAxis = argv[++i];
+  else if (a === '--origin') opt.origin = argv[++i];
   else files.push(a);
 }
 const read = (p, title) => loadBoard(readFileSync(p, 'utf8'), { filename: basename(p), title });
@@ -304,6 +313,22 @@ try {
     const ctx = buildContext({ passport: k.passport, board: k.board, intentReport: k.intentReport, intentFile: k.intentFile, review: k.review, comparison: k.comparison ? JSON.parse(comparisonJson(k.comparison)) : null, now: checkTime() });
     if (outGivenAny) { const dir = writeOut([['ai-context.json', JSON.stringify(ctx, null, 2) + '\n'], ['AI_CONTEXT.md', contextMarkdown(ctx)]]); console.log(`${ctx.facts.length} facts, ${ctx.measured.length} measured, ${ctx.requirements.length} requirements, ${ctx.imported.length} imported reports, ${ctx.unknowns.length} unknowns. Wrote ai-context.json and AI_CONTEXT.md to ${dir}`); }
     else process.stdout.write(opt.json ? JSON.stringify(ctx, null, 2) + '\n' : contextMarkdown(ctx));
+  } else if (files[0] === 'adapters') {
+    console.log(JSON.stringify(ADAPTERS, null, 2));
+  } else if (files[0] === 'placement') {
+    const sub = files[1];
+    if (sub === 'export' && files.length === 3) process.stdout.write(exportPlacement(read(files[2])));
+    else if (sub === 'import' && files.length === 4) {
+      const text = readFileSync(files[2], 'utf8');
+      const b = loadBoard(text, { filename: basename(files[2]) });
+      const origin = opt.origin ? opt.origin.split(',').map(Number) : [0, 0];
+      if (origin.length !== 2 || !origin.every(Number.isFinite)) throw new Error('--origin is x,y in millimetres');
+      const imp = importPlacement(b, readFileSync(files[3], 'utf8'), { yAxis: opt.yAxis || 'down', origin });
+      const doc = compareCandidates([{ board: b, source: candidateSource(text, { file: basename(files[2]), label: basename(files[2]) }), label: basename(files[2]) }, { board: imp.board, source: candidateSource(readFileSync(files[3], 'utf8'), { file: basename(files[3]), label: `${basename(files[2])} + ${basename(files[3])}` }), label: `${basename(files[2])} + ${basename(files[3])}` }], { now: checkTime() });
+      const head = `Placement import: ${imp.applied.length} positions applied, ${imp.unknown.length} references not on the board, ${imp.unchanged.length} components not in the file, ${imp.problems.length} problems.\n${imp.note}\n`;
+      if (outGivenAny) { const dir = writeOut([['comparison.json', comparisonJson(doc)], ['COMPARISON.md', head + '\n' + comparisonMarkdown(doc)], ['overlay-A-B.svg', overlayFor(doc, 'B')], ['placement-import.json', JSON.stringify({ applied: imp.applied, unknown: imp.unknown, unchanged: imp.unchanged, problems: imp.problems, note: imp.note }, null, 2) + '\n']]); console.log(head + `Wrote comparison.json, COMPARISON.md, overlay-A-B.svg and placement-import.json to ${dir}`); }
+      else process.stdout.write(head + '\n' + comparisonMarkdown(doc));
+    } else throw new Error('placement export <board>, or placement import <board> <placement.csv>');
   } else if (files[0] === 'ci') {
     if (files.length !== 2) throw new Error('ci needs one board file');
     await runCi(files[1]);
