@@ -22,6 +22,7 @@ export function createQuery(passport) {
   if (!passport || !passport.components || !passport.nets) throw new Error('This is not a hardware passport (hardware.json).');
   const items = passport.components.items || [];
   const nets = passport.nets.items || [];
+  const sch = passport.schematic || null;
   const refCount = new Map();
   for (const c of items) if (c.ref) refCount.set(c.ref, (refCount.get(c.ref) || 0) + 1);
   // pad lists are written as "REF.pad"; a pad number may itself contain a dot, the reference may not end in one
@@ -62,7 +63,9 @@ export function createQuery(passport) {
         found: true, ref, matches: c.length,
         ...(c.length > 1 ? { warning: `${c.length} components share the reference ${ref}. The nets below are the union of all of them.` } : {}),
         components: c, nets: netsOf(ref),
-        basis: 'components.items, nets.items', limits: ['The function of the part, its pin names and its manufacturer part number are not in a board file.'],
+        ...(sch ? { schematic: sch.components.items.find((x) => x.ref === ref) || null } : {}),
+        basis: sch ? 'components.items, nets.items, schematic.components.items' : 'components.items, nets.items',
+        limits: [sch ? 'The function of the part and its pin names were not read. A part number is present only if the designer typed one into a schematic field.' : 'The function of the part, its pin names and its manufacturer part number are not in a board file.'],
       };
     },
     get_net: ({ name }) => {

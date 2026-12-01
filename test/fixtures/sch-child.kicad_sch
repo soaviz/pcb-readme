@@ -1,0 +1,9 @@
+(kicad_sch (version 20231120) (generator "self-created-fixture") (uuid "10000000-0000-4000-8000-000000000002")
+  (paper "A4")
+  (symbol (lib_id "Device:R") (at 100 50 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "20000000-0000-4000-8000-000000000011")
+    (property "Reference" "R?" (at 0 0 0)) (property "Value" "1k" (at 0 0 0)) (property "Footprint" "Resistor_SMD:R_0402" (at 0 0 0)) (property "Datasheet" "~" (at 0 0 0))
+    (property "MPN" "RC0402FR-071KL" (at 0 0 0))
+    (instances (project "fixture"
+      (path "/10000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000001" (reference "R10") (unit 1))
+      (path "/10000000-0000-4000-8000-000000000001/30000000-0000-4000-8000-000000000002" (reference "R20") (unit 1)))))
+)

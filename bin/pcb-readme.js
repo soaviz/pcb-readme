@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // pcb-readme CLI: board.kicad_pcb -> hardware.json, HARDWARE.md, AGENTS.md, BOARD.md, bom.csv, board.svg, card.svg
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, makeCompare, summary, makePassport, passportJson, makeHardwareMd, makeAgentsMd, CARD_PRESETS } from '../src/index.js';
 import { createQuery, QUERY_TOOLS } from '../src/query.js';
+import { loadSchematic, buildSchematic } from '../src/schematic.js';
 import { serveMcp } from '../src/mcp.js';
 
 const HELP = `pcb-readme <board.kicad_pcb> [options]
@@ -22,6 +23,9 @@ Options
   --card <preset>     og | github | x | linkedin | threads (default: og)
   --theme <name>      real | layers (default: real)
   --side <F|B>        front or back view (default: F)
+  --sch <file>        root schematic (.kicad_sch). Default: the file next to the board with the same name,
+                      if there is one. Sheet files it uses are read too.
+  --no-sch            do not read a schematic
   --json              print the board facts as JSON and write nothing
   --stable            keep the timestamp of an existing hardware.json when the board file is unchanged,
                       so that regenerating makes no diff (used by the GitHub Action)
@@ -47,6 +51,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--theme') opt.theme = argv[++i];
   else if (a === '--side') opt.side = argv[++i];
   else if (a === '--json') opt.json = true;
+  else if (a === '--sch') opt.sch = argv[++i];
+  else if (a === '--no-sch') opt.noSch = true;
   else if (a === '--stable') opt.stable = true;
   else if (a === '--generated-at') opt.generatedAt = argv[++i];
   else if (a === '--repo') opt.repo = argv[++i];
@@ -56,11 +62,36 @@ for (let i = 0; i < argv.length; i++) {
   else files.push(a);
 }
 const read = (p, title) => loadBoard(readFileSync(p, 'utf8'), { filename: basename(p), title });
+// The root schematic and every sheet file it reaches. A sheet file is looked for where the sheet says,
+// relative to the file that uses it, and then next to that file under its bare name.
+const readSchematic = (rootPath) => {
+  const files = [], seen = new Set();
+  const visit = (p) => {
+    const abs = resolve(p);
+    if (seen.has(abs)) return;
+    seen.add(abs);
+    const text = readFileSync(abs, 'utf8');
+    files.push({ name: basename(abs), text, sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) });
+    for (const sh of loadSchematic(text).sheets) {
+      if (!sh.file) continue;
+      const hit = [join(dirname(abs), sh.file), join(dirname(abs), basename(sh.file))].find((c) => existsSync(c));
+      if (hit) visit(hit);
+    }
+  };
+  visit(rootPath);
+  return { schematic: buildSchematic(files, { root: basename(rootPath) }), schematicFiles: files.map((f) => ({ file: f.name, sha256: f.sha256, bytes: f.bytes })) };
+};
+const schematicFor = (boardPath) => {
+  if (opt.noSch) return {};
+  if (opt.sch) return readSchematic(opt.sch);
+  const beside = boardPath.replace(/\.kicad_pcb$/i, '.kicad_sch');
+  return beside !== boardPath && existsSync(beside) ? readSchematic(beside) : {};
+};
 // A passport from either kind of file: hardware.json as it is, or a board file compiled on the spot.
 const passportOf = (p) => {
   const text = readFileSync(p, 'utf8');
   if (/^\s*\{/.test(text)) return JSON.parse(text);
-  return makePassport(loadBoard(text, { filename: basename(p) }), { source: { kind: 'local', file: basename(p), sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) } });
+  return makePassport(loadBoard(text, { filename: basename(p) }), { ...schematicFor(p), source: { kind: 'local', file: basename(p), sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) } });
 };
 
 try {
@@ -94,7 +125,7 @@ try {
       try { if (existsSync(prev)) { const old = JSON.parse(readFileSync(prev, 'utf8')); if (old.source && old.source.sha256 === sha256 && old.generated && old.generated.at) now = old.generated.at; } } catch { /* unreadable: write a fresh one */ }
     }
     const passport = makePassport(b, {
-      now,
+      now, ...schematicFor(files[0]),
       titleFrom: opt.title ? 'typed by the exporter' : undefined,
       source: {
         kind: opt.sourceUrl || opt.repo ? 'url' : 'local', file: basename(files[0]), url: opt.sourceUrl, repository: opt.repo,
@@ -113,6 +144,7 @@ try {
     writeFileSync(join(dir, 'HARDWARE.md'), makeHardwareMd(passport));
     writeFileSync(join(dir, 'AGENTS.md'), makeAgentsMd(passport));
     console.log(`${b.title}: ${summary(b)}`);
+    if (passport.schematic) console.log(`Schematic: ${passport.schematic.files.filter((f) => f.reached).length} file(s), ${passport.schematic.components.count} components, ${passport.schematic.components.with_mpn} with a part number typed in${passport.schematic.missing_files.length ? `, ${passport.schematic.missing_files.length} sheet file(s) not found` : ''}`);
     console.log(`Wrote hardware.json, HARDWARE.md, AGENTS.md, BOARD.md, bom.csv, board.svg and card.svg to ${dir}`);
   } else {
     console.log(HELP);

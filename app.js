@@ -1,7 +1,7 @@
 import { createScene } from './viz/SceneController.js';
 import { initHero } from './viz/hero.js';
 import { createStudio } from './studio/bootstrap.js';
-import { loadBoard, licenseInFile, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
+import { buildSchematic, crossCheck, loadBoard, licenseInFile, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -22,6 +22,9 @@ const I18N = {
     ppTitle: 'Hardware passport', ppHint: 'Files for your repository. Extracted from the board file. No AI model is used and nothing is inferred.', dlZip: 'Download all (.zip)',
     cardsTitle: 'Project cards', cardsHint: 'PNG images sized for each platform.',
     consentTitle: 'Consent declaration', consentHint: 'Two separate choices. Tick them only for a board you own.',
+    schAdd: 'Add schematic files (.kicad_sch)', schClear: 'Remove schematic',
+    schHint: 'Optional. Sheet names and the fields typed into symbols, such as part numbers, are added to the passport. The files stay on this device.',
+    schRead: (files, comps, mpn, matched, unmatched, missing) => `Schematic read: ${files} file${files === 1 ? '' : 's'}, ${comps} components, ${mpn} with a part number typed in. ${matched} match the board by reference, ${unmatched} do not.${missing.length ? ` Sheet files not given: ${missing.join(', ')}.` : ''} Wiring in the schematic is not read.`,
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
     preview: 'File preview',
@@ -84,6 +87,9 @@ const I18N = {
     ppTitle: '하드웨어 패스포트', ppHint: '저장소에 넣을 파일입니다. 보드 파일에서 추출합니다. AI 모델을 쓰지 않고 아무것도 추론하지 않습니다.', dlZip: '모두 받기 (.zip)',
     cardsTitle: '프로젝트 카드', cardsHint: '플랫폼별 크기에 맞춘 PNG 이미지입니다.',
     consentTitle: '동의 선언', consentHint: '서로 독립된 두 가지 선택입니다. 본인 소유 보드에만 체크하세요.',
+    schAdd: '회로도 파일 추가 (.kicad_sch)', schClear: '회로도 제거',
+    schHint: '선택 사항입니다. 시트 이름과 심볼에 적힌 필드(부품 번호 등)가 패스포트에 추가됩니다. 파일은 이 기기 밖으로 나가지 않습니다.',
+    schRead: (files, comps, mpn, matched, unmatched, missing) => `회로도 읽음: 파일 ${files}개, 부품 ${comps}개, 부품 번호가 적힌 것 ${mpn}개. 참조 번호로 보드와 일치 ${matched}개, 불일치 ${unmatched}개.${missing.length ? ` 받지 못한 시트 파일: ${missing.join(', ')}.` : ''} 회로도의 배선은 읽지 않습니다.`,
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
     preview: '파일 미리보기',
@@ -215,7 +221,7 @@ function applyLang() {
   renderCards();
   renderStatus();
   renderPlate();
-  if (state.board) { renderPanel(); renderLayerBar(); }
+  if (state.board) { renderPanel(); renderLayerBar(); showSchematic(); }
   if (scene) scene.onLang();
   if (studio) studio.onLang();
 }
@@ -365,6 +371,7 @@ async function show(text, meta) {
   const inFile = licenseInFile(board);
   if (!state.source.license && inFile) state.source.license = { name: inFile.text, statedBy: `designer in the board file (${inFile.field})` };
   state.consent = { publicListing: false, aiTraining: false };
+  state.schematic = null; state.schematicFiles = null; showSchematic();
   state.titleEdited = false;
   $('#cPublic').checked = false; $('#cTrain').checked = false;
   state.hidden.clear();
@@ -646,7 +653,7 @@ function sourceLine() {
   return `Source: ${where}. Licence: ${so.license ? `${so.license.name}, as stated by the ${so.license.statedBy || 'repository'}` : 'not declared'}.`;
 }
 const readme = () => makeReadme(state.board, { link: state.link || undefined, image: 'board.svg', passportLinks: true, sourceLine: sourceLine() });
-const passport = () => makePassport(state.board, { source: state.source, consent: state.consent, titleFrom: state.titleEdited ? 'typed by the exporter' : undefined });
+const passport = () => makePassport(state.board, { source: state.source, consent: state.consent, titleFrom: state.titleEdited ? 'typed by the exporter' : undefined, schematic: state.schematic || undefined, schematicFiles: state.schematicFiles || undefined });
 function fileText(name) {
   if (name === 'README.md') return readme();
   if (name === 'BOM.csv') return bomCsv(state.board);
@@ -657,6 +664,17 @@ function fileText(name) {
   return '';
 }
 const MIME = { 'hardware.json': 'application/json', 'BOM.csv': 'text/csv' };
+// One line under the passport buttons: what the schematic added, in counts read from it.
+function showSchematic() {
+  const info = $('#schInfo'), sch = state.schematic;
+  if (!info) return;
+  $('#schClear').hidden = !sch;
+  info.classList.toggle('on', !!sch);
+  if (!sch || !state.board) { info.textContent = t('schHint'); return; }
+  const x = crossCheck(state.board, sch);
+  info.textContent = t('schRead')(sch.files.filter((f) => f.reached).length, sch.components.length, sch.with_mpn, x.matched, x.on_board_not_in_schematic.length + x.in_schematic_not_on_board.length, sch.missing_files);
+}
+
 function refreshPreview() {
   if (state.board) $('#readme').textContent = fileText($('#previewSel').value);
 }
@@ -813,6 +831,19 @@ function init() {
   for (const b of $$('[data-export]')) b.onclick = () => download(b.dataset.export === 'BOM.csv' ? `${slug(state.board.title)}-bom.csv` : b.dataset.export, fileText(b.dataset.export), MIME[b.dataset.export] || 'text/markdown');
   $('#dlZip').onclick = () => download(`${slug(state.board.title)}-hardware-passport.zip`, makeZip([...EXPORTS.map((n) => ({ name: n, data: fileText(n) })), { name: 'board.svg', data: renderSVG(state.board, { theme: state.theme, width: 1200 }) }]));
   for (const b of $$('[data-card]')) b.onclick = async () => { try { download(`${slug(state.board.title)}-${b.dataset.card}.png`, await cardPng(b.dataset.card)); } catch (e) { toast(e.message, true); } };
+  // Schematic files are optional and read on this device only.
+  $('#schFile').onchange = async (e) => {
+    const picked = [...e.target.files];
+    e.target.value = '';
+    if (!picked.length || !state.board) return;
+    try {
+      const files = await Promise.all(picked.map(async (f) => ({ name: f.name, text: await f.text() })));
+      state.schematic = buildSchematic(files);
+      state.schematicFiles = await Promise.all(files.map(async (f) => ({ file: f.name, bytes: new Blob([f.text]).size, sha256: await sha256(f.text).catch(() => null) })));
+    } catch (err) { state.schematic = null; state.schematicFiles = null; toast(err.message, true); }
+    showSchematic(); refreshPreview(); studio.onPassportChange();
+  };
+  $('#schClear').onclick = () => { state.schematic = null; state.schematicFiles = null; showSchematic(); refreshPreview(); studio.onPassportChange(); };
   $('#cPublic').onchange = (e) => { state.consent.publicListing = e.target.checked; refreshPreview(); studio.onPassportChange(); };
   $('#cTrain').onchange = (e) => { state.consent.aiTraining = e.target.checked; refreshPreview(); studio.onPassportChange(); };
   $('#previewSel').onchange = refreshPreview;

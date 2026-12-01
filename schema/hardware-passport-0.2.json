@@ -1,0 +1,924 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soaviz.github.io/pcb-readme/schema/hardware-passport-0.2.json",
+  "title": "Hardware Passport 0.2",
+  "description": "Facts extracted from a PCB design file, with their source, for people and AI agents. Values are extracted, never inferred.",
+  "type": "object",
+  "required": [
+    "passport_version",
+    "generated",
+    "project",
+    "source",
+    "board",
+    "tracks",
+    "vias",
+    "nets",
+    "components",
+    "bom",
+    "not_in_this_file",
+    "agent_rules",
+    "consent",
+    "schematic"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "passport_version": {
+      "const": "0.2"
+    },
+    "generated": {
+      "type": "object",
+      "required": [
+        "tool",
+        "tool_version",
+        "at",
+        "method"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "tool_version": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "type": "string"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "title_from": {
+          "type": "string"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "company": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "github",
+            "bundled",
+            "local",
+            "url"
+          ]
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "stated_by": {
+              "type": "string"
+            }
+          }
+        },
+        "license_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kicad_format_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kicad_generator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license_in_file": {
+          "description": "A licence the designer wrote in the board file, as written, and where it was read. Null when the file states none.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "text",
+            "field"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "field": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": [
+        "size_mm",
+        "copper_layer_count",
+        "layers"
+      ],
+      "properties": {
+        "size_mm": {
+          "type": "object",
+          "required": [
+            "width",
+            "height",
+            "basis"
+          ],
+          "properties": {
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            },
+            "basis": {
+              "type": "string"
+            }
+          }
+        },
+        "thickness_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "copper_layer_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "track_segments",
+              "track_length_mm"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "track_segments": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "track_length_mm": {
+                "type": "number"
+              },
+              "zone_fills": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "required": [
+        "segments",
+        "length_mm"
+      ],
+      "properties": {
+        "segments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "length_mm": {
+          "type": "number"
+        },
+        "narrowest_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "length_basis": {
+          "type": "string"
+        },
+        "by_width": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "width_mm",
+              "segments",
+              "length_mm"
+            ],
+            "properties": {
+              "width_mm": {
+                "type": "number"
+              },
+              "segments": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "length_mm": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "vias": {
+      "type": "object",
+      "required": [
+        "count",
+        "by_size"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_size": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "diameter_mm",
+              "drill_mm",
+              "count"
+            ],
+            "properties": {
+              "diameter_mm": {
+                "type": "number"
+              },
+              "drill_mm": {
+                "type": "number"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "nets": {
+      "type": "object",
+      "required": [
+        "declared",
+        "with_pads",
+        "items"
+      ],
+      "properties": {
+        "declared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_pads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "pad_count",
+              "pads"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "pad_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pads": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "REF.PAD"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "required": [
+        "count",
+        "items"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "smd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "through_hole": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "front": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "back": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ref",
+              "side",
+              "x_mm",
+              "y_mm",
+              "pads"
+            ],
+            "properties": {
+              "ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "footprint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "side": {
+                "enum": [
+                  "front",
+                  "back"
+                ]
+              },
+              "x_mm": {
+                "type": "number"
+              },
+              "y_mm": {
+                "type": "number"
+              },
+              "rotation_deg": {
+                "type": "number"
+              },
+              "pads": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "through_hole": {
+                "type": "boolean"
+              },
+              "dnp": {
+                "type": "boolean"
+              },
+              "exclude_from_bom": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "bom": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "qty",
+          "refs"
+        ],
+        "properties": {
+          "qty": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "footprint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mpns": {
+            "description": "Only when a schematic was read: manufacturer part numbers typed into schematic fields for the references of this line.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "refs"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                },
+                "refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "not_in_this_file": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "agent_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "public_listing",
+        "ai_training"
+      ],
+      "properties": {
+        "public_listing": {
+          "enum": [
+            "granted",
+            "not_granted"
+          ]
+        },
+        "ai_training": {
+          "enum": [
+            "granted",
+            "not_granted"
+          ]
+        },
+        "declared_by": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "schematic": {
+      "description": "What was read from KiCad schematic files given with the board: sheets and the fields typed into placed symbols. Null when no schematic was given. Schematic wiring, pin names and nets are not read.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "root",
+        "files",
+        "sheets",
+        "components",
+        "cross_check"
+      ],
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "company": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "file"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "format_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "placed_symbols": {
+                "type": "integer"
+              },
+              "sheets": {
+                "type": "integer"
+              },
+              "reached": {
+                "type": "boolean"
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "file",
+              "found"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "found": {
+                "type": "boolean"
+              },
+              "symbols": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "root": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "missing_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "placed_symbols": {
+          "type": "integer"
+        },
+        "power_symbols": {
+          "type": "integer"
+        },
+        "fields_seen": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "count"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "components": {
+          "type": "object",
+          "required": [
+            "count",
+            "items"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "with_mpn": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "ref"
+                ],
+                "properties": {
+                  "ref": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "footprint": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "lib_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "datasheet": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sheets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "units": {
+                    "type": "integer"
+                  },
+                  "dnp": {
+                    "type": "boolean"
+                  },
+                  "in_bom": {
+                    "type": "boolean"
+                  },
+                  "on_board": {
+                    "type": "boolean"
+                  },
+                  "mpn": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "required": [
+                      "value",
+                      "field"
+                    ],
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Name of the schematic field the value was read from"
+                      }
+                    }
+                  },
+                  "manufacturer": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "required": [
+                      "value",
+                      "field"
+                    ],
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "field": {
+                        "type": "string",
+                        "description": "Name of the schematic field the value was read from"
+                      }
+                    }
+                  },
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "cross_check": {
+          "type": "object",
+          "required": [
+            "matched",
+            "on_board_not_in_schematic",
+            "in_schematic_not_on_board",
+            "value_differs",
+            "footprint_differs"
+          ],
+          "properties": {
+            "matched": {
+              "type": "integer"
+            },
+            "on_board_not_in_schematic": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "in_schematic_not_on_board": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "value_differs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "board",
+                  "schematic"
+                ]
+              }
+            },
+            "footprint_differs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "board",
+                  "schematic"
+                ]
+              }
+            },
+            "basis": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

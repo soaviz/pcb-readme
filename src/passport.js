@@ -3,9 +3,10 @@
 // Every value comes from the board file or from what the exporter typed. Nothing is inferred.
 
 import { VERSION, licenseInFile } from './core.js';
+import { crossCheck } from './schematic.js';
 
-export const PASSPORT_VERSION = '0.1';
-export const SCHEMA_URL = 'https://soaviz.github.io/pcb-readme/schema/hardware-passport-0.1.json';
+export const PASSPORT_VERSION = '0.2';
+export const SCHEMA_URL = 'https://soaviz.github.io/pcb-readme/schema/hardware-passport-0.2.json';
 
 const r1 = (v) => Math.round(v * 10) / 10;
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -20,6 +21,14 @@ export const NOT_IN_BOARD_FILE = [
   'Signal integrity, impedance, timing and EMC behaviour',
   'Whether the board passes a design rule check or has been manufactured and tested',
   'Stack-up materials and manufacturing tolerances',
+];
+
+// With a schematic the list changes in two places: the schematic was read, but only for sheets and fields.
+export const NOT_IN_FILES_WITH_SCHEMATIC = [
+  'What any part of the circuit is for. The schematic was read for sheet names and symbol fields only: its wiring, pin names and nets were not read',
+  ...NOT_IN_BOARD_FILE.slice(1, 3),
+  'Manufacturer part numbers, except where the designer typed one into a schematic field. Those are reported with the name of the field',
+  ...NOT_IN_BOARD_FILE.slice(4),
 ];
 
 export const AGENT_RULES = [
@@ -74,6 +83,15 @@ export function makePassport(board, meta = {}) {
   items.sort((a, b) => natural(a.ref, b.ref));
   const nets = [...netPads.entries()].map(([name, pads]) => ({ name, pad_count: pads.length, pads: pads.sort(natural) })).sort((a, b) => b.pad_count - a.pad_count || natural(a.name, b.name));
 
+  // Optional: what buildSchematic() read from the project's schematic files.
+  const sch = meta.schematic || null;
+  const schRef = new Map((sch ? sch.components : []).map((c) => [c.ref, c]));
+  const schHash = new Map((meta.schematicFiles || []).map((f) => [f.file, f]));
+  const mpnsOf = (refs) => {
+    const by = new Map();
+    for (const ref of refs) { const c = schRef.get(ref); if (c && c.mpn) { const k = c.mpn.value + '\u0000' + c.mpn.field; if (!by.has(k)) by.set(k, { value: c.mpn.value, field: c.mpn.field, refs: [] }); by.get(k).refs.push(ref); } }
+    return [...by.values()];
+  };
   const consent = meta.consent || {};
   return {
     $schema: SCHEMA_URL,
@@ -113,8 +131,16 @@ export function makePassport(board, meta = {}) {
     },
     nets: { declared: s.nets, with_pads: nets.length, items: nets },
     components: { count: s.components, smd: s.smd, through_hole: s.tht, front: s.front, back: s.back, pads: s.pads, items },
-    bom: board.bom.map((r) => ({ qty: r.qty, value: r.value || null, footprint: r.package || null, refs: r.refs })),
-    not_in_this_file: NOT_IN_BOARD_FILE,
+    bom: board.bom.map((r) => ({ qty: r.qty, value: r.value || null, footprint: r.package || null, refs: r.refs, ...(sch ? { mpns: mpnsOf(r.refs) } : {}) })),
+    schematic: sch ? {
+      root: sch.root, title: sch.title, revision: sch.revision, date: sch.date, company: sch.company,
+      files: sch.files.map((f) => ({ ...f, sha256: (schHash.get(f.file) || {}).sha256 || null, bytes: (schHash.get(f.file) || {}).bytes ?? null })),
+      sheets: sch.sheets, missing_files: sch.missing_files,
+      placed_symbols: sch.placed_symbols, power_symbols: sch.power_symbols, fields_seen: sch.fields_seen,
+      components: { count: sch.components.length, with_mpn: sch.with_mpn, items: sch.components },
+      cross_check: crossCheck(board, sch),
+    } : null,
+    not_in_this_file: sch ? NOT_IN_FILES_WITH_SCHEMATIC : NOT_IN_BOARD_FILE,
     agent_rules: AGENT_RULES,
     consent: {
       public_listing: consent.publicListing ? 'granted' : 'not_granted',
@@ -135,7 +161,7 @@ export function makeHardwareMd(p) {
   const L = [];
   const src = p.source;
   L.push(`# Hardware passport: ${p.project.title}`, '');
-  L.push('Machine-readable twin: [`hardware.json`](hardware.json). Every value below was extracted from the board file. Nothing was inferred, and no AI model was used.', '');
+  L.push(`Machine-readable twin: [\`hardware.json\`](hardware.json). Every value below was extracted from the board file${p.schematic ? ' and the schematic files' : ''}. Nothing was inferred, and no AI model was used.`, '');
   L.push('## Project', '', '| | |', '| --- | --- |');
   L.push(`| Title | ${cell(p.project.title)} |`, `| Revision | ${cell(dash(p.project.revision))} |`, `| Company | ${cell(dash(p.project.company))} |`, `| Date in title block | ${cell(dash(p.project.date))} |`);
   if (p.project.description) L.push(`| Description (typed by the exporter) | ${cell(p.project.description)} |`);
@@ -164,9 +190,30 @@ export function makeHardwareMd(p) {
   }
   const c = p.components;
   L.push('', '## Components', '', `${n(c.count)} components: ${n(c.smd)} surface-mount and ${n(c.through_hole)} through-hole, ${n(c.front)} on the front and ${n(c.back)} on the back, ${n(c.pads)} pads in total.`, '');
-  L.push('| Qty | Value | Footprint | References |', '| ---: | --- | --- | --- |');
-  for (const r of p.bom) L.push(`| ${r.qty} | ${cell(dash(r.value))} | ${cell(dash(r.footprint))} | ${cell(r.refs.join(', '))} |`);
-  L.push('', '## Not in this file', '', 'A board file does not contain the following. Do not assume them.', '');
+  const sch = p.schematic;
+  if (sch) {
+    L.push('| Qty | Value | Footprint | Part number in the schematic | References |', '| ---: | --- | --- | --- | --- |');
+    for (const r of p.bom) L.push(`| ${r.qty} | ${cell(dash(r.value))} | ${cell(dash(r.footprint))} | ${cell((r.mpns || []).map((m) => m.value).join(', ') || 'none typed')} | ${cell(r.refs.join(', '))} |`);
+  } else {
+    L.push('| Qty | Value | Footprint | References |', '| ---: | --- | --- | --- |');
+    for (const r of p.bom) L.push(`| ${r.qty} | ${cell(dash(r.value))} | ${cell(dash(r.footprint))} | ${cell(r.refs.join(', '))} |`);
+  }
+  if (sch) {
+    const x = sch.cross_check;
+    const list = (a) => (a.length ? cell(a.slice(0, 20).join(', ')) + (a.length > 20 ? ` and ${a.length - 20} more` : '') : 'none');
+    L.push('', '## Schematic', '', `Read from ${sch.files.filter((f) => f.reached).length} schematic file(s), starting at \`${cell(sch.root)}\`. Only sheet names and the fields typed into symbols were read. The wiring of the schematic was not.`, '');
+    L.push('| | |', '| --- | --- |');
+    L.push(`| Sheets | ${cell(sch.sheets.map((s) => s.name + (s.found ? '' : ' (file not given)')).join(', '))} |`);
+    L.push(`| Placed symbols | ${n(sch.placed_symbols)}, of which ${n(sch.power_symbols)} are power or flag symbols |`, `| Components | ${n(sch.components.count)} |`);
+    L.push(`| With a manufacturer part number typed in | ${n(sch.components.with_mpn)} |`);
+    L.push(`| Fields the designer used | ${cell(sch.fields_seen.slice(0, 12).map((f) => `${f.name} (${f.count})`).join(', ') || 'none')} |`);
+    L.push('', '### Board against schematic', '', x.basis, '', '| | |', '| --- | --- |');
+    L.push(`| Matched by reference | ${n(x.matched)} |`, `| On the board, not in the schematic | ${list(x.on_board_not_in_schematic)} |`, `| In the schematic, not on the board | ${list(x.in_schematic_not_on_board)} |`);
+    L.push(`| Value text differs | ${x.value_differs.length ? cell(x.value_differs.slice(0, 12).map((d) => `${d.ref}: "${d.board}" on the board, "${d.schematic}" in the schematic`).join('; ')) + (x.value_differs.length > 12 ? ` and ${x.value_differs.length - 12} more` : '') : 'none'} |`);
+    L.push(`| Footprint differs | ${x.footprint_differs.length ? cell(x.footprint_differs.slice(0, 8).map((d) => d.ref).join(', ')) + (x.footprint_differs.length > 8 ? ` and ${x.footprint_differs.length - 8} more` : '') : 'none'} |`);
+    L.push('', 'A difference is reported as written in the two files. It is not a judgement about which is right.');
+  }
+  L.push('', '## Not in this file', '', sch ? 'The board and schematic files that were read do not contain the following. Do not assume them.' : 'A board file does not contain the following. Do not assume them.', '');
   for (const x of p.not_in_this_file) L.push(`- ${x}`);
   L.push('', '## Consent declared by the exporter', '', '| | |', '| --- | --- |');
   L.push(`| Listing this board in a public gallery | ${p.consent.public_listing.replace('_', ' ')} |`, `| Use of this board's data for AI training | ${p.consent.ai_training.replace('_', ' ')} |`);
@@ -182,6 +229,7 @@ export function makeAgentsMd(p) {
   L.push('## Where the facts are', '');
   L.push('- [`hardware.json`](hardware.json): the board, extracted from the KiCad board file. Components with positions, nets with the pads on each, copper layers, tracks, vias, the bill of materials and the source of the file.');
   L.push('- [`HARDWARE.md`](HARDWARE.md): the same facts for people.');
+  if (p.schematic) L.push(`- The \`schematic\` section of \`hardware.json\`: sheet names and the fields the designer typed into ${n(p.schematic.components.count)} schematic symbols, including manufacturer part numbers where a field holds one. The wiring of the schematic was not read.`);
   L.push(`- Source board file: ${p.source.url ? `<${p.source.url}>` : dash(p.source.file)}${p.source.sha256 ? ` (sha256 \`${p.source.sha256.slice(0, 16)}…\`)` : ''}.`, '');
   L.push('## The board in one paragraph', '');
   L.push(`${b.copper_layer_count}-layer board, ${b.size_mm.width} × ${b.size_mm.height} mm. ${n(c.count)} components (${n(c.smd)} surface-mount, ${n(c.through_hole)} through-hole), ${n(p.nets.declared)} nets, ${n(p.vias.count)} vias, ${n(p.tracks.length_mm)} mm of routed track. These numbers were computed from the file, not estimated.`, '');

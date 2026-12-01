@@ -119,7 +119,7 @@ async def main():
         await pg.wait_for_function("document.querySelector('#previewSel') && true")
         name, data = await grab(pg, '[data-export="hardware.json"]')
         hw = json.loads(data)
-        check('hardware.json downloads and parses', name == 'hardware.json' and hw['passport_version'] == '0.1')
+        check('hardware.json downloads and parses', name == 'hardware.json' and hw['passport_version'] == '0.2')
         check('hardware.json holds components, nets, layers, vias and source', hw['components']['count'] == 97 and hw['vias']['count'] == 189 and len(hw['board']['layers']) == 4 and len(hw['nets']['items']) > 50 and hw['source']['repository'].endswith('tinyvision-ai-inc/pico-ice'))
         check('hardware.json records the file hash', isinstance(hw['source']['sha256'], str) and len(hw['source']['sha256']) == 64)
         check('licence comes from the repository', hw['source']['license']['name'] == 'MIT')
@@ -248,6 +248,26 @@ async def main():
               'Licensed under the CERN-OHL-P v2' in await pg.inner_text('#source') and await pg.input_value('#title') == 'Variable Board'
               and lic_json['source']['license']['stated_by'] == 'designer in the board file (board text variable "LICENSE")' and lic_json['source']['license_in_file']['text'] == 'Licensed under the CERN-OHL-P v2',
               json.dumps(lic_json['source'].get('license')))
+        # schematic files are optional; when given, their fields reach the passport and the page says what was read
+        fxb = lambda n: (ROOT / 'test/fixtures' / n).read_bytes()
+        await pg.click('#back')
+        await pg.set_input_files('#file', {'name': 'sch-board.kicad_pcb', 'mimeType': 'text/plain', 'buffer': fxb('sch-board.kicad_pcb')})
+        await pg.wait_for_selector('#stage svg')
+        plain = json.loads((await grab(pg, '[data-export="hardware.json"]'))[1])
+        await pg.set_input_files('#schFile', [{'name': n, 'mimeType': 'text/plain', 'buffer': fxb(n)} for n in ('sch-root.kicad_sch', 'sch-child.kicad_sch')])
+        await pg.wait_for_selector('#schInfo.on')
+        info = await pg.inner_text('#schInfo')
+        withsch = json.loads((await grab(pg, '[data-export="hardware.json"]'))[1])
+        hmd = (await grab(pg, '[data-export="HARDWARE.md"]'))[1].decode()
+        r1 = next(c for c in withsch['schematic']['components']['items'] if c['ref'] == 'R1')
+        check('schematic files add sheets, fields and part numbers to the passport, with the field name',
+              plain['schematic'] is None and withsch['schematic']['components']['count'] == 6 and r1['mpn'] == {'value': 'RC0402FR-0710KL', 'field': 'MPN'}
+              and [s['name'] for s in withsch['schematic']['sheets']] == ['(root)', 'Channel A', 'Channel B', 'Power']
+              and withsch['schematic']['cross_check']['on_board_not_in_schematic'] == ['J1'] and len(withsch['schematic']['files'][0]['sha256']) == 64 and '## Schematic' in hmd, info)
+        check('the page states what the schematic added and what it did not read', '2 files, 6 components, 5 with a part number' in info and 'not-given.kicad_sch' in info and 'Wiring in the schematic is not read' in info, info)
+        await pg.click('#schClear')
+        again = json.loads((await grab(pg, '[data-export="hardware.json"]'))[1])
+        check('removing the schematic restores the board-only passport', again['schematic'] is None and await pg.is_hidden('#schClear') and 'Optional' in await pg.inner_text('#schInfo'))
         await pg.click('#back')
         await pg.wait_for_selector('#heroBoard.awake svg .trk', state='attached')
         check('hero draws the real geometry of the bundled board', await pg.locator('#heroBoard svg .trk').count() > 10 and await pg.locator('#heroBoard svg .pad').count() > 300)

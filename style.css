@@ -154,3 +154,10 @@ footer p { margin: 0; }
   .urlform { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* schematic input in the passport block */
+.schrow { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+.ghostfile { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px dashed var(--muted); border-radius: 4px; cursor: pointer; font-size: .92rem; font-weight: 550; }
+.ghostfile:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+.ghostfile input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#schInfo.on { color: inherit; }

@@ -5,14 +5,14 @@ import { createHash } from 'node:crypto';
 import { loadBoard, licenseInFile, makeCard, CARD_PRESETS, makeReadme, makePassport, passportJson, makeHardwareMd, makeAgentsMd, NOT_IN_BOARD_FILE, AGENT_RULES } from '../src/index.js';
 
 const text = readFileSync(new URL('../examples/pico-ice/pico-ice.kicad_pcb', import.meta.url), 'utf8');
-const schema = JSON.parse(readFileSync(new URL('../schema/hardware-passport-0.1.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(readFileSync(new URL('../schema/hardware-passport-0.2.json', import.meta.url), 'utf8'));
 const board = loadBoard(text, { filename: 'pico-ice.kicad_pcb' });
 const source = { kind: 'bundled', file: 'pico-ice.kicad_pcb', repository: 'https://github.com/tinyvision-ai-inc/pico-ice', license: { name: 'MIT', url: 'https://example.org/LICENSE' }, sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) };
 const p = makePassport(board, { source, now: '2026-12-01T00:00:00.000Z' });
 
 test('passport carries every top-level section the schema requires', () => {
   for (const key of schema.required) assert.ok(key in p, `missing ${key}`);
-  assert.equal(p.passport_version, '0.1');
+  assert.equal(p.passport_version, '0.2');
   assert.match(p.source.sha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(JSON.parse(passportJson(p)), JSON.parse(JSON.stringify(p)));
 });

@@ -196,6 +196,11 @@
             <button type="button" class="ghost" data-export="BOM.csv">BOM.csv</button>
             <button type="button" id="dlZip" data-i18n="dlZip">Download all (.zip)</button>
           </div>
+          <div class="schrow">
+            <label class="ghostfile"><input type="file" id="schFile" accept=".kicad_sch" multiple><span data-i18n="schAdd">Add schematic files (.kicad_sch)</span></label>
+            <button type="button" class="ghost" id="schClear" hidden data-i18n="schClear">Remove schematic</button>
+          </div>
+          <p class="hint" id="schInfo" role="status" data-i18n="schHint">Optional. Sheet names and the fields typed into symbols, such as part numbers, are added to the passport. The files stay on this device.</p>
         </section>
 
         <section class="block" aria-labelledby="cardsTitle">
