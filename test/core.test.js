@@ -66,3 +66,25 @@ test('compare reports the change between two revisions', () => {
   assert.equal(vias.b, 189);
   assert.equal(vias.delta, vias.b - vias.a);
 });
+
+// Command line: a rerun with --stable must not change anything while the board file is the same
+test('--stable keeps the recorded time for an unchanged board, and a changed board gets a new one', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, readFileSync: read, writeFileSync: write, copyFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'pcb-readme-'));
+  const cli = new URL('../bin/pcb-readme.js', import.meta.url).pathname;
+  const boardFile = join(dir, 'b.kicad_pcb');
+  copyFileSync(new URL('../examples/pico-ice/pico-ice.kicad_pcb', import.meta.url), boardFile);
+  const run = (...extra) => execFileSync(process.execPath, [cli, boardFile, '-o', join(dir, 'out'), ...extra], { encoding: 'utf8' });
+  run('--generated-at', '2026-01-02T03:04:05.000Z');
+  const first = read(join(dir, 'out', 'hardware.json'), 'utf8');
+  assert.equal(JSON.parse(first).generated.at, '2026-01-02T03:04:05.000Z');
+  run('--stable');
+  assert.equal(read(join(dir, 'out', 'hardware.json'), 'utf8'), first, 'unchanged board: byte-identical passport');
+  write(boardFile, read(boardFile, 'utf8') + '\n');
+  run('--stable');
+  assert.notEqual(JSON.parse(read(join(dir, 'out', 'hardware.json'), 'utf8')).generated.at, '2026-01-02T03:04:05.000Z', 'changed board: new time');
+  assert.throws(() => execFileSync(process.execPath, [cli, boardFile, '-o', join(dir, 'out'), '--generated-at', 'nope'], { stdio: 'pipe' }));
+});

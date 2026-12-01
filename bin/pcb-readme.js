@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // pcb-readme CLI: board.kicad_pcb -> hardware.json, HARDWARE.md, AGENTS.md, BOARD.md, bom.csv, board.svg, card.svg
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, makeCompare, summary, makePassport, passportJson, makeHardwareMd, makeAgentsMd, CARD_PRESETS } from '../src/index.js';
@@ -19,6 +19,9 @@ Options
   --theme <name>      real | layers (default: real)
   --side <F|B>        front or back view (default: F)
   --json              print the board facts as JSON and write nothing
+  --stable            keep the timestamp of an existing hardware.json when the board file is unchanged,
+                      so that regenerating makes no diff (used by the GitHub Action)
+  --generated-at <t>  ISO 8601 time to record instead of now
   -h, --help          show this help`;
 
 const argv = process.argv.slice(2);
@@ -33,6 +36,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--theme') opt.theme = argv[++i];
   else if (a === '--side') opt.side = argv[++i];
   else if (a === '--json') opt.json = true;
+  else if (a === '--stable') opt.stable = true;
+  else if (a === '--generated-at') opt.generatedAt = argv[++i];
   else if (a === '--repo') opt.repo = argv[++i];
   else if (a === '--source-url') opt.sourceUrl = argv[++i];
   else if (a === '--license') opt.license = argv[++i];
@@ -50,12 +55,21 @@ try {
     const text = readFileSync(files[0], 'utf8');
     const b = loadBoard(text, { filename: basename(files[0]), title: opt.title });
     if (opt.card && !CARD_PRESETS[opt.card]) throw new Error(`unknown card preset "${opt.card}". Use one of: ${Object.keys(CARD_PRESETS).join(', ')}`);
+    const sha256 = createHash('sha256').update(text).digest('hex');
+    let now = opt.generatedAt;
+    if (now && Number.isNaN(Date.parse(now))) throw new Error(`--generated-at needs an ISO 8601 time, got "${now}"`);
+    if (!now && opt.stable) {
+      // Same board file as last time: keep the recorded time, so a rerun changes nothing.
+      const prev = join(resolve(opt.out), 'hardware.json');
+      try { if (existsSync(prev)) { const old = JSON.parse(readFileSync(prev, 'utf8')); if (old.source && old.source.sha256 === sha256 && old.generated && old.generated.at) now = old.generated.at; } } catch { /* unreadable: write a fresh one */ }
+    }
     const passport = makePassport(b, {
+      now,
       titleFrom: opt.title ? 'typed by the exporter' : undefined,
       source: {
         kind: opt.sourceUrl || opt.repo ? 'url' : 'local', file: basename(files[0]), url: opt.sourceUrl, repository: opt.repo,
         license: opt.license ? { name: opt.license, statedBy: 'exporter' } : null,
-        sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text),
+        sha256, bytes: Buffer.byteLength(text),
       },
     });
     if (opt.json) { console.log(JSON.stringify({ title: b.title, ...b.stats, bom: b.bom }, null, 2)); process.exit(0); }
