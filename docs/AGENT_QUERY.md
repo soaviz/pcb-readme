@@ -35,6 +35,8 @@ The file may be a `hardware.json` or a `.kicad_pcb`. A board file is compiled on
 
 ## MCP server
 
+With `--context` the server adds nine read-only context tools: see [AGENT_INFRASTRUCTURE.md](AGENT_INFRASTRUCTURE.md). Without it, nothing below changes.
+
 ```bash
 pcb-readme mcp hardware.json
 ```

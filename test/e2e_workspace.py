@@ -170,6 +170,21 @@ async def main():
             ov = await pg.evaluate('document.documentElement.scrollWidth - window.innerWidth')
             check(f'W12 {tab} fits a 360 px screen', ov <= 0, str(ov))
 
+        # W13 Connect: context built from everything open, snippets with the real file names, local mode stated
+        await pg.set_viewport_size({'width': 1440, 'height': 1000})
+        await pg.click('#wsTab-connect'); await ready(pg)
+        check('W13 local mode is stated', 'Your files stay on your device' in await pg.inner_text('#wsLocalMode'))
+        counts = await pg.inner_text('#wsCnCounts')
+        check('W13 the context holds the intent and both reports', '23 requirements' in counts and '2 imported' in counts and '0 interpretations' in counts, counts)
+        check('W13 MCP and CLI snippets name the files', 'wired-board.kicad_pcb' in await pg.inner_text('#wsPanel') and '--intent wired-intent.json' in await pg.inner_text('#wsPanel') and '--context' in await pg.inner_text('#wsPanel'))
+        name, data = await grab(pg, '#wsCnJson')
+        ctxj = json.loads(data)
+        check('W13 ai-context.json download', ctxj['context_version'] == '0.1' and ctxj['interpretations'] == [] and any(s['role'] == 'drc-report' for s in ctxj['sources']))
+        await pg.set_viewport_size({'width': 360, 'height': 740})
+        await pg.click('#wsTab-connect'); await ready(pg)
+        ov = await pg.evaluate('document.documentElement.scrollWidth - window.innerWidth')
+        check('W13 connect fits a 360 px screen', ov <= 0, str(ov))
+
         check('W10 no script errors', errors == [], ' | '.join(errors[:3]))
         await ctx.close()
         await browser.close()

@@ -33,7 +33,7 @@ Vendor-neutral: KiCad and Eagle files today, other tools only through documented
 
 - Done on `feat/hardware-review`: 0.3 Hardware Review. Two or more candidates, component and net diff, overlay, figures classed extracted, measured or estimate, `comparison.json` with hashes and git revisions. See [docs/HARDWARE_REVIEW.md](docs/HARDWARE_REVIEW.md)
 - Done on `feat/hardware-context`: 0.4 Hardware Context. Schematic wiring and its mapping to the board (checked on two real projects), passport 0.3 on request with migration, `design-intent.json` with a compiler, preflight checks, imported KiCad DRC and ERC reports. See [docs/HARDWARE_CONTEXT.md](docs/HARDWARE_CONTEXT.md). Next: buses, a real KiCad 8 and 10 project for the wiring check
-- 0.5 Agent infrastructure: more read-only MCP tools, comparison in the GitHub Action, an evidence-linked context export
+- Done on `feat/agent-infrastructure`: 0.5 Agent infrastructure. Evidence-linked `ai-context.json`, nine read-only MCP context tools, `pcb-readme ci` and an optional check step in the Action. See [docs/AGENT_INFRASTRUCTURE.md](docs/AGENT_INFRASTRUCTURE.md)
 
 ## Not planned
 

@@ -66,12 +66,13 @@ Each item below is covered by the tests in `test/`.
 | Hardware Galaxy | `pcb-readme galaxy` relates several boards by the BOM lines, footprints and net names they share. Command and library only. [Galaxy](docs/GALAXY.md) |
 | Community gallery | A list that owners join by pull request. Empty today. [How to list a board](docs/GALLERY.md) |
 | Hardware review of several candidates | `pcb-readme compare a b c -o review` and the Compare section of the Workspace: component, net, track and via differences, a before/after overlay, a table of figures each marked extracted, measured or estimate, `comparison.json` and `COMPARISON.md` with file hashes and git revisions. Routed length is measured; unrouted connections are a separate straight-line estimate. [Hardware review](docs/HARDWARE_REVIEW.md) |
-| Engineering workspace | A fifth mode on the board page with sections for Explore, Understand, Intent, Compare, Review and Passport, every figure labelled with how it was obtained |
+| Engineering workspace | A fifth mode on the board page with sections for Explore, Understand, Intent, Compare, Review, Connect and Passport, every figure labelled with how it was obtained |
 | Schematic wiring | Pins, wires, labels, power symbols and hierarchical sheets joined into nets and set against the board by pads. On two real projects every net matched. Passport 0.3 on request; 0.2 stays the default. [Hardware context](docs/HARDWARE_CONTEXT.md) |
 | Design intent | `design-intent.json`: requirements you write, checked against the files as pass, fail, unknown or not applicable, with evidence. `pcb-readme intent` |
 | Preflight and imported reports | File-hygiene checks (not a DRC), and DRC and ERC reports written by KiCad, imported as they are. `pcb-readme preflight` |
+| Context for agents | `ai-context.json`: facts, measurements, requirements, imported reports and unknowns, each with its class and evidence. Nine read-only MCP context tools with `pcb-readme mcp --context`. `pcb-readme ci` and an optional check step in the GitHub Action. [Agent infrastructure](docs/AGENT_INFRASTRUCTURE.md) |
 
-Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ to Community gallery are on `feat/roadmap-build`. The rows Hardware review and Engineering workspace are on `feat/hardware-review`, the three after them on `feat/hardware-context`. None of them is on the live site yet.
+Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ to Community gallery are on `feat/roadmap-build`. The rows Hardware review and Engineering workspace are on `feat/hardware-review`, the three after them on `feat/hardware-context`, Context for agents on `feat/agent-infrastructure`. None of them is on the live site yet.
 
 ## Roadmap: not built
 
@@ -180,7 +181,7 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 
 ## Project documents
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md) · [Hardware review](docs/HARDWARE_REVIEW.md) · [Hardware context](docs/HARDWARE_CONTEXT.md)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md) · [Hardware review](docs/HARDWARE_REVIEW.md) · [Hardware context](docs/HARDWARE_CONTEXT.md) · [Agent infrastructure](docs/AGENT_INFRASTRUCTURE.md)
 
 ## Development
 

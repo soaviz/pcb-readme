@@ -15,6 +15,7 @@ export const TABS = [
   { id: 'intent', file: 'intent.js' },
   { id: 'compare', file: 'compare.js' },
   { id: 'review', file: 'review.js' },
+  { id: 'connect', file: 'connect.js' },
   { id: 'passport', file: 'passport.js' },
 ];
 
