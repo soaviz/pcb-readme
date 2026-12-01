@@ -188,6 +188,16 @@ html[data-motion="off"] .stage .viz .netpulse * { animation: none !important; }
 .fnav .ghost { padding: .35rem .7rem; font-size: .85rem; }
 .fcount { margin-left: auto; color: var(--muted); font: 500 .82rem var(--sans); font-stretch: var(--narrow); font-variant-numeric: tabular-nums; }
 
+/* Surface finish (viz/finish.js): decoration only, in Immersive mode only. Each effect follows ?finish=. */
+.stage svg .fin-gloss, .stage .viz .lamp { display: none; pointer-events: none; }
+#board.mode-immersive .stage svg[data-finish~="gloss"] .fin-gloss { display: inline; fill: url(#fin-gloss); stroke: none; }
+#board.mode-immersive .stage svg[data-finish~="metal"] :is(.padf, .padt) .pad { fill: url(#fin-metal); }
+#board.mode-immersive .stage svg[data-finish~="metal"] .padb .pad { fill: url(#fin-metal-b); }
+#board.mode-immersive .stage svg[data-finish~="depth"] .via { fill: url(#fin-via); }
+#board.mode-immersive .stage svg[data-finish~="depth"] .hole { fill: url(#fin-hole); }
+#board.mode-immersive .stage svg[data-finish~="lamp"] .viz .lamp { display: inline; fill: url(#fin-lamp); animation: aw-fade 500ms both; }
+.stage svg.awaken .fin-gloss { animation: aw-fade 600ms both; animation-delay: var(--pads, 1500ms); }
+
 /* layer stack */
 .exploded { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); height: clamp(420px, calc(100vh - 19.5rem), 900px); border: 1px solid var(--line); border-radius: 2px; background: #060c0a; }
 .exscene { position: relative; overflow: hidden; perspective: 1700px; touch-action: none; cursor: grab; outline-offset: -3px; }
@@ -198,6 +208,11 @@ html[data-motion="off"] .stage .viz .netpulse * { animation: none !important; }
 .explane svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .explane .sub { fill-opacity: .82; }
 .explane.dim { opacity: .1; }
+/* plated barrel of a via between the planes it joins; it turns with the stack to keep facing the viewer */
+.expillar { position: absolute; left: 0; top: 0; pointer-events: none; width: max(1.5px, calc(var(--fd) * var(--w))); height: calc((var(--i1) - var(--i0)) * var(--gap, 0) * var(--unit, 1px)); transform-origin: 50% 0;
+  transform: translate3d(calc(var(--fx) * var(--w) - max(1.5px, calc(var(--fd) * var(--w))) / 2), calc(var(--fy) * var(--h)), calc((var(--mid, 0) - var(--i1)) * var(--gap, 0) * var(--unit, 1px))) rotateZ(calc(var(--rz, 0deg) * -1)) rotateX(90deg);
+  background: linear-gradient(90deg, #3e2f12, #8a6a2c 18%, #e2bd62 40%, #fbe7b0 52%, #c99a3c 72%, #4d3a17); opacity: .9; }
+.exscene.moving .exstack.many .expillar { display: none; }
 .exside { padding: 1rem; border-left: 1px solid var(--line); overflow: auto; display: flex; flex-direction: column; gap: 1rem; }
 .exlegend { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .exlayer { width: 100%; display: grid; gap: .1rem; text-align: left; background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: .5rem .65rem; font-weight: 400; }

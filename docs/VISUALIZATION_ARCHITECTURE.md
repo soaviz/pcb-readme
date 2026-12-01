@@ -15,6 +15,7 @@ viz/SceneController.js            the only object app.js talks to
    ├─ viz/InteractionManager.js   pointer and keyboard wiring
    ├─ viz/GeometryAdapter.js      board model to shapes: boxes, nets, layer planes   (no DOM)
    ├─ viz/identity-card.js        identity card SVG                                   (no DOM)
+   ├─ viz/finish.js               surface finish: mask sheen, pad metal, via depth, part light, via barrels
    ├─ viz/hero.js                 landing hero
    └─ loaded on first use
         ├─ viz/net-pulse.js
@@ -32,6 +33,7 @@ viz/immersive.css                 all styling of the layer
 | `MotionEngine` | `tween`, `loop`, `wait`. Stops its frame loop when the tab is hidden. Under reduced motion a tween jumps to its end state. | `PerformanceManager` |
 | `CameraDirector` | `flyTo`, `home`, `drift`, `cancel` on any `[x, y, w, h]` view. Used by the viewer and, with its own view, by the exhibition. | `MotionEngine` |
 | `InteractionManager` | Adds listeners to the stage and the mode switch. Does not replace the viewer's own handlers. | nothing |
+| `finish` | Adds gradients and a mask sheen to each freshly mounted drawing, and via barrels to the layer stack. Decoration only; CSS applies it in Immersive mode only. `?finish=none` or a list (`gloss,metal,depth,lamp,pillars`) chooses effects. | nothing |
 | `PerformanceManager` | Tier from `prefers-reduced-motion`, `deviceMemory`, `hardwareConcurrency`, `saveData`. `?motion=off|low|full` overrides. Writes `data-motion` and `data-hidden` on `<html>` for CSS. | nothing |
 
 ## Integration points in the existing code
@@ -82,7 +84,8 @@ timestamp.
 | Identity card bars | SHA-256 of the file text |
 
 Decoration that carries no data: the hero's lift heights and view angle, the exhibition push-in, the tilt and spacing of the layer
-stack, fades.
+stack, fades, and the surface finish (mask sheen, metal sheen on pads in the drawing's own pad colour, via depth, the light on a
+focused part). Via barrels in the layer stack join the planes each via's `layers` names.
 
 ## Performance
 

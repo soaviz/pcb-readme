@@ -8,6 +8,7 @@ Branches `feat/immersive-experience`, `feat/circuit-awakening-studio` and `feat/
 
 ### Added
 - Net Trace (`src/intelligence/net-trace.js`): distance along the drawn copper of one net from one component. Tracks, vias, pads and filled zones join where their copper outlines overlap. Net Pulse uses it: light runs along the real tracks at one fixed speed and pads light when it arrives. The stage says it shows connectivity, not current direction or magnitude.
+- Surface finish in Immersive mode (`viz/finish.js`): solder mask sheen, a metal sheen on pads in their drawn colour, via depth, a light on the focused part and via barrels in the layer stack. Each effect measured for frame time; `?finish=` chooses them.
 - FAQ on the landing page, linked from the top bar: seventeen questions in English and Korean, search, categories, a link per question. The answers are in the page before any script runs.
 - Schematic reading (`.kicad_sch`): sheets, symbol fields and typed manufacturer part numbers, with a cross-check against the board. `--sch` and `--no-sch` on the command line, "Add schematic files" on the page.
 - Passport format 0.2: `schematic`, `bom[].mpns`, `source.license_in_file`, `source.format`, `source.reader_notes`. Additive. `schema/hardware-passport-0.2.json`.

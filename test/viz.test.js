@@ -147,3 +147,15 @@ test('FAQ: index.html holds the current English text, and English and Korean hav
   // inline marks are the only markup that survives
   assert.equal(inline('a <b> `x<y` [t](https://example.org/a) [bad](javascript:alert(1))'), 'a &lt;b&gt; <code>x&lt;y</code> <a href="https://example.org/a" target="_blank" rel="noopener">t</a> [bad](javascript:alert(1))');
 });
+
+test('surface finish: effects follow ?finish=, colours stay those of the drawing', async () => {
+  const { chosenFinishes, shade, FINISHES } = await import('../viz/finish.js');
+  const at = (search) => chosenFinishes({ location: { search } });
+  assert.deepEqual(at(''), FINISHES, 'every effect by default');
+  assert.deepEqual(at('?finish=none'), []);
+  assert.deepEqual(at('?finish=gloss,lamp,bogus'), ['gloss', 'lamp'], 'unknown names are ignored');
+  assert.equal(shade('#e2bd62', 0), '#e2bd62');
+  assert.equal(shade('#e2bd62', 1), '#ffffff');
+  assert.equal(shade('#e2bd62', -1), '#000000');
+  assert.equal(shade('#808080', 0.5), '#c0c0c0');
+});

@@ -3,6 +3,59 @@
 Branch `feat/circuit-awakening-studio`. Recorded on 2026-11-30 (UTC) in a Linux build container. Every
 figure below was measured there. Nothing is estimated, and nothing was measured on a phone or on Safari.
 
+## Net trace and surface finish (`feat/net-trace`), 2026-12-01 UTC
+
+Recorded on a Mac (macOS 26.6.2) with Playwright, headless. Every figure was measured; nothing is estimated.
+
+| Check | Result |
+| --- | --- |
+| Unit tests (`npm test`) | 85 of 85 pass |
+| Application suite (`test/e2e.py`), Chromium 159 | 159 of 159 pass (154 earlier checks unchanged, 5 new) |
+| Application suite, Playwright WebKit 27.2 (build 2370) | 159 of 159 pass |
+| Studio suite (`test/e2e_studio.py`), Chromium 159 and WebKit 27.2 | 137 of 137 pass on each |
+
+WebKit note: Playwright 1.65.2 ships WebKit build 2388, which on this Mac cannot click anything, not even a
+lone button on a blank page, so both suites stop at their first click on the unchanged code too. Build 2370
+(Playwright 1.64.1) clicks normally and was used for every WebKit figure here.
+
+### Net trace: two reports checked against the files
+
+- pico-ice GND from U6, U3 pad 19: the F.Cu ground fill reaches into the end of the 0.2 x 0.875 mm pad
+  (seven fill vertices lie inside the pad). Real copper; the trace tested only the pad centre.
+- HackRF One GND, 92 pads, and 21 nets with one pad each: stacked pads of one footprint (exposed pad with
+  plated holes, SMA ground pads with stitching holes, a mounting ring with holes inside) and track ends that
+  stop micrometres short of a pad while the track copper overlaps it. Real copper; the trace did not join
+  overlapping pads and tested only the centre of a track end.
+- After the fix, every net of pico-ice (97) and HackRF One (379) reaches every pad from the first part on
+  the net. Nothing reached before is lost. One earlier join was wrong and is gone: a track end 1.13 mm from
+  the centre of the 1.7 mm round pad J2-21 (pico-ice) had been joined because the pad was tested as a square.
+
+### Surface finish, one effect at a time
+
+`test/frames_finish.py`. Milliseconds between animation frames: median / 90th percentile, and frames over
+33 ms. Two runs per setting, 1440 x 1000. Viewer: focus a part and step to the next six times. Stack: drag
+the layer stack round for two seconds. Headless Chromium runs at 60 Hz and headless WebKit here at about
+30 Hz, so a cost smaller than one frame does not show; the figures compare settings, not devices.
+
+| Engine | Board | Viewer, none | gloss | metal | depth | lamp | all four | Stack, none | pillars |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Chromium 159 | pico-ice (189 vias) | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 | 16.7 / 16.7, 0 |
+| Chromium 159 | HackRF One (498 vias) | 16.7 / 16.7, 3 | 16.7 / 16.7, 1 | 16.7 / 16.7, 3 | 16.7 / 16.7, 1 | 16.7 / 16.7, 2 | 16.7 / 16.7, 1 | 16.7 / 16.7, 1 | see below |
+| WebKit 27.2 | pico-ice | 33 / 34, 127 | 33 / 34, 136 | 33 / 34, 136 | 33 / 34, 140 | 33 / 34, 131 | 33 / 34, 132 | 33 / 38, 82 | 33 / 41, 103 |
+| WebKit 27.2 | HackRF One | 33 / 34, 128 | 33 / 34, 140 | 33 / 34, 128 | 33 / 37, 167 | 33 / 34, 133 | 33 / 35, 143 | 37 / 46, 204 | see below |
+
+Via barrels on HackRF One, turning the stack:
+
+| Engine | No barrels | Every barrel always drawn | Barrels step aside while moving (shipped) |
+| --- | --- | --- | --- |
+| Chromium 159 | 16.7 / 16.7, 0 | 16.7 / 50, 158 | 16.7 / 16.7, 3 |
+| WebKit 27.2 | 36 / 45, 195 | 42 / 59, 237 | 38 / 50, 218 |
+
+- The cost of barrels is the number of 3D layers: a plain colour or a fixed angle changed nothing
+  (Chromium p90 stayed at 50 ms); hiding them restored 16.7 ms. Above 250 vias they are taken out of the
+  drawing while the stack turns, opens or changes spacing, and all of them return when it stops.
+- At rest every via has its barrel. On pico-ice (189 vias) they stay while turning, at no measured cost.
+
 ## Roadmap build (`feat/roadmap-build`), 2026-12-01 UTC
 
 This branch adds the FAQ, schematic reading, passport 0.2, Eagle files, agent queries, the GitHub Action,

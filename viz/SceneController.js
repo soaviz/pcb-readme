@@ -7,6 +7,7 @@ import { createCameraDirector } from './CameraDirector.js';
 import { createInteractionManager } from './InteractionManager.js';
 import { components, frameBox, layerPlanes } from './GeometryAdapter.js';
 import { makeIdentityCard, IDENTITY_SIZE } from './identity-card.js';
+import { applyFinish, chosenFinishes } from './finish.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const MODES = ['immersive', 'engineering', 'studio'];
@@ -16,6 +17,7 @@ export function createScene(api) {
   const { $, $$, state, t } = api;
   const perf = createPerformanceManager();
   const motion = createMotionEngine(perf);
+  const finishes = chosenFinishes();
   const camera = createCameraDirector({ getView: api.view.get, setView: api.view.set, getHome: api.view.home, motion });
 
   let current = null;            // board the overlays were built for
@@ -58,6 +60,8 @@ export function createScene(api) {
     const hole = holeOf(c);
     g.append(
       el('path', { class: 'spot', d: `M${R(x0 - m)} ${R(y0 - m)}H${R(x1 + m)}V${R(y1 + m)}H${R(x0 - m)}Z${hole}` }),
+      // A pool of light on the part (surface finish, decoration only; hidden unless the finish includes it).
+      el('circle', { class: 'lamp', cx: R(c.box.cx), cy: R(c.box.cy), r: R(Math.max(c.box.w, c.box.h) * 0.95 + 1.5) }),
       el('path', { class: 'ring', d: hole }),
     );
   }
@@ -216,7 +220,7 @@ export function createScene(api) {
     api.view.set([...api.view.home()]);
     const mod = await import('./exploded.js');
     if (exploded || !immersive()) return;
-    exploded = mod.openExploded({ container: $('#exploded'), svg: svgEl(), board: board(), planes: layerPlanes(board()), t, perf, motion, num: api.num });
+    exploded = mod.openExploded({ container: $('#exploded'), svg: svgEl(), board: board(), planes: layerPlanes(board()), t, perf, motion, num: api.num, finishes });
     $('#exploded').hidden = false; $('#stage').hidden = true; $('#layers').hidden = true;
     btn.setAttribute('aria-pressed', 'true');
     setReadout('');
@@ -289,6 +293,7 @@ export function createScene(api) {
   /* ---------- hooks called by app.js ---------- */
   function onMount() {
     const b = board();
+    applyFinish(svgEl(), finishes);
     if (awake) { for (const w of awake.timers) w.cancel(); awake = null; } // the SVG was replaced; nothing left to animate
     if (b !== current) {
       current = b; comps = b ? components(b) : []; byRef = new Map(comps.map((c) => [c.ref, c]));

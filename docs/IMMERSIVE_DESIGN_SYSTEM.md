@@ -82,6 +82,21 @@ smaller size and a taller line height, set in `:lang(ko)`.
 Three tiers, chosen by `PerformanceManager`: `full`, `low` (short fades, no per-track drawing, no idle
 motion) and `off` (reduced motion: end states only). All animation pauses while the tab is hidden.
 
+## Surface finish
+
+Five effects in `viz/finish.js`, Immersive mode only. None carries data and none states what a board file does not:
+the file does not say whether pads are gold or tin, so pads keep the drawing's pad colour with a sheen on it.
+
+| Effect | What it is | Frame time (docs/QA_REPORT.md) |
+|---|---|---|
+| `gloss` | A soft diagonal sheen on the solder mask, over the near copper and under the bare pads | No change measured |
+| `metal` | A light-to-dark gradient in each pad's own colour | No change measured |
+| `depth` | Via ring bright at its inner rim, drill hole dark at the centre | WebKit, HackRF One: p90 34 to 37 ms |
+| `lamp` | A soft pool of light on the focused part | No change measured |
+| `pillars` | A plated barrel per via between the planes it joins in the layer stack | Above 250 vias the barrels step aside while the stack moves and all return when it stops |
+
+`?finish=none` turns all off; `?finish=gloss,lamp` keeps a subset.
+
 ## Components
 
 - **Mode switch**: three buttons with `aria-pressed`. Immersive, Engineering, Exhibition.

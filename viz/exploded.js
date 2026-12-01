@@ -1,9 +1,12 @@
 // Layer stack: the copper layers of the board pulled apart in the order the file lists them.
 // Built with CSS 3D transforms on per-layer SVGs cut from the viewer's own drawing, so it needs no WebGL
 // and has nothing to fall back from. The spacing is exaggerated for reading; it is not the board thickness.
-const R = (v) => Math.round(v * 1000) / 1000;
+import { viaPillars } from './finish.js';
 
-export function openExploded({ container, svg, board, planes, t, perf, motion, num }) {
+const R = (v) => Math.round(v * 1000) / 1000;
+const PILLARS_WHILE_MOVING = 250;
+
+export function openExploded({ container, svg, board, planes, t, perf, motion, num, finishes = [] }) {
   const [x0, y0, x1, y1] = board.bbox;
   const m = 2;
   const vb = [x0 - m, y0 - m, x1 - x0 + m * 2, y1 - y0 + m * 2].map(R);
@@ -47,6 +50,14 @@ export function openExploded({ container, svg, board, planes, t, perf, motion, n
     els.push({ plane, btn, name: pl.name });
   });
   stack.style.setProperty('--mid', (planes.length - 1) / 2);
+  // Plated barrels between planes. Each is its own 3D layer; past a few hundred they cost more than a frame
+  // while the stack moves (measured: docs/QA_REPORT.md), so on such boards they step aside while it turns
+  // and all come back when it stops. None is ever left out at rest.
+  const pillars = finishes.includes('pillars') && planes.length > 1 ? viaPillars(board, planes, vb) : [];
+  stack.append(...pillars);
+  stack.classList.toggle('many', pillars.length > PILLARS_WHILE_MOVING);
+  let still = 0;
+  const moving = (ms) => { scene.classList.add('moving'); clearTimeout(still); if (ms !== undefined) still = setTimeout(() => scene.classList.remove('moving'), ms); };
 
   const label = document.createElement('label');
   label.className = 'exgap';
@@ -72,26 +83,28 @@ export function openExploded({ container, svg, board, planes, t, perf, motion, n
   const ro = 'ResizeObserver' in globalThis ? new ResizeObserver(fit) : null;
   if (ro) ro.observe(scene);
 
-  range.oninput = () => { state.gap = +range.value; apply(); };
+  range.oninput = () => { state.gap = +range.value; apply(); moving(250); };
   const target = 62;
+  moving();
   const opening = motion.tween({ duration: perf.tier === 'low' ? 350 : 900, update: (k) => { state.gap = Math.round(target * k); range.value = String(state.gap); apply(); } });
+  opening.finished.then(() => { if (!drag) moving(0); });
 
   let drag = null;
-  scene.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; scene.setPointerCapture(e.pointerId); opening.cancel(); });
+  scene.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; scene.setPointerCapture(e.pointerId); opening.cancel(); moving(); });
   scene.addEventListener('pointermove', (e) => {
     if (!drag) return;
     state.rz += (e.clientX - drag.x) * 0.4; state.rx = Math.max(15, Math.min(82, state.rx - (e.clientY - drag.y) * 0.3));
     drag = { x: e.clientX, y: e.clientY }; apply();
   });
-  const end = () => { drag = null; };
+  const end = () => { drag = null; moving(150); };
   scene.addEventListener('pointerup', end); scene.addEventListener('pointercancel', end);
   scene.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') state.rz -= 8; else if (e.key === 'ArrowRight') state.rz += 8;
     else if (e.key === 'ArrowUp') state.rx = Math.max(15, state.rx - 6); else if (e.key === 'ArrowDown') state.rx = Math.min(82, state.rx + 6);
     else if (e.key === '0') { state.rx = 58; state.rz = -32; }
     else return;
-    e.preventDefault(); apply();
+    e.preventDefault(); apply(); moving(250);
   });
 
-  return { close() { opening.cancel(); if (ro) ro.disconnect(); container.replaceChildren(); } };
+  return { close() { clearTimeout(still); opening.cancel(); if (ro) ro.disconnect(); container.replaceChildren(); } };
 }
