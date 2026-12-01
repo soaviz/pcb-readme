@@ -28,7 +28,7 @@ export const FAQ = {
       ] },
       { id: 'files', name: 'Files and compatibility', items: [
         { id: 'formats', q: 'Which files can it read?', a: [
-          'KiCad board files (`.kicad_pcb`). Boards from six open hardware projects, written by KiCad 5, 6, 7 and 8, have been run through every view.',
+          'KiCad board files (`.kicad_pcb`). Boards from six open hardware projects, written by KiCad 5, 6, 7 and 8, have been run through every view, and so has one KiCad 9 board. For KiCad 10 only small test files have been tried.',
           'KiCad schematic files (`.kicad_sch`) can be added for sheet names and the fields typed into symbols, such as part numbers.' ] },
         { id: 'other-eda', q: 'Does it work with Altium, Eagle or EasyEDA files?', a: [
           'Not today. Only KiCad files are read. If you can export your board to KiCad, that file works.' ] },
@@ -88,7 +88,7 @@ export const FAQ = {
       ] },
       { id: 'files', name: '파일과 호환성', items: [
         { id: 'formats', q: '어떤 파일을 읽을 수 있나요?', a: [
-          'KiCad 보드 파일(`.kicad_pcb`)입니다. KiCad 5, 6, 7, 8로 만든 오픈 하드웨어 프로젝트 6개의 보드를 모든 화면에서 확인했습니다.',
+          'KiCad 보드 파일(`.kicad_pcb`)입니다. KiCad 5, 6, 7, 8로 만든 오픈 하드웨어 프로젝트 6개의 보드와 KiCad 9 보드 1개를 모든 화면에서 확인했습니다. KiCad 10은 작은 테스트 파일만 확인했습니다.',
           'KiCad 회로도 파일(`.kicad_sch`)을 추가하면 시트 이름과 심볼에 적힌 필드(부품 번호 등)를 읽습니다.' ] },
         { id: 'other-eda', q: 'Altium, Eagle, EasyEDA 파일도 되나요?', a: [
           '지금은 안 됩니다. KiCad 파일만 읽습니다. 보드를 KiCad로 내보낼 수 있다면 그 파일은 읽을 수 있습니다.' ] },
