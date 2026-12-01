@@ -10,7 +10,7 @@ import { makeIdentityCard, IDENTITY_SIZE } from './identity-card.js';
 import { applyFinish, chosenFinishes } from './finish.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const MODES = ['immersive', 'engineering', 'studio'];
+const MODES = ['immersive', 'engineering', 'studio', 'workspace'];
 const R = (v) => Math.round(v * 1000) / 1000;
 
 export function createScene(api) {
@@ -278,12 +278,13 @@ export function createScene(api) {
     for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === (exhibit ? 'exhibition' : state.mode)));
     $('#explode').hidden = !immersive();
     if (api.onStudio) api.onStudio(state.mode === 'studio');
+    if (api.onWorkspace) api.onWorkspace(state.mode === 'workspace');
   }
   function setMode(mode) {
     if (mode === 'exhibition') { openExhibition(); return; }
     if (!MODES.includes(mode) || mode === state.mode) { applyMode(); return; }
     state.mode = mode;
-    if (mode !== 'studio') { try { localStorage.setItem('pcb-readme:mode', mode); } catch { /* storage is optional */ } }
+    if (mode !== 'studio' && mode !== 'workspace') { try { localStorage.setItem('pcb-readme:mode', mode); } catch { /* storage is optional */ } }
     toggleExplode(false);
     if (mode !== 'immersive') { finishAwaken(); release({ fly: false, keepSelection: mode === 'studio' }); camera.cancel(); setReadout(''); }
     applyMode();
