@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soaviz.github.io/pcb-readme/schema/intent-report-0.1.json",
+  "title": "Design Intent Report 0.1",
+  "description": "Each requirement from a design-intent.json, checked against values read or measured from the design files.",
+  "type": "object",
+  "required": [
+    "intent_report_version",
+    "generated",
+    "intent",
+    "board",
+    "board_matches_intent",
+    "schematic_read",
+    "counts",
+    "results",
+    "unmatched_constraints",
+    "limits"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "intent_report_version": {
+      "const": "0.1"
+    },
+    "generated": {
+      "type": "object",
+      "required": [
+        "tool",
+        "tool_version",
+        "at",
+        "method"
+      ]
+    },
+    "intent": {
+      "type": "object",
+      "required": [
+        "title",
+        "intent_version",
+        "sha256",
+        "written_for"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "board": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "board_matches_intent": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "schematic_read": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "pass",
+        "fail",
+        "unknown",
+        "not_applicable"
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "params",
+          "status",
+          "reason",
+          "evidence",
+          "class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown",
+              "not_applicable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "value",
+                "class"
+              ],
+              "properties": {
+                "what": {
+                  "type": "string"
+                },
+                "class": {
+                  "enum": [
+                    "extracted",
+                    "measured"
+                  ]
+                },
+                "method": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "class": {
+            "const": "requirement"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "unmatched_constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

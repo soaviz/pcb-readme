@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.kicad.org/erc.v1.json",
+  "coordinate_units": "mm",
+  "date": "2026-12-01T10:00:00+0000",
+  "kicad_version": "9.0.6",
+  "source": "wired-root.kicad_sch",
+  "sheets": [
+    { "path": "/", "uuid_path": "/40000000-0000-4000-8000-000000000001", "violations": [] },
+    { "path": "/Child/", "uuid_path": "/40000000-0000-4000-8000-000000000001/42000000-0000-4000-8000-000000000001", "violations": [
+      { "type": "pin_not_connected", "description": "Pin not connected", "severity": "error",
+        "items": [ { "uuid": "44000000-0000-4000-8000-000000000004", "description": "Symbol R6 Pin 1 [Passive, Line]", "pos": { "x": 100, "y": 56.19 } } ] }
+    ] }
+  ]
+}

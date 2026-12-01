@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soaviz.github.io/pcb-readme/schema/review-0.1.json",
+  "title": "Review 0.1",
+  "description": "Preflight checks computed by pcb-readme from the design files, and reports imported from KiCad's own checkers, kept apart. Not a design rule check.",
+  "type": "object",
+  "required": [
+    "review_version",
+    "generated",
+    "board",
+    "preflight",
+    "imported_reports",
+    "not_done"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "review_version": {
+      "const": "0.1"
+    },
+    "generated": {
+      "type": "object",
+      "required": [
+        "tool",
+        "tool_version",
+        "at",
+        "method"
+      ]
+    },
+    "board": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "preflight": {
+      "type": "object",
+      "required": [
+        "class",
+        "checks",
+        "counts",
+        "scope"
+      ],
+      "properties": {
+        "class": {
+          "const": "computed"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "status",
+              "count",
+              "items",
+              "method"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^P\\d\\d$"
+              },
+              "status": {
+                "enum": [
+                  "pass",
+                  "finding",
+                  "not_applicable"
+                ]
+              },
+              "count": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "method": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "pass",
+            "finding",
+            "not_applicable"
+          ]
+        },
+        "scope": {
+          "type": "string"
+        }
+      }
+    },
+    "imported_reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "tool",
+          "class",
+          "sha256",
+          "kicad_version",
+          "date",
+          "source",
+          "counts",
+          "by_type"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "drc",
+              "erc"
+            ]
+          },
+          "class": {
+            "const": "imported"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "severity",
+                "description",
+                "excluded",
+                "items"
+              ],
+              "properties": {
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "excluded": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "unconnected_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "severity",
+                "description",
+                "excluded",
+                "items"
+              ],
+              "properties": {
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "excluded": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "schematic_parity": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "severity",
+                "description",
+                "excluded",
+                "items"
+              ],
+              "properties": {
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "excluded": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "violations"
+              ],
+              "properties": {
+                "violations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "severity",
+                      "description",
+                      "excluded",
+                      "items"
+                    ],
+                    "properties": {
+                      "severity": {
+                        "enum": [
+                          "error",
+                          "warning"
+                        ]
+                      },
+                      "excluded": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "link_to_board": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "not_done": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

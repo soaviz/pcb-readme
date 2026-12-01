@@ -1,0 +1,23 @@
+{
+  "$schema": "https://soaviz.github.io/pcb-readme/schema/design-intent-0.1.json",
+  "intent_version": "0.1",
+  "title": "Wired fixture intent",
+  "board": { "file": "wired-board.kicad_pcb", "sha256": null },
+  "requirements": [
+    { "id": "two-layers", "kind": "copper_layers", "count": 2 },
+    { "id": "fits", "kind": "board_size_max", "width_mm": 50, "height_mm": 25, "note": "The enclosure slot is 50 by 25 mm." },
+    { "id": "u2-here", "kind": "component_present", "ref": "U2" },
+    { "id": "decoupling", "kind": "distance_max", "a": "C1", "b": "U2", "max_mm": 5 },
+    { "id": "mid-routed", "kind": "net_routed", "net": "/MID" },
+    { "id": "sda-short", "kind": "net_length_max", "net": "SDA", "max_mm": 30 },
+    { "id": "sda-width", "kind": "net_width_min", "net": "SDA", "min_mm": 0.15 },
+    { "id": "pullups", "kind": "pads_on_net", "net": "SDA", "pads": ["R2.2", "R3.1", "R4.2"] },
+    { "id": "pn", "kind": "part_number_present", "refs": ["U2"] },
+    { "id": "missing-part", "kind": "distance_min", "a": "U9", "b": "U2", "min_mm": 1 }
+  ],
+  "component_constraints": [
+    { "id": "resistors-front", "match": { "ref_prefix": "R" }, "side": "front", "rotation_deg": [0, 180] },
+    { "id": "u2-edge", "match": { "refs": ["U2"] }, "min_edge_clearance_mm": 5 },
+    { "id": "test-points", "match": { "ref_prefix": "TP" }, "side": "back" }
+  ]
+}
