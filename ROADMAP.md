@@ -27,8 +27,17 @@ Targets, not promises. Nothing below exists yet unless it is marked done. "Done 
 - Written, open for comment: [a proposal](docs/AI_TRAINING_CONSENT_PROPOSAL.md) for how consent to AI training could be collected and audited. No collection will be built before it has been reviewed in public.
 - Done on `feat/roadmap-build`: Eagle XML board files. Nobody had asked for a format yet, so the choice was made by what is readable and common. Next format: by request
 
+## 0.3 to 0.5: review, context and agent infrastructure
+
+Vendor-neutral: KiCad and Eagle files today, other tools only through documented file formats. No placement or routing is planned.
+
+- Done on `feat/hardware-review`: 0.3 Hardware Review. Two or more candidates, component and net diff, overlay, figures classed extracted, measured or estimate, `comparison.json` with hashes and git revisions. See [docs/HARDWARE_REVIEW.md](docs/HARDWARE_REVIEW.md)
+- 0.4 Hardware Context: schematic wiring, schematic-to-board mapping, a design intent file, preflight checks, imported DRC and ERC reports
+- 0.5 Agent infrastructure: more read-only MCP tools, comparison in the GitHub Action, an evidence-linked context export
+
 ## Not planned
 
-- Design rule checks, simulation or electrical analysis. No studio scene will show current, voltage, heat or timing
+- Design rule checks, simulation or electrical analysis. No studio scene will show current, voltage, heat or timing. Reports made by KiCad's own checks may be imported and shown as such
+- Automatic placement or routing
 - AI-written descriptions mixed with extracted facts
 - Any data collection without explicit, separate consent

@@ -65,8 +65,10 @@ Each item below is covered by the tests in `test/`.
 | GitHub Action | Regenerates the passport files on every push, with no diff while the board is unchanged. [Action](docs/GITHUB_ACTION.md) |
 | Hardware Galaxy | `pcb-readme galaxy` relates several boards by the BOM lines, footprints and net names they share. Command and library only. [Galaxy](docs/GALAXY.md) |
 | Community gallery | A list that owners join by pull request. Empty today. [How to list a board](docs/GALLERY.md) |
+| Hardware review of several candidates | `pcb-readme compare a b c -o review` and the Compare section of the Workspace: component, net, track and via differences, a before/after overlay, a table of figures each marked extracted, measured or estimate, `comparison.json` and `COMPARISON.md` with file hashes and git revisions. Routed length is measured; unrouted connections are a separate straight-line estimate. [Hardware review](docs/HARDWARE_REVIEW.md) |
+| Engineering workspace | A fifth mode on the board page with sections for Explore, Understand, Compare and Passport, every figure labelled with how it was obtained |
 
-Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ down are on `feat/roadmap-build`. None of them is on the live site yet.
+Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ to Community gallery are on `feat/roadmap-build`. The last two rows are on `feat/hardware-review`. None of them is on the live site yet.
 
 ## Roadmap: not built
 
@@ -105,6 +107,9 @@ npx github:soaviz/pcb-readme board.kicad_pcb -o out \
 
 npx github:soaviz/pcb-readme compare old.kicad_pcb new.kicad_pcb
 # prints a Markdown table of what changed
+
+npx github:soaviz/pcb-readme compare a.kicad_pcb b.kicad_pcb c.kicad_pcb -o review
+# writes review/comparison.json, COMPARISON.md and overlay SVGs (board.kicad_pcb@v1.0 reads a git revision)
 
 npx github:soaviz/pcb-readme board.kicad_pcb --card threads
 # card presets: og, github, x, linkedin, threads
@@ -171,7 +176,7 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 
 ## Project documents
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md) · [Hardware review](docs/HARDWARE_REVIEW.md)
 
 ## Development
 
@@ -181,6 +186,7 @@ npm test                 # 75 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
 python3 test/e2e.py      # optional: 154 browser checks at four screen widths (needs Playwright)
 python3 test/e2e_studio.py           # 137 browser checks for the studio
+python3 test/e2e_workspace.py        # browser checks for the engineering workspace
 BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 

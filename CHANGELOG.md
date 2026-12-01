@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added on `feat/hardware-review` (0.3, Hardware Review)
+- `src/review/compare.js`: comparison of two or more candidate boards. A table of figures, each classed extracted, measured or estimate with its method. Routed track length is measured from drawn copper; a per-net Euclidean minimum spanning tree of pad centres is reported separately as a placement estimate, also for the nets that have no copper yet. Nets joined by drawn copper are counted with Net Trace started from one pad.
+- Component-level diff (reference, value, footprint, movement, rotation, side, pad nets) and net-level diff (pads joined and left as `REF.pad`, new and gone nets, same pads under another name), on top of the existing component pairing and track, via and zone comparison.
+- `src/review/overlay.js`: before/after overlay SVG. The earlier file is dashed, the later solid, changed parts boxed, with a legend.
+- `comparison.json` (`schema/hardware-comparison-0.1.json`) and `COMPARISON.md`. Each candidate records the SHA-256 and size of the file and, from the command line, what git says about it.
+- `pcb-readme compare` takes more than two boards and `--json`, `-o`, `--baseline`, `--align`, `--nets`, `--no-connectivity`. A board named `path@revision` is read from git. `compare a b` with no option prints the same table as before.
+- `src/hash.js`: synchronous SHA-256 in plain JavaScript, checked against node:crypto.
+- Engineering workspace: a fifth mode on the board page (`?mode=workspace&tab=…`) with Explore, Understand, Compare and Passport sections. `workspace/`.
+- Fixture `test/fixtures/rev-c.kicad_pcb` (a third candidate), `test/review.test.js` (13 tests), `test/e2e_workspace.py` (browser checks), `docs/HARDWARE_REVIEW.md`.
+
 Branches `feat/immersive-experience`, `feat/circuit-awakening-studio` and `feat/roadmap-build`. Not on the production site.
 
 ### Added
