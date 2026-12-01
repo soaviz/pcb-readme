@@ -4,9 +4,13 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadBoard, renderSVG, makeReadme, makeCard, bomCsv, makeCompare, summary, makePassport, passportJson, makeHardwareMd, makeAgentsMd, CARD_PRESETS } from '../src/index.js';
+import { createQuery, QUERY_TOOLS } from '../src/query.js';
+import { serveMcp } from '../src/mcp.js';
 
 const HELP = `pcb-readme <board.kicad_pcb> [options]
 pcb-readme compare <a.kicad_pcb> <b.kicad_pcb>
+pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
+pcb-readme mcp <hardware.json | board.kicad_pcb>
 
 Options
   -o, --out <dir>     output folder (default: ./pcb-readme-out)
@@ -22,7 +26,14 @@ Options
   --stable            keep the timestamp of an existing hardware.json when the board file is unchanged,
                       so that regenerating makes no diff (used by the GitHub Action)
   --generated-at <t>  ISO 8601 time to record instead of now
-  -h, --help          show this help`;
+  -h, --help          show this help
+
+Questions for "query" (answers are JSON read from the passport, nothing is inferred)
+${QUERY_TOOLS.map((t) => `  ${t.name.padEnd(21)}${t.description.split('. ')[0]}`).join('\n')}
+  Examples: pcb-readme query hardware.json get_component ref=U6
+            pcb-readme query board.kicad_pcb connected_components ref=U6 max_net_pads=20
+
+"mcp" serves the same questions to an AI agent as a Model Context Protocol server on stdin/stdout.`;
 
 const argv = process.argv.slice(2);
 const opt = { out: 'pcb-readme-out', theme: 'real', side: 'F' };
@@ -45,9 +56,28 @@ for (let i = 0; i < argv.length; i++) {
   else files.push(a);
 }
 const read = (p, title) => loadBoard(readFileSync(p, 'utf8'), { filename: basename(p), title });
+// A passport from either kind of file: hardware.json as it is, or a board file compiled on the spot.
+const passportOf = (p) => {
+  const text = readFileSync(p, 'utf8');
+  if (/^\s*\{/.test(text)) return JSON.parse(text);
+  return makePassport(loadBoard(text, { filename: basename(p) }), { source: { kind: 'local', file: basename(p), sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) } });
+};
 
 try {
-  if (files[0] === 'compare') {
+  if (files[0] === 'query') {
+    if (files.length < 3) throw new Error('query needs a file and a question, for example: pcb-readme query hardware.json get_component ref=U6');
+    const args = {};
+    for (const a of files.slice(3)) {
+      const i = a.indexOf('=');
+      if (i < 1) throw new Error(`arguments are written name=value, got "${a}"`);
+      const v = a.slice(i + 1);
+      args[a.slice(0, i)] = /^-?\d+$/.test(v) && /(_pads|^min_|^max_)/.test(a.slice(0, i)) ? Number(v) : v;
+    }
+    console.log(JSON.stringify(createQuery(passportOf(files[1])).call(files[2], args), null, 2));
+  } else if (files[0] === 'mcp') {
+    if (files.length !== 2) throw new Error('mcp needs one file: hardware.json or a board file');
+    await serveMcp(passportOf(files[1]));
+  } else if (files[0] === 'compare') {
     if (files.length !== 3) throw new Error('compare needs two board files');
     const a = read(files[1]), b = read(files[2]);
     console.log(makeCompare(a, b, { a: basename(files[1]), b: basename(files[2]) }));
