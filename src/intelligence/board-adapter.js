@@ -94,6 +94,8 @@ export function buildModel(board, meta = {}) {
   lim('missing-references', components.filter((c) => c.refStatus === 'missing').length);
   lim('default-track-widths', defaultWidths);
   if (!capabilities.outline) limitations.push({ code: 'outline-approximated', count: 0 });
+  // readers for other formats say what they could not take from the file
+  if (board.eagle) { lim('eagle-auto-via-size', board.eagle.autoViaDiameters); lim('eagle-auto-pad-size', board.eagle.autoPadDiameters); lim('eagle-pours-not-read', board.eagle.pours); }
 
   const byId = new Map();
   for (const list of [components, netList, vias, layers]) for (const e of list) byId.set(e.id, e);

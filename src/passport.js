@@ -58,9 +58,18 @@ export function makePassport(board, meta = {}) {
     return { name: l.name, type: l.type || null, track_segments: t.segments, track_length_mm: r1(t.length), zone_fills: board.zones.filter((z) => z.layer === l.name).length };
   });
 
+  // An Eagle via may leave its diameter to the design rules. That is reported as unknown, never as a number.
+  const isEagle = board.format === 'eagle';
+  const readerNotes = [];
+  if (isEagle && board.eagle) {
+    if (board.eagle.autoViaDiameters) readerNotes.push(`${board.eagle.autoViaDiameters} of ${board.vias.length} vias have no diameter in the file (Eagle leaves it to the design rules). Their diameter is reported as unknown.`);
+    if (board.eagle.autoPadDiameters) readerNotes.push(`${board.eagle.autoPadDiameters} through-hole pads have no diameter in the file.`);
+    if (board.eagle.pours) readerNotes.push(`${board.eagle.pours} copper pours were not read: the file stores their outlines, not the filled copper.`);
+    readerNotes.push('Text and the schematic were not read. Pad and via positions, tracks, nets and the outline were.');
+  }
   const viaSizes = new Map();
   for (const v of board.vias) {
-    const key = `${r3(v.size)}/${r3(v.drill)}`;
+    const key = `${isEagle && v.sizeDefault ? 'unknown' : r3(v.size)}/${r3(v.drill)}`;
     viaSizes.set(key, (viaSizes.get(key) || 0) + 1);
   }
 
@@ -112,10 +121,11 @@ export function makePassport(board, meta = {}) {
       license_note: lic ? null : 'No licence was declared to this tool. Check with the owner before reuse.',
       license_in_file: inFile,
       sha256: src.sha256 || null, bytes: src.bytes ?? null,
-      kicad_format_version: board.version || null, kicad_generator: board.generator || null,
+      format: isEagle ? 'eagle' : 'kicad', format_version: isEagle ? board.formatVersion || null : board.version || null, reader_notes: readerNotes,
+      kicad_format_version: isEagle ? null : board.version || null, kicad_generator: isEagle ? null : board.generator || null,
     },
     board: {
-      size_mm: { width: s.width, height: s.height, basis: s.outline ? 'Edge.Cuts outline' : 'extent of copper (no outline found)' },
+      size_mm: { width: s.width, height: s.height, basis: s.outline ? (isEagle ? 'outline on the Dimension layer' : 'Edge.Cuts outline') : 'extent of copper (no outline found)' },
       thickness_mm: board.thickness,
       copper_layer_count: s.layers,
       layers,
@@ -127,7 +137,7 @@ export function makePassport(board, meta = {}) {
     },
     vias: {
       count: s.vias,
-      by_size: [...viaSizes.entries()].map(([k, count]) => { const [d, h] = k.split('/').map(Number); return { diameter_mm: d, drill_mm: h, count }; }).sort((a, b) => b.count - a.count),
+      by_size: [...viaSizes.entries()].map(([k, count]) => { const [d, h] = k.split('/'); return { diameter_mm: d === 'unknown' ? null : Number(d), drill_mm: Number(h), count }; }).sort((a, b) => b.count - a.count),
     },
     nets: { declared: s.nets, with_pads: nets.length, items: nets },
     components: { count: s.components, smd: s.smd, through_hole: s.tht, front: s.front, back: s.back, pads: s.pads, items },
@@ -169,7 +179,8 @@ export function makeHardwareMd(p) {
   L.push(`| Board file | ${src.url ? `[${cell(src.file)}](${src.url})` : cell(dash(src.file))} |`);
   L.push(`| Repository | ${src.repository ? `<${src.repository}>` : 'not recorded'} |`);
   L.push(`| Licence | ${src.license ? (src.license.url ? `[${cell(src.license.name)}](${src.license.url})` : cell(src.license.name)) + ` (as stated by the ${src.license.stated_by})` : 'not declared. Check with the owner before reuse.'} |`);
-  L.push(`| SHA-256 | ${src.sha256 ? '`' + src.sha256 + '`' : 'not recorded'} |`, `| KiCad format version | ${dash(src.kicad_format_version)} |`);
+  L.push(`| SHA-256 | ${src.sha256 ? '`' + src.sha256 + '`' : 'not recorded'} |`, src.format === 'eagle' ? `| File format | Eagle ${dash(src.format_version)} (XML) |` : `| KiCad format version | ${dash(src.kicad_format_version)} |`);
+  if (src.reader_notes && src.reader_notes.length) { L.push('', 'Notes from the reader:', ''); for (const x of src.reader_notes) L.push(`- ${x}`); }
   const b = p.board;
   L.push('', '## Board', '', '| | |', '| --- | --- |');
   L.push(`| Size | ${b.size_mm.width} × ${b.size_mm.height} mm (${b.size_mm.basis}) |`, `| Thickness | ${b.thickness_mm ? b.thickness_mm + ' mm' : 'not recorded'} |`, `| Copper layers | ${b.copper_layer_count} |`);
@@ -179,7 +190,7 @@ export function makeHardwareMd(p) {
   L.push(`| Track segments | ${n(p.tracks.segments)} |`, `| Track length | ${n(p.tracks.length_mm)} mm (${p.tracks.length_basis.toLowerCase()}) |`, `| Narrowest track | ${p.tracks.narrowest_mm ? p.tracks.narrowest_mm + ' mm' : 'not recorded'} |`, `| Vias | ${n(p.vias.count)} |`);
   if (p.vias.by_size.length) {
     L.push('', '| Via diameter | Drill | Count |', '| ---: | ---: | ---: |');
-    for (const v of p.vias.by_size) L.push(`| ${v.diameter_mm} mm | ${v.drill_mm} mm | ${n(v.count)} |`);
+    for (const v of p.vias.by_size) L.push(`| ${v.diameter_mm === null ? 'not in the file' : v.diameter_mm + ' mm'} | ${v.drill_mm} mm | ${n(v.count)} |`);
   }
   L.push('', '## Nets', '', `${n(p.nets.declared)} nets are declared in the file and ${n(p.nets.with_pads)} connect at least one pad. Net names are the designer's labels. They are not verified functions.`, '');
   const top = p.nets.items.slice(0, 15);

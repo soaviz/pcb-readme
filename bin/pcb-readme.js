@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// pcb-readme CLI: board.kicad_pcb -> hardware.json, HARDWARE.md, AGENTS.md, BOARD.md, bom.csv, board.svg, card.svg
+// pcb-readme CLI: board.kicad_pcb (or an Eagle XML .brd) -> hardware.json, HARDWARE.md, AGENTS.md, BOARD.md, bom.csv, board.svg, card.svg
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -8,7 +8,7 @@ import { createQuery, QUERY_TOOLS } from '../src/query.js';
 import { loadSchematic, buildSchematic } from '../src/schematic.js';
 import { serveMcp } from '../src/mcp.js';
 
-const HELP = `pcb-readme <board.kicad_pcb> [options]
+const HELP = `pcb-readme <board.kicad_pcb | board.brd> [options]
 pcb-readme compare <a.kicad_pcb> <b.kicad_pcb>
 pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
 pcb-readme mcp <hardware.json | board.kicad_pcb>
@@ -31,6 +31,8 @@ Options
                       so that regenerating makes no diff (used by the GitHub Action)
   --generated-at <t>  ISO 8601 time to record instead of now
   -h, --help          show this help
+
+Board files: KiCad .kicad_pcb, and Eagle .brd in XML form (Eagle 6 and later).
 
 Questions for "query" (answers are JSON read from the passport, nothing is inferred)
 ${QUERY_TOOLS.map((t) => `  ${t.name.padEnd(21)}${t.description.split('. ')[0]}`).join('\n')}
@@ -85,7 +87,7 @@ const schematicFor = (boardPath) => {
   if (opt.noSch) return {};
   if (opt.sch) return readSchematic(opt.sch);
   const beside = boardPath.replace(/\.kicad_pcb$/i, '.kicad_sch');
-  return beside !== boardPath && existsSync(beside) ? readSchematic(beside) : {};
+  return /\.kicad_pcb$/i.test(boardPath) && existsSync(beside) ? readSchematic(beside) : {};
 };
 // A passport from either kind of file: hardware.json as it is, or a board file compiled on the spot.
 const passportOf = (p) => {

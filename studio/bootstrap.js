@@ -38,7 +38,7 @@ export function createStudio(api) {
   const otherBoard = () => (state.other ? { board: state.other, title: state.other.title } : null);
   // Controls that let a scene ask for the second file. The file stays in the browser, like the first one.
   function otherPicker(onChange) {
-    const input = h('input', { type: 'file', accept: '.kicad_pcb', class: 'vh', id: 'stOtherFile' });
+    const input = h('input', { type: 'file', accept: '.kicad_pcb,.brd', class: 'vh', id: 'stOtherFile' });
     input.addEventListener('change', () => { const f = input.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { api.setOther(String(r.result), f.name); refreshOther(); onChange(); }; r.readAsText(f); });
     const box = h('div', { class: 'st-other' }, h('label', { class: 'filebtn', for: 'stOtherFile' }, input, h('span', { text: st('otherPick') })));
     if (state.sample && state.sample.vs) box.append(button(st('otherBundled', state.sample.vs.title), async () => { const res = await fetch(state.sample.vs.file); api.setOther(await res.text(), state.sample.vs.title); refreshOther(); onChange(); }, { id: 'stOtherBundled' }));

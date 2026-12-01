@@ -453,6 +453,32 @@ async def main():
         check('S01 when the worker cannot start the layout still completes on the main thread', await ds(pg, 'layoutMode') == 'main-thread' and await ds(pg, 'total') == '194')
         await ctx.close()
 
+        # ---------------- an Eagle board goes through the same ten scenes, and says what its reader could not take ----------------
+        ctx = await browser.new_context(viewport={'width': 1280, 'height': 900}, accept_downloads=True)
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: all_errors.append(str(e)))
+        await pg.goto(BASE + '?lang=en&motion=off')
+        await pg.wait_for_selector('#file', state='attached')
+        await pg.set_input_files('#file', {'name': 'eagle-mini.brd', 'mimeType': 'text/xml', 'buffer': (ROOT / 'test/fixtures/eagle-mini.brd').read_bytes()})
+        await pg.wait_for_selector('#stage svg')
+        check('Eagle: an XML .brd file opens in the viewer with its parts and nets', await pg.input_value('#title') == 'eagle-mini' and await pg.locator('#stage .hit').count() == 3 and await pg.locator('#bom tbody tr').count() == 3)
+        async with pg.expect_download() as d:
+            await pg.click('[data-export="hardware.json"]')
+        ehw = json.loads(Path(await (await d.value).path()).read_text())
+        check('Eagle: the passport names the format and reports an unstated via diameter as unknown', ehw['source']['format'] == 'eagle' and ehw['source']['kicad_format_version'] is None and len(ehw['source']['reader_notes']) == 4
+              and sorted(str(v['diameter_mm']) for v in ehw['vias']['by_size']) == ['0.9', 'None'] and ehw['board']['size_mm']['basis'] == 'outline on the Dimension layer')
+        await pg.click('[data-mode="studio"]')
+        opened = []
+        for sid in ['constellation', 'anatomy', 'intelligence', 'routing', 'placement', 'dna', 'universe', 'density', 'via', 'exhibition']:
+            await pg.click(f'.scene-link[data-scene="{sid}"]')
+            await pg.wait_for_selector(f'#studio[data-scene="{sid}"][data-state="ready"]', timeout=20000)
+            opened.append(sid)
+        check('Eagle: all ten scenes open on the board', len(opened) == 10)
+        await pg.click('.scene-link[data-scene="constellation"]'); await pg.wait_for_selector('#studio[data-scene="constellation"][data-state="ready"]')
+        insp = await pg.inner_text('.studio-inspector')
+        check('Eagle: the inspector lists what the reader could not take from the file', 'no diameter in the Eagle file' in insp and 'copper pour not drawn' in insp, insp[-300:])
+        await ctx.close()
+
         # ---------------- turning a view: a picture stands in for each plane, and nothing of it leaks out ----------------
         ctx = await browser.new_context(viewport={'width': 1280, 'height': 900}, accept_downloads=True)
         pg = await ctx.new_page()

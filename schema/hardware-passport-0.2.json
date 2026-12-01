@@ -199,6 +199,26 @@
               "type": "string"
             }
           }
+        },
+        "format": {
+          "enum": [
+            "kicad",
+            "eagle"
+          ],
+          "description": "Which kind of board file was read"
+        },
+        "format_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reader_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the reader could not take from the file. Empty for KiCad files."
         }
       }
     },
@@ -344,7 +364,11 @@
             ],
             "properties": {
               "diameter_mm": {
-                "type": "number"
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "null when the file does not state it"
               },
               "drill_mm": {
                 "type": "number"

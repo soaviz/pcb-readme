@@ -28,10 +28,11 @@ export const FAQ = {
       ] },
       { id: 'files', name: 'Files and compatibility', items: [
         { id: 'formats', q: 'Which files can it read?', a: [
-          'KiCad board files (`.kicad_pcb`). Boards from six open hardware projects, written by KiCad 5, 6, 7 and 8, have been run through every view, and so has one KiCad 9 board. For KiCad 10 only small test files have been tried.',
+          'KiCad board files (`.kicad_pcb`), and Eagle board files in XML form (`.brd`). KiCad boards from six open hardware projects, written by KiCad 5, 6, 7 and 8, have been run through every view, and so has one KiCad 9 board. For KiCad 10 only small test files have been tried.',
           'KiCad schematic files (`.kicad_sch`) can be added for sheet names and the fields typed into symbols, such as part numbers.' ] },
         { id: 'other-eda', q: 'Does it work with Altium, Eagle or EasyEDA files?', a: [
-          'Not today. Only KiCad files are read. If you can export your board to KiCad, that file works.' ] },
+          'Eagle board files in XML form (`.brd`, Eagle 6 and later) can be opened. Parts, pads, tracks, vias, nets and the outline are read. Copper pours and text are not, and where Eagle leaves a via or pad diameter to its design rules the passport says "unknown" instead of a number.',
+          'Altium and EasyEDA files are not read. If you can export your board to KiCad, that file works.' ] },
         { id: 'schematic', q: 'Does it understand my schematic?', a: [
           'It reads sheet names and symbol fields from `.kicad_sch` files. It does not read the wiring, pin names or nets of the schematic, and it never says what a part or a sheet is for.',
           'A manufacturer part number is reported only when you typed one into a field, and the field name is reported with it.' ] },
@@ -88,10 +89,11 @@ export const FAQ = {
       ] },
       { id: 'files', name: '파일과 호환성', items: [
         { id: 'formats', q: '어떤 파일을 읽을 수 있나요?', a: [
-          'KiCad 보드 파일(`.kicad_pcb`)입니다. KiCad 5, 6, 7, 8로 만든 오픈 하드웨어 프로젝트 6개의 보드와 KiCad 9 보드 1개를 모든 화면에서 확인했습니다. KiCad 10은 작은 테스트 파일만 확인했습니다.',
+          'KiCad 보드 파일(`.kicad_pcb`)과 XML 형식의 Eagle 보드 파일(`.brd`)입니다. KiCad 5, 6, 7, 8로 만든 오픈 하드웨어 프로젝트 6개의 보드와 KiCad 9 보드 1개를 모든 화면에서 확인했습니다. KiCad 10은 작은 테스트 파일만 확인했습니다.',
           'KiCad 회로도 파일(`.kicad_sch`)을 추가하면 시트 이름과 심볼에 적힌 필드(부품 번호 등)를 읽습니다.' ] },
         { id: 'other-eda', q: 'Altium, Eagle, EasyEDA 파일도 되나요?', a: [
-          '지금은 안 됩니다. KiCad 파일만 읽습니다. 보드를 KiCad로 내보낼 수 있다면 그 파일은 읽을 수 있습니다.' ] },
+          'XML 형식의 Eagle 보드 파일(`.brd`, Eagle 6 이상)은 열 수 있습니다. 부품, 패드, 배선, 비아, 넷, 외곽선을 읽습니다. 구리 채움과 글자는 읽지 않고, Eagle이 비아나 패드 지름을 설계 규칙에 맡긴 경우 패스포트에는 숫자 대신 "알 수 없음"으로 적습니다.',
+          'Altium과 EasyEDA 파일은 읽지 않습니다. 보드를 KiCad로 내보낼 수 있다면 그 파일은 읽을 수 있습니다.' ] },
         { id: 'schematic', q: '회로도를 이해하나요?', a: [
           '`.kicad_sch` 파일에서 시트 이름과 심볼 필드를 읽습니다. 회로도의 배선, 핀 이름, 넷은 읽지 않고, 부품이나 시트의 용도를 말하지도 않습니다.',
           '제조사 부품 번호는 필드에 직접 적어 둔 경우에만 표시하고, 어느 필드에서 읽었는지 함께 적습니다.' ] },

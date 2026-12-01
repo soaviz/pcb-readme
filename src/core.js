@@ -264,9 +264,14 @@ function readFootprint(l) {
 }
 
 /* ---------- board model ---------- */
+// Readers for other formats register here (see eagle.js). Each gets the text first and returns a board or null.
+const otherReaders = [];
+export function registerReader(fn) { if (!otherReaders.includes(fn)) otherReaders.push(fn); }
+
 export function loadBoard(text, meta = {}) {
+  for (const read of otherReaders) { const other = read(text, meta); if (other) return other; }
   const root = parseSexpr(text);
-  if (!root || root[0] !== 'kicad_pcb') throw new Error('This is not a KiCad board file (.kicad_pcb).');
+  if (!root || root[0] !== 'kicad_pcb') throw new Error(otherReaders.length ? 'This is not a board file this tool can read (KiCad .kicad_pcb or Eagle .brd in XML form).' : 'This is not a KiCad board file (.kicad_pcb).');
   const b = {
     title: meta.title || '', source: meta.source || '', version: (kid(root, 'version') || [])[1] || '',
     generator: (kid(root, 'generator') || [])[1] || '',
@@ -353,6 +358,12 @@ export function loadBoard(text, meta = {}) {
   };
   for (const list of [b.segs, b.arcs, b.vias]) for (const s of list) s.net = resolveNet(s, s.net);
   for (const fp of b.footprints) for (const p of fp.pads) if (p.netRaw && p.netRaw.length === 1) p.net = resolveNet(p, p.netRaw[0]);
+  return finishBoard(b, meta);
+}
+
+// Everything that is computed from the parsed items: outline, bounding box, statistics, bill of materials.
+// Shared by every reader, so a board from another format gets exactly the same treatment.
+export function finishBoard(b, meta = {}) {
   if (!b.nets.size) {
     for (const fp of b.footprints) for (const p of fp.pads) if (p.net && p.net !== '0') b.nets.add(p.net);
   }
@@ -378,7 +389,7 @@ export function loadBoard(text, meta = {}) {
   b.bbox = bboxOf(b);
   b.stats = statsOf(b);
   b.bom = bomOf(b);
-  if (!b.title) b.title = meta.filename ? meta.filename.replace(/\.kicad_pcb$/i, '') : 'Untitled board';
+  if (!b.title) b.title = meta.filename ? meta.filename.replace(/\.(kicad_pcb|brd)$/i, '') : 'Untitled board';
   return b;
 }
 
