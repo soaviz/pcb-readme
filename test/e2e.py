@@ -206,7 +206,7 @@ async def main():
         pg.on('console', lambda m: errors2.append(m.text) if m.type == 'error' else None)
         vbw = "Number(document.querySelector('#stage svg').getAttribute('viewBox').split(' ')[2])"
         await pg.goto(f'{BASE}?lang=en&motion=full')
-        check('landing headline and subheading are shown', 'Hardware, decoded.' in await pg.inner_text('#hero h1') and 'AI-readable context' in await pg.inner_text('#hero .subhead'))
+        check('landing headline and subheading are shown', 'Hardware, decoded.' in await pg.inner_text('#hero h1') and 'evidence-linked context for humans and AI agents' in await pg.inner_text('#hero .subhead'))
         # exploded hero board: scroll takes the board apart, scrolling back assembles it exactly
         await pg.wait_for_selector('#hero.hero-ready')
         plane = "(i) => document.querySelector(`#heroBoard .hplane[data-i=\"${i}\"]`).getAttribute('transform')"

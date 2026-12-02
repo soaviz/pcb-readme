@@ -169,3 +169,15 @@ footer p { margin: 0; }
 .comlist li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
 .comlist li span { color: var(--muted); flex: 1 1 14rem; overflow-wrap: anywhere; }
 .comlist li button { min-height: 44px; }
+
+/* Landing: the four intelligence sections, each with figures computed live from the bundled board. */
+#intel { border-top: 1px solid var(--line); padding: clamp(2rem, 6vw, 3.5rem) 0 3rem; }
+#intel h2 { font-size: clamp(1.5rem, 4.5vw, 2.2rem); letter-spacing: -.02em; line-height: 1.15; margin: 0 0 .5rem; }
+.intel-lede { color: var(--muted); max-width: 70ch; margin: 0 0 1.2rem; }
+.intel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.intel-card { background: var(--panel); padding: 1rem 1.05rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.intel-card h3 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; } .intel-card p { margin: 0; } .intel-card .label { margin: 0; }
+.intel-card > p:not(.label):not(.intel-live) { color: var(--muted); font-size: .92rem; }
+.intel-live { font: .8rem/1.5 var(--mono); color: #b9e3cf; border-left: 2px solid #23936a; padding: .35rem .6rem; background: #0d1a14; overflow-wrap: anywhere; }
+.intel-live[data-state="failed"] { color: #d8b4ae; border-left-color: #6b4943; }
+.intel-card a.ghost { margin-top: auto; align-self: flex-start; }
