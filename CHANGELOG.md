@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added on `feat/hardware-intelligence-workspace`
+- Hardware Intelligence workspace (the board page's Intelligence mode, formerly Workspace): sections grouped as Explore, Intelligence, Validate, Compare, Connect, Create and Export, opening on an Overview with source coverage instead of a score; a knowledge graph whose every relation names its evidence; a net explorer that keeps shared net names apart from drawn copper; an evidence explorer; a query console over the read-only MCP tools; design analytics. One selection is shared by the board view, the studio and the workspace, and one inspector shows every evidence record of the selection. [docs/HARDWARE_INTELLIGENCE.md](docs/HARDWARE_INTELLIGENCE.md)
+- Pure modules in `src/intelligence/`: `orchestrator.js`, `evidence-registry.js` (JSON Pointers resolved and compared with `hardware.json`), `knowledge-graph.js`, `capabilities.js`, `analytics.js`, `query-dispatcher.js`, `dataset.js`.
+- Landing page: new subheading, an Open Intelligence Workspace button and four sections whose figures are computed live from the bundled board.
+- Tests: `test/evidence-registry.test.js`, `test/intelligence-workspace.test.js` (17), `test/e2e_intelligence.py` (59 checks); CI runs the workspace and intelligence browser suites on Chromium and WebKit.
+
+### Changed on `feat/hardware-intelligence-workspace`
+- The workspace opens on Intelligence → Overview. The Connect section runs the MCP server from a local checkout and states that the context tools are not on `main` yet and that no client connection was tested.
+
 ### Added on `feat/open-core-saas`
 - The live site's address is now https://pcb-readme.vercel.app/ in the README files, `package.json`, the social preview image and the example output. Schema identifiers keep their `soaviz.github.io` URLs, since every passport already written names them.
 - EDA adapter registry (`src/adapters/registry.js`, `pcb-readme adapters`): formats, import and export capabilities, authentication, API availability, verification status and limits for KiCad, Eagle, MODI Factory (unverified, no integration), Altium and EasyEDA (not read) and a generic placement engine.
