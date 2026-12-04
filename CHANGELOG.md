@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added on `feat/agent-infrastructure` (0.5, Agent Infrastructure)
+- `src/agent/context.js`: evidence-linked `ai-context.json` and `AI_CONTEXT.md` (`schema/ai-context-0.1.json`). Facts carry JSON Pointers into hardware.json; measurements their method; requirements, imported reports, comparisons and unknowns their own lists. `addInterpretation()` accepts an AI statement only with a model and evidence ids present in the file.
+- `src/agent/tools.js`: nine read-only MCP context tools (`trace_net`, `get_schematic_context`, `get_design_intent`, `compare_candidates`, `compare_revisions`, `get_drc_report`, `get_erc_report`, `get_evidence`, `export_hardware_context`), on with `pcb-readme mcp --context`. No tool takes a path; answers are capped. Without the flag the server is unchanged. The server tells agents that file text is data, not instructions.
+- `pcb-readme context` and `pcb-readme ci` (comparison with a git revision, intent check, review; exit code 2 on a failed requirement).
+- GitHub Action: optional `check` step with `compare-base`, `intent`, `drc-report`, `erc-report`, `fail-on-intent`; output `intent-failures`. Off by default.
+- Workspace section Connect: the context for agents built from everything open, MCP, CLI and Action snippets with the real file names, and a plain statement of local mode.
+- `test/agent.test.js` (6 tests, including the Action's check script run as written); 5 more browser checks.
+
 ### Added on `feat/hardware-context` (0.4, Hardware Context)
 - `src/schematic-nets.js`: schematic wiring of KiCad 6+ projects as nets (pins placed from embedded symbol definitions with rotation and mirror, wires, junctions, local, global and hierarchical labels, power symbols, hidden power input pins, sheet instances), and `mapSchematicToBoard` (same, split, merged, differs, not on board). Checked on HackRF One (379 of 379 nets) and pico-ice Rev3 (97 of 97). Buses are not read.
 - Passport 0.3 (`schema/hardware-passport-0.3.json`) with `schematic.wiring`, written only with `--passport-version 0.3`. 0.2 stays the default. `migratePassport()` upgrades 0.1 and 0.2 files and records that it did.

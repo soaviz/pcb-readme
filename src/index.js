@@ -11,3 +11,5 @@ export * from './review/reports.js';
 export * from './review/review.js';
 export * from './intent/intent.js';
 export { sha256Hex } from './hash.js';
+export * from './agent/context.js';
+export { createContextTools, CONTEXT_TOOLS } from './agent/tools.js';

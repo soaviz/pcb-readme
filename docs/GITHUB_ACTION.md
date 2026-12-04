@@ -66,3 +66,7 @@ files as the command line tool.
 
 The repository's own workflow runs the action twice on the bundled board and fails if the second run
 changes any file. It has not been tried on GitHub Enterprise Server or on a self-hosted runner.
+
+## Optional check step
+
+On `feat/agent-infrastructure`, `check: true` adds a comparison with a base revision, a design-intent check and the preflight review to the job summary. Off by default. See [AGENT_INFRASTRUCTURE.md](AGENT_INFRASTRUCTURE.md#ci-pcb-readme-ci-and-the-github-action).
