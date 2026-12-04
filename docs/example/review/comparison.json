@@ -1,0 +1,4067 @@
+{
+  "$schema": "https://soaviz.github.io/pcb-readme/schema/hardware-comparison-0.1.json",
+  "comparison_version": "0.1",
+  "generated": {
+    "tool": "pcb-readme",
+    "tool_version": "0.2.0",
+    "at": "2026-12-01T00:00:00.000Z",
+    "method": "Deterministic comparison of the files. No AI model was used. Nothing here ranks the candidates."
+  },
+  "value_classes": {
+    "extracted": "Read from the file as written, or counted from what it contains.",
+    "measured": "Computed from the drawn geometry in the file (track centre lines, outline, filled copper). Method stated per figure.",
+    "estimate": "Computed from pad positions as if every connection were a straight line. A placement figure, not a routed length."
+  },
+  "metric_definitions": [
+    {
+      "key": "board_width_mm",
+      "label": "Board width",
+      "unit": "mm",
+      "class": "measured",
+      "method": "Extent of the Edge.Cuts outline; extent of copper when the file has no outline (see board_extent_basis)."
+    },
+    {
+      "key": "board_height_mm",
+      "label": "Board height",
+      "unit": "mm",
+      "class": "measured",
+      "method": "As board_width_mm."
+    },
+    {
+      "key": "board_extent_basis",
+      "label": "Extent basis",
+      "unit": "",
+      "class": "extracted",
+      "method": "Whether the file has an outline."
+    },
+    {
+      "key": "thickness_mm",
+      "label": "Board thickness",
+      "unit": "mm",
+      "class": "extracted",
+      "method": "general.thickness in the file. Null when absent."
+    },
+    {
+      "key": "copper_layers",
+      "label": "Copper layers",
+      "unit": "",
+      "class": "extracted",
+      "method": "Copper layers declared in the layer table."
+    },
+    {
+      "key": "components",
+      "label": "Components",
+      "unit": "",
+      "class": "extracted",
+      "method": "Footprints with pads, not marked board-only."
+    },
+    {
+      "key": "smd",
+      "label": "Surface-mount",
+      "unit": "",
+      "class": "extracted",
+      "method": "Components without a plated through-hole pad."
+    },
+    {
+      "key": "through_hole",
+      "label": "Through-hole",
+      "unit": "",
+      "class": "extracted",
+      "method": "Components with at least one plated through-hole pad."
+    },
+    {
+      "key": "back_side",
+      "label": "On the back",
+      "unit": "",
+      "class": "extracted",
+      "method": "Components placed on the back layer."
+    },
+    {
+      "key": "pads",
+      "label": "Pads",
+      "unit": "",
+      "class": "extracted",
+      "method": "Pads of the counted components."
+    },
+    {
+      "key": "nets_with_pads",
+      "label": "Nets with pads",
+      "unit": "",
+      "class": "extracted",
+      "method": "Distinct net names on pads."
+    },
+    {
+      "key": "track_pieces",
+      "label": "Track pieces",
+      "unit": "",
+      "class": "extracted",
+      "method": "Segments and arcs."
+    },
+    {
+      "key": "vias",
+      "label": "Vias",
+      "unit": "",
+      "class": "extracted",
+      "method": "Via records."
+    },
+    {
+      "key": "routed_length_mm",
+      "label": "Routed track length",
+      "unit": "mm",
+      "class": "measured",
+      "method": "Sum of segment and arc centre-line lengths drawn in the file."
+    },
+    {
+      "key": "narrowest_track_mm",
+      "label": "Narrowest track",
+      "unit": "mm",
+      "class": "extracted",
+      "method": "Smallest track width in the file. Null when there are no tracks."
+    },
+    {
+      "key": "zone_fill_area_mm2",
+      "label": "Filled zone area",
+      "unit": "mm²",
+      "class": "measured",
+      "method": "Sum of filled-polygon areas stored in the file. Overlapping fills count twice; unfilled zones count zero."
+    },
+    {
+      "key": "nets_joined_by_copper",
+      "label": "Nets joined by drawn copper",
+      "unit": "",
+      "class": "measured",
+      "method": "Nets with two or more pads where drawn tracks, vias, overlapping pads and stored zone fills join every pad (net-trace.js)."
+    },
+    {
+      "key": "nets_partly_joined",
+      "label": "Nets partly joined",
+      "unit": "",
+      "class": "measured",
+      "method": "Nets with copper that leaves at least one pad unjoined."
+    },
+    {
+      "key": "nets_without_copper",
+      "label": "Nets with no copper",
+      "unit": "",
+      "class": "measured",
+      "method": "Nets with two or more pads and no track, via or zone fill of their own. Pads that overlap still count as joined."
+    },
+    {
+      "key": "placement_estimate_mm",
+      "label": "Placement estimate, all nets",
+      "unit": "mm",
+      "class": "estimate",
+      "method": "Sum over nets with two or more pads of the Euclidean minimum spanning tree of pad centres. Not a route."
+    },
+    {
+      "key": "unrouted_estimate_mm",
+      "label": "Placement estimate, nets with no copper",
+      "unit": "mm",
+      "class": "estimate",
+      "method": "The same tree length, only for nets with no copper. What is left to route, measured in straight lines. Not a route."
+    }
+  ],
+  "baseline": "A",
+  "candidates": [
+    {
+      "id": "A",
+      "label": "pico-ice.kicad_pcb",
+      "source": {
+        "file": "pico-ice.kicad_pcb",
+        "label": "pico-ice.kicad_pcb",
+        "sha256": "71471afa7c6aea83338bfd1e36d463f3a8efba5c6cce07795d70bea1a53675b8",
+        "bytes": 2337852,
+        "git": {
+          "ref": "working tree",
+          "path": "examples/pico-ice/pico-ice.kicad_pcb",
+          "commit": "4006ec73f1354b8f53b6966600e740d340dd16a4",
+          "last_commit_touching_file": "3432cce876dfde0dd05fa63a4142b9d78016dbb4",
+          "last_commit_date": "2026-11-30T14:51:28Z",
+          "uncommitted_changes": false
+        },
+        "url": null
+      },
+      "revision": {
+        "title": "pico-ice",
+        "title_block_revision": "REV1",
+        "title_block_date": "2022-08-24",
+        "format": "kicad",
+        "format_version": "20240108",
+        "generator": "pcbnew",
+        "basis": "Title block and header of the file. A revision label is what the designer typed; it is not checked against anything."
+      },
+      "metrics": {
+        "board_width_mm": 22.9,
+        "board_height_mm": 61,
+        "board_extent_basis": "outline",
+        "thickness_mm": 1.5842,
+        "copper_layers": 4,
+        "components": 97,
+        "smd": 93,
+        "through_hole": 4,
+        "back_side": 30,
+        "pads": 455,
+        "nets_with_pads": 97,
+        "track_pieces": 1689,
+        "vias": 189,
+        "routed_length_mm": 2289.4,
+        "narrowest_track_mm": 0.152,
+        "zone_fill_area_mm2": 2281.5,
+        "nets_joined_by_copper": 95,
+        "nets_partly_joined": 0,
+        "nets_without_copper": 0,
+        "placement_estimate_mm": 1885.6,
+        "unrouted_estimate_mm": 0
+      }
+    },
+    {
+      "id": "B",
+      "label": "pico-ice-rev2.kicad_pcb",
+      "source": {
+        "file": "pico-ice-rev2.kicad_pcb",
+        "label": "pico-ice-rev2.kicad_pcb",
+        "sha256": "0316f61eb2aa720d813928798376d8c9e82de620a6dcac50aea67495b981077d",
+        "bytes": 2373458,
+        "git": {
+          "ref": "working tree",
+          "path": "examples/pico-ice/pico-ice-rev2.kicad_pcb",
+          "commit": "4006ec73f1354b8f53b6966600e740d340dd16a4",
+          "last_commit_touching_file": "3432cce876dfde0dd05fa63a4142b9d78016dbb4",
+          "last_commit_date": "2026-11-30T14:51:28Z",
+          "uncommitted_changes": false
+        },
+        "url": null
+      },
+      "revision": {
+        "title": "pico-ice",
+        "title_block_revision": "REV1",
+        "title_block_date": "2022-08-24",
+        "format": "kicad",
+        "format_version": "20211014",
+        "generator": "pcbnew",
+        "basis": "Title block and header of the file. A revision label is what the designer typed; it is not checked against anything."
+      },
+      "metrics": {
+        "board_width_mm": 22.9,
+        "board_height_mm": 61,
+        "board_extent_basis": "outline",
+        "thickness_mm": 1.5842,
+        "copper_layers": 4,
+        "components": 96,
+        "smd": 92,
+        "through_hole": 4,
+        "back_side": 30,
+        "pads": 453,
+        "nets_with_pads": 99,
+        "track_pieces": 1748,
+        "vias": 182,
+        "routed_length_mm": 2267.9,
+        "narrowest_track_mm": 0.152,
+        "zone_fill_area_mm2": 2333.4,
+        "nets_joined_by_copper": 95,
+        "nets_partly_joined": 0,
+        "nets_without_copper": 0,
+        "placement_estimate_mm": 1887.2,
+        "unrouted_estimate_mm": 0
+      }
+    }
+  ],
+  "identical_files": [],
+  "diffs": [
+    {
+      "from": "A",
+      "to": "B",
+      "alignment": {
+        "mode": "file",
+        "offset_mm": [
+          0,
+          0
+        ],
+        "note": "File coordinates are compared as they are. Nothing checks that the two files share an origin."
+      },
+      "components": {
+        "matched": 96,
+        "unchanged": 53,
+        "changed": [
+          {
+            "ref": "C7",
+            "match": "uuid",
+            "before_index": 77,
+            "after_index": 76,
+            "changes": {
+              "moved": {
+                "dx_mm": -3.226,
+                "dy_mm": -4.193,
+                "distance_mm": 5.291
+              }
+            }
+          },
+          {
+            "ref": "C9",
+            "match": "uuid",
+            "before_index": 75,
+            "after_index": 74,
+            "changes": {
+              "moved": {
+                "dx_mm": 2.243,
+                "dy_mm": 0.594,
+                "distance_mm": 2.321
+              },
+              "rotated": {
+                "from_deg": -90,
+                "to_deg": 180,
+                "delta_deg": -90
+              }
+            }
+          },
+          {
+            "ref": "C13",
+            "match": "uuid",
+            "before_index": 82,
+            "after_index": 81,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.182,
+                "dy_mm": -0.969,
+                "distance_mm": 0.986
+              },
+              "rotated": {
+                "from_deg": 0,
+                "to_deg": 180,
+                "delta_deg": -180
+              }
+            }
+          },
+          {
+            "ref": "C28",
+            "match": "uuid",
+            "before_index": 57,
+            "after_index": 56,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.269,
+                "dy_mm": 0.043,
+                "distance_mm": 0.272
+              }
+            }
+          },
+          {
+            "ref": "C31",
+            "match": "uuid",
+            "before_index": 39,
+            "after_index": 38,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.294,
+                "dy_mm": 0,
+                "distance_mm": 0.294
+              },
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D1-K)",
+                  "to": "Net-(C31-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "C32",
+            "match": "uuid",
+            "before_index": 68,
+            "after_index": 67,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D2-A)",
+                  "to": "Net-(C32-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "C36",
+            "match": "uuid",
+            "before_index": 76,
+            "after_index": 75,
+            "changes": {
+              "moved": {
+                "dx_mm": -1.972,
+                "dy_mm": -0.23,
+                "distance_mm": 1.985
+              },
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D6-A)",
+                  "to": "Net-(C36-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "C37",
+            "match": "uuid",
+            "before_index": 98,
+            "after_index": 97,
+            "changes": {
+              "moved": {
+                "dx_mm": -1.013,
+                "dy_mm": -0.045,
+                "distance_mm": 1.014
+              }
+            }
+          },
+          {
+            "ref": "C42",
+            "match": "uuid",
+            "before_index": 80,
+            "after_index": 79,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.165,
+                "dy_mm": 0.006,
+                "distance_mm": 0.165
+              }
+            }
+          },
+          {
+            "ref": "D1",
+            "match": "uuid",
+            "before_index": 54,
+            "after_index": 53,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.396,
+                "dy_mm": 0,
+                "distance_mm": 0.396
+              },
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D1-K)",
+                  "to": "Net-(C31-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "D2",
+            "match": "uuid",
+            "before_index": 36,
+            "after_index": 35,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D2-A)",
+                  "to": "Net-(C32-Pad1)"
+                },
+                {
+                  "pad": "2",
+                  "from": "Net-(D2-RK)",
+                  "to": "Net-(D2-Pad2)"
+                },
+                {
+                  "pad": "3",
+                  "from": "Net-(D2-GK)",
+                  "to": "Net-(D2-Pad3)"
+                },
+                {
+                  "pad": "4",
+                  "from": "Net-(D2-BK)",
+                  "to": "Net-(D2-Pad4)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "D4",
+            "match": "uuid",
+            "before_index": 72,
+            "after_index": 71,
+            "changes": {
+              "moved": {
+                "dx_mm": 3.554,
+                "dy_mm": 0.079,
+                "distance_mm": 3.555
+              },
+              "rotated": {
+                "from_deg": 180,
+                "to_deg": 0,
+                "delta_deg": -180
+              }
+            }
+          },
+          {
+            "ref": "D5",
+            "match": "uuid",
+            "before_index": 33,
+            "after_index": 32,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D5-K)",
+                  "to": "Net-(D5-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "D6",
+            "match": "uuid",
+            "before_index": 93,
+            "after_index": 92,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.501,
+                "dy_mm": 1.071,
+                "distance_mm": 1.182
+              },
+              "rotated": {
+                "from_deg": 0,
+                "to_deg": 180,
+                "delta_deg": -180
+              },
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(D6-A)",
+                  "to": "Net-(C36-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "FID1",
+            "match": "uuid",
+            "before_index": 51,
+            "after_index": 50,
+            "changes": {
+              "moved": {
+                "dx_mm": 7.918,
+                "dy_mm": 8.48,
+                "distance_mm": 11.602
+              }
+            }
+          },
+          {
+            "ref": "J1",
+            "match": "uuid",
+            "before_index": 26,
+            "after_index": 25,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "A5",
+                  "from": "Net-(J1-CC1)",
+                  "to": "Net-(J1-PadA5)"
+                },
+                {
+                  "pad": "A8",
+                  "from": "unconnected-(J1-SBU1-PadA8)",
+                  "to": "unconnected-(J1-PadA8)"
+                },
+                {
+                  "pad": "B5",
+                  "from": "Net-(J1-CC2)",
+                  "to": "Net-(J1-PadB5)"
+                },
+                {
+                  "pad": "B8",
+                  "from": "unconnected-(J1-SBU2-PadB8)",
+                  "to": "unconnected-(J1-PadB8)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "J2",
+            "match": "uuid",
+            "before_index": 42,
+            "after_index": 41,
+            "changes": {
+              "footprint": {
+                "from": "RP2040_minimal:PinHeader_2x20_P2.54mm_Vertical_Left",
+                "to": "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical"
+              }
+            }
+          },
+          {
+            "ref": "J3",
+            "match": "uuid",
+            "before_index": 31,
+            "after_index": 30,
+            "changes": {
+              "footprint": {
+                "from": "RP2040_minimal:PinHeader_2x20_P2.54mm_Vertical_Right",
+                "to": "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical"
+              },
+              "pad_nets": [
+                {
+                  "pad": "5",
+                  "from": "/ICE_25",
+                  "to": "/ICE_27"
+                },
+                {
+                  "pad": "6",
+                  "from": "/ICE_23",
+                  "to": "/ICE_26"
+                },
+                {
+                  "pad": "7",
+                  "from": "/ICE_19",
+                  "to": "/ICE_25"
+                },
+                {
+                  "pad": "8",
+                  "from": "/ICE_18",
+                  "to": "/ICE_23"
+                },
+                {
+                  "pad": "9",
+                  "from": "/ICE_27",
+                  "to": "/ICE_21"
+                },
+                {
+                  "pad": "10",
+                  "from": "/ICE_26",
+                  "to": "/ICE_20_G3"
+                },
+                {
+                  "pad": "11",
+                  "from": "/ICE_21",
+                  "to": "/ICE_19"
+                },
+                {
+                  "pad": "12",
+                  "from": "/ICE_20_G3",
+                  "to": "/ICE_18"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "J4",
+            "match": "uuid",
+            "before_index": 99,
+            "after_index": 98,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(J4-Pin_2)",
+                  "to": "Net-(J4-Pad2)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "PTC1",
+            "match": "uuid",
+            "before_index": 3,
+            "after_index": 3,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(D5-K)",
+                  "to": "Net-(D5-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "Q1",
+            "match": "uuid",
+            "before_index": 96,
+            "after_index": 95,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "3",
+                  "from": "Net-(Q1-D)",
+                  "to": "Net-(Q1-Pad3)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R6",
+            "match": "uuid",
+            "before_index": 90,
+            "after_index": 89,
+            "changes": {
+              "moved": {
+                "dx_mm": -1.907,
+                "dy_mm": -0.241,
+                "distance_mm": 1.922
+              },
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(D6-A)",
+                  "to": "Net-(C36-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R9",
+            "match": "uuid",
+            "before_index": 29,
+            "after_index": 28,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(U3-GPIO10)",
+                  "to": "Net-(R9-Pad2)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R10",
+            "match": "uuid",
+            "before_index": 64,
+            "after_index": 63,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(J1-CC1)",
+                  "to": "Net-(J1-PadA5)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R15",
+            "match": "uuid",
+            "before_index": 73,
+            "after_index": 72,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(Q1-D)",
+                  "to": "Net-(Q1-Pad3)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R17",
+            "match": "uuid",
+            "before_index": 22,
+            "after_index": 21,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(D2-RK)",
+                  "to": "Net-(D2-Pad2)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R18",
+            "match": "uuid",
+            "before_index": 46,
+            "after_index": 45,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(D2-GK)",
+                  "to": "Net-(D2-Pad3)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R19",
+            "match": "uuid",
+            "before_index": 0,
+            "after_index": 0,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(D2-BK)",
+                  "to": "Net-(D2-Pad4)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R20",
+            "match": "uuid",
+            "before_index": 50,
+            "after_index": 49,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(J1-CC2)",
+                  "to": "Net-(J1-PadB5)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R21",
+            "match": "uuid",
+            "before_index": 48,
+            "after_index": 47,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.142,
+                "dy_mm": -0.491,
+                "distance_mm": 0.511
+              },
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "+3V3",
+                  "to": "/ICE_10|PB"
+                },
+                {
+                  "pad": "2",
+                  "from": "/ICE_10|PB",
+                  "to": "GND"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R22",
+            "match": "uuid",
+            "before_index": 18,
+            "after_index": 17,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(J1-CC1)",
+                  "to": "Net-(J1-PadA5)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R23",
+            "match": "uuid",
+            "before_index": 41,
+            "after_index": 40,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(U3-GPIO25)",
+                  "to": "Net-(R23-Pad2)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R24",
+            "match": "uuid",
+            "before_index": 32,
+            "after_index": 31,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(J1-CC2)",
+                  "to": "Net-(J1-PadB5)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "R25",
+            "match": "uuid",
+            "before_index": 11,
+            "after_index": 11,
+            "changes": {
+              "moved": {
+                "dx_mm": 0.002,
+                "dy_mm": -1.964,
+                "distance_mm": 1.964
+              }
+            }
+          },
+          {
+            "ref": "SJ1",
+            "match": "uuid",
+            "before_index": 67,
+            "after_index": 66,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(D2-A)",
+                  "to": "Net-(C32-Pad1)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "SJ2",
+            "match": "uuid",
+            "before_index": 94,
+            "after_index": 93,
+            "changes": {
+              "moved": {
+                "dx_mm": 3.921,
+                "dy_mm": 2.748,
+                "distance_mm": 4.789
+              }
+            }
+          },
+          {
+            "ref": "SW1",
+            "match": "uuid",
+            "before_index": 45,
+            "after_index": 44,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "2",
+                  "from": "Net-(J4-Pin_2)",
+                  "to": "Net-(J4-Pad2)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "SW2",
+            "match": "uuid",
+            "before_index": 15,
+            "after_index": 15,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "GND",
+                  "to": "+3V3"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "U1",
+            "match": "uuid",
+            "before_index": 97,
+            "after_index": 96,
+            "changes": {
+              "value": {
+                "from": "NCP115AMX120TCG",
+                "to": "CL9293A12L5M"
+              },
+              "footprint": {
+                "from": "RP2040_minimal:OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm",
+                "to": "Package_TO_SOT_SMD:SOT-23-5"
+              },
+              "moved": {
+                "dx_mm": -0.858,
+                "dy_mm": -1.268,
+                "distance_mm": 1.531
+              },
+              "rotated": {
+                "from_deg": 90,
+                "to_deg": -90,
+                "delta_deg": -180
+              },
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "+1V2",
+                  "to": "VBUS"
+                },
+                {
+                  "pad": "4",
+                  "from": "VBUS",
+                  "to": "unconnected-(U1-Pad4)"
+                },
+                {
+                  "pad": "5",
+                  "from": "GND",
+                  "to": "+1V2"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "U3",
+            "match": "uuid",
+            "before_index": 49,
+            "after_index": 48,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "13",
+                  "from": "Net-(U3-GPIO10)",
+                  "to": "Net-(R9-Pad2)"
+                },
+                {
+                  "pad": "27",
+                  "from": "/PICO_PMOD_A3",
+                  "to": "/PICO_PMOD_A1"
+                },
+                {
+                  "pad": "28",
+                  "from": "/PICO_PMOD_A1",
+                  "to": "/PICO_PMOD_A2"
+                },
+                {
+                  "pad": "29",
+                  "from": "/PICO_PMOD_A4",
+                  "to": "/PICO_PMOD_A3"
+                },
+                {
+                  "pad": "30",
+                  "from": "/PICO_PMOD_A2",
+                  "to": "/PICO_PMOD_A4"
+                },
+                {
+                  "pad": "31",
+                  "from": "/PICO_PMOD_B3",
+                  "to": "/PICO_PMOD_B1"
+                },
+                {
+                  "pad": "32",
+                  "from": "/PICO_PMOD_B1",
+                  "to": "/PICO_PMOD_B2"
+                },
+                {
+                  "pad": "34",
+                  "from": "/PICO_PMOD_B4",
+                  "to": "/PICO_PMOD_B3"
+                },
+                {
+                  "pad": "35",
+                  "from": "/PICO_PMOD_B2",
+                  "to": "/PICO_PMOD_B4"
+                },
+                {
+                  "pad": "37",
+                  "from": "Net-(U3-GPIO25)",
+                  "to": "Net-(R23-Pad2)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "U4",
+            "match": "uuid",
+            "before_index": 87,
+            "after_index": 86,
+            "changes": {
+              "value": {
+                "from": "NCP115AMX330TCG",
+                "to": "CL9293A33L5M"
+              },
+              "footprint": {
+                "from": "RP2040_minimal:OnSemi_XDFN4-1EP_1.0x1.0mm_EP0.52x0.52mm",
+                "to": "Package_TO_SOT_SMD:SOT-23-5"
+              },
+              "moved": {
+                "dx_mm": -0.101,
+                "dy_mm": -0.002,
+                "distance_mm": 0.101
+              },
+              "rotated": {
+                "from_deg": 0,
+                "to_deg": 90,
+                "delta_deg": 90
+              },
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "+3V3",
+                  "to": "VBUS"
+                },
+                {
+                  "pad": "3",
+                  "from": "Net-(D6-A)",
+                  "to": "Net-(C36-Pad1)"
+                },
+                {
+                  "pad": "4",
+                  "from": "VBUS",
+                  "to": "unconnected-(U4-Pad4)"
+                },
+                {
+                  "pad": "5",
+                  "from": "GND",
+                  "to": "+3V3"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "U5",
+            "match": "uuid",
+            "before_index": 83,
+            "after_index": 82,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "1",
+                  "from": "Net-(Q1-D)",
+                  "to": "Net-(Q1-Pad3)"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "U6",
+            "match": "uuid",
+            "before_index": 55,
+            "after_index": 54,
+            "changes": {
+              "pad_nets": [
+                {
+                  "pad": "24",
+                  "from": "Net-(D1-K)",
+                  "to": "Net-(C31-Pad1)"
+                }
+              ]
+            }
+          }
+        ],
+        "added": [],
+        "removed": [
+          {
+            "index": 16,
+            "ref": "C14",
+            "value": "0.1u",
+            "footprint": "Capacitor_SMD:C_0402_1005Metric",
+            "side": "front",
+            "x_mm": 76.49,
+            "y_mm": 79.154,
+            "rotation_deg": 180,
+            "pads": 2
+          }
+        ],
+        "ambiguous": [],
+        "by_match": {
+          "uuid": 96
+        },
+        "rule": "same source uuid, or a reference unique in both files with the same footprint name"
+      },
+      "nets": {
+        "unchanged": 61,
+        "added": [
+          "Net-(C31-Pad1)",
+          "Net-(C32-Pad1)",
+          "Net-(C36-Pad1)",
+          "Net-(D2-Pad2)",
+          "Net-(D2-Pad3)",
+          "Net-(D2-Pad4)",
+          "Net-(D5-Pad1)",
+          "Net-(J1-PadA5)",
+          "Net-(J1-PadB5)",
+          "Net-(J4-Pad2)",
+          "Net-(Q1-Pad3)",
+          "Net-(R9-Pad2)",
+          "Net-(R23-Pad2)",
+          "unconnected-(J1-PadA8)",
+          "unconnected-(J1-PadB8)",
+          "unconnected-(U1-Pad4)",
+          "unconnected-(U4-Pad4)"
+        ],
+        "removed": [
+          "Net-(D1-K)",
+          "Net-(D2-A)",
+          "Net-(D2-BK)",
+          "Net-(D2-GK)",
+          "Net-(D2-RK)",
+          "Net-(D5-K)",
+          "Net-(D6-A)",
+          "Net-(J1-CC1)",
+          "Net-(J1-CC2)",
+          "Net-(J4-Pin_2)",
+          "Net-(Q1-D)",
+          "Net-(U3-GPIO10)",
+          "Net-(U3-GPIO25)",
+          "unconnected-(J1-SBU1-PadA8)",
+          "unconnected-(J1-SBU2-PadB8)"
+        ],
+        "membership_changed": [
+          {
+            "name": "/ICE_10|PB",
+            "joined": [
+              "R21.1"
+            ],
+            "left": [
+              "C14.1",
+              "R21.2"
+            ]
+          },
+          {
+            "name": "/ICE_18",
+            "joined": [
+              "J3.12"
+            ],
+            "left": [
+              "J3.8"
+            ]
+          },
+          {
+            "name": "/ICE_19",
+            "joined": [
+              "J3.11"
+            ],
+            "left": [
+              "J3.7"
+            ]
+          },
+          {
+            "name": "/ICE_20_G3",
+            "joined": [
+              "J3.10"
+            ],
+            "left": [
+              "J3.12"
+            ]
+          },
+          {
+            "name": "/ICE_21",
+            "joined": [
+              "J3.9"
+            ],
+            "left": [
+              "J3.11"
+            ]
+          },
+          {
+            "name": "/ICE_23",
+            "joined": [
+              "J3.8"
+            ],
+            "left": [
+              "J3.6"
+            ]
+          },
+          {
+            "name": "/ICE_25",
+            "joined": [
+              "J3.7"
+            ],
+            "left": [
+              "J3.5"
+            ]
+          },
+          {
+            "name": "/ICE_26",
+            "joined": [
+              "J3.6"
+            ],
+            "left": [
+              "J3.10"
+            ]
+          },
+          {
+            "name": "/ICE_27",
+            "joined": [
+              "J3.5"
+            ],
+            "left": [
+              "J3.9"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_A1",
+            "joined": [
+              "U3.27"
+            ],
+            "left": [
+              "U3.28"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_A2",
+            "joined": [
+              "U3.28"
+            ],
+            "left": [
+              "U3.30"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_A3",
+            "joined": [
+              "U3.29"
+            ],
+            "left": [
+              "U3.27"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_A4",
+            "joined": [
+              "U3.30"
+            ],
+            "left": [
+              "U3.29"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_B1",
+            "joined": [
+              "U3.31"
+            ],
+            "left": [
+              "U3.32"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_B2",
+            "joined": [
+              "U3.32"
+            ],
+            "left": [
+              "U3.35"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_B3",
+            "joined": [
+              "U3.34"
+            ],
+            "left": [
+              "U3.31"
+            ]
+          },
+          {
+            "name": "/PICO_PMOD_B4",
+            "joined": [
+              "U3.35"
+            ],
+            "left": [
+              "U3.34"
+            ]
+          },
+          {
+            "name": "+1V2",
+            "joined": [
+              "U1.5"
+            ],
+            "left": [
+              "U1.1"
+            ]
+          },
+          {
+            "name": "+3V3",
+            "joined": [
+              "SW2.1",
+              "U4.5"
+            ],
+            "left": [
+              "R21.1",
+              "U4.1"
+            ]
+          },
+          {
+            "name": "GND",
+            "joined": [
+              "R21.2"
+            ],
+            "left": [
+              "C14.2",
+              "SW2.1",
+              "U1.5",
+              "U4.5"
+            ]
+          },
+          {
+            "name": "VBUS",
+            "joined": [
+              "U1.1",
+              "U4.1"
+            ],
+            "left": [
+              "U1.4",
+              "U4.4"
+            ]
+          }
+        ],
+        "same_pads_other_name": [
+          {
+            "before": "Net-(D2-BK)",
+            "after": "Net-(D2-Pad4)",
+            "pads": 2
+          },
+          {
+            "before": "Net-(D5-K)",
+            "after": "Net-(D5-Pad1)",
+            "pads": 2
+          },
+          {
+            "before": "Net-(J1-CC1)",
+            "after": "Net-(J1-PadA5)",
+            "pads": 3
+          },
+          {
+            "before": "Net-(D2-RK)",
+            "after": "Net-(D2-Pad2)",
+            "pads": 2
+          },
+          {
+            "before": "unconnected-(J1-SBU1-PadA8)",
+            "after": "unconnected-(J1-PadA8)",
+            "pads": 1
+          },
+          {
+            "before": "Net-(J1-CC2)",
+            "after": "Net-(J1-PadB5)",
+            "pads": 3
+          },
+          {
+            "before": "unconnected-(J1-SBU2-PadB8)",
+            "after": "unconnected-(J1-PadB8)",
+            "pads": 1
+          },
+          {
+            "before": "Net-(U3-GPIO10)",
+            "after": "Net-(R9-Pad2)",
+            "pads": 2
+          },
+          {
+            "before": "Net-(D2-A)",
+            "after": "Net-(C32-Pad1)",
+            "pads": 3
+          },
+          {
+            "before": "Net-(D2-GK)",
+            "after": "Net-(D2-Pad3)",
+            "pads": 2
+          },
+          {
+            "before": "Net-(D1-K)",
+            "after": "Net-(C31-Pad1)",
+            "pads": 3
+          },
+          {
+            "before": "Net-(U3-GPIO25)",
+            "after": "Net-(R23-Pad2)",
+            "pads": 2
+          },
+          {
+            "before": "Net-(J4-Pin_2)",
+            "after": "Net-(J4-Pad2)",
+            "pads": 2
+          },
+          {
+            "before": "Net-(Q1-D)",
+            "after": "Net-(Q1-Pad3)",
+            "pads": 3
+          },
+          {
+            "before": "Net-(D6-A)",
+            "after": "Net-(C36-Pad1)",
+            "pads": 4
+          }
+        ],
+        "rule": "Pads are named REF.pad. Pads of components paired across the files carry the later reference. A net in both files is compared by its set of pads."
+      },
+      "routing": {
+        "tracks": {
+          "unchanged": 964,
+          "added": 784,
+          "removed": 725,
+          "added_length_mm": 1033.899,
+          "removed_length_mm": 1055.392,
+          "same_path_recut_length_mm": 328.303,
+          "new_copper_length_mm": 703.535,
+          "gone_copper_length_mm": 729.149,
+          "by_layer": {
+            "F.Cu": {
+              "added": 335,
+              "removed": 297,
+              "added_length_mm": 396.894,
+              "removed_length_mm": 395.623
+            },
+            "B.Cu": {
+              "added": 299,
+              "removed": 318,
+              "added_length_mm": 385.59,
+              "removed_length_mm": 419.047
+            },
+            "In2.Cu": {
+              "added": 147,
+              "removed": 110,
+              "added_length_mm": 246.849,
+              "removed_length_mm": 240.721
+            },
+            "In1.Cu": {
+              "added": 3,
+              "removed": 0,
+              "added_length_mm": 4.566,
+              "removed_length_mm": 0
+            }
+          }
+        },
+        "vias": {
+          "unchanged": 133,
+          "added": [
+            {
+              "x_mm": 74.828,
+              "y_mm": 104.927,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 76.728,
+              "y_mm": 97.214,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 71.552,
+              "y_mm": 105.842,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 75.829,
+              "y_mm": 88.756,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 69.2,
+              "y_mm": 104.072,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "VBUS"
+            },
+            {
+              "x_mm": 77.343,
+              "y_mm": 105.156,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "VBUS"
+            },
+            {
+              "x_mm": 75.652,
+              "y_mm": 90.026,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+3V3"
+            },
+            {
+              "x_mm": 78.446,
+              "y_mm": 89.822,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+3V3"
+            },
+            {
+              "x_mm": 70.821,
+              "y_mm": 110.927,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/SWD"
+            },
+            {
+              "x_mm": 73.366,
+              "y_mm": 101.303,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+1V2"
+            },
+            {
+              "x_mm": 68.58,
+              "y_mm": 106.147,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+1V2"
+            },
+            {
+              "x_mm": 74.432,
+              "y_mm": 100.922,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/+3V3_STDBY"
+            },
+            {
+              "x_mm": 72.954,
+              "y_mm": 101.831,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_DONE"
+            },
+            {
+              "x_mm": 66.406,
+              "y_mm": 83.422,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_DONE"
+            },
+            {
+              "x_mm": 69.873,
+              "y_mm": 111.535,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/~{RESET}"
+            },
+            {
+              "x_mm": 77.607,
+              "y_mm": 78.9,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SSN"
+            },
+            {
+              "x_mm": 67.828,
+              "y_mm": 81.948,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SSN"
+            },
+            {
+              "x_mm": 76.642,
+              "y_mm": 96.071,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SSN"
+            },
+            {
+              "x_mm": 78.7,
+              "y_mm": 83.828,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SCK"
+            },
+            {
+              "x_mm": 77.48,
+              "y_mm": 97.061,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SCK"
+            },
+            {
+              "x_mm": 74.61,
+              "y_mm": 99.982,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_FLASH_IO2"
+            },
+            {
+              "x_mm": 75.652,
+              "y_mm": 97.087,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SO"
+            },
+            {
+              "x_mm": 77.48,
+              "y_mm": 96.376,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SI"
+            },
+            {
+              "x_mm": 78.591,
+              "y_mm": 94.154,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_21"
+            },
+            {
+              "x_mm": 79.182,
+              "y_mm": 86.343,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_26"
+            },
+            {
+              "x_mm": 74.686,
+              "y_mm": 90.076,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_26"
+            },
+            {
+              "x_mm": 78.725,
+              "y_mm": 91.491,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_23"
+            },
+            {
+              "x_mm": 78.014,
+              "y_mm": 94.572,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_20_G3"
+            },
+            {
+              "x_mm": 77.633,
+              "y_mm": 95.664,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_18"
+            },
+            {
+              "x_mm": 68.395,
+              "y_mm": 109.568,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A1"
+            },
+            {
+              "x_mm": 69.073,
+              "y_mm": 109.66,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A2"
+            },
+            {
+              "x_mm": 68.565,
+              "y_mm": 110.244,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A3"
+            },
+            {
+              "x_mm": 69.851,
+              "y_mm": 110.797,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A4"
+            },
+            {
+              "x_mm": 67.903,
+              "y_mm": 110.103,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B1"
+            },
+            {
+              "x_mm": 70.383,
+              "y_mm": 113.259,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B2"
+            },
+            {
+              "x_mm": 70.358,
+              "y_mm": 115.164,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B3"
+            },
+            {
+              "x_mm": 69.875,
+              "y_mm": 115.646,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B4"
+            },
+            {
+              "x_mm": 77.497,
+              "y_mm": 100.49,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_DONE_ADC0"
+            },
+            {
+              "x_mm": 67.767,
+              "y_mm": 84.963,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_G"
+            },
+            {
+              "x_mm": 77.497,
+              "y_mm": 107.653,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_G"
+            },
+            {
+              "x_mm": 69.886,
+              "y_mm": 104.478,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_G"
+            },
+            {
+              "x_mm": 67.081,
+              "y_mm": 84.963,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_B"
+            },
+            {
+              "x_mm": 76.21,
+              "y_mm": 107.399,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_B"
+            },
+            {
+              "x_mm": 81.316,
+              "y_mm": 101.633,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_R"
+            },
+            {
+              "x_mm": 76.82,
+              "y_mm": 107.679,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_R"
+            },
+            {
+              "x_mm": 68.453,
+              "y_mm": 84.963,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_R"
+            },
+            {
+              "x_mm": 75.004,
+              "y_mm": 107.424,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/SRAM_SS"
+            },
+            {
+              "x_mm": 76.168,
+              "y_mm": 108.111,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PWR_EN"
+            },
+            {
+              "x_mm": 81.265,
+              "y_mm": 109.228,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PWR_EN"
+            }
+          ],
+          "removed": [
+            {
+              "x_mm": 80.63,
+              "y_mm": 96.528,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 78.623,
+              "y_mm": 82.075,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 74.816,
+              "y_mm": 104.949,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 71.526,
+              "y_mm": 105.828,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 64.679,
+              "y_mm": 78.215,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 77.455,
+              "y_mm": 103.97,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 77.455,
+              "y_mm": 99.999,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 81.925,
+              "y_mm": 93.988,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 75.474,
+              "y_mm": 88.705,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "GND"
+            },
+            {
+              "x_mm": 76.693,
+              "y_mm": 107.552,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "VBUS"
+            },
+            {
+              "x_mm": 79.208,
+              "y_mm": 86.343,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+3V3"
+            },
+            {
+              "x_mm": 74.61,
+              "y_mm": 100.668,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+3V3"
+            },
+            {
+              "x_mm": 78.135,
+              "y_mm": 89.834,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+3V3"
+            },
+            {
+              "x_mm": 77.125,
+              "y_mm": 98.027,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+3V3"
+            },
+            {
+              "x_mm": 71.186,
+              "y_mm": 111.049,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/SWD"
+            },
+            {
+              "x_mm": 73.01,
+              "y_mm": 101.532,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+1V2"
+            },
+            {
+              "x_mm": 69.596,
+              "y_mm": 106.129,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "+1V2"
+            },
+            {
+              "x_mm": 73.848,
+              "y_mm": 101.557,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/+3V3_STDBY"
+            },
+            {
+              "x_mm": 72.096,
+              "y_mm": 101.862,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_DONE"
+            },
+            {
+              "x_mm": 69.737,
+              "y_mm": 85.243,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_DONE"
+            },
+            {
+              "x_mm": 70.676,
+              "y_mm": 111.449,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/~{RESET}"
+            },
+            {
+              "x_mm": 77.76,
+              "y_mm": 78.9,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SSN"
+            },
+            {
+              "x_mm": 68.514,
+              "y_mm": 82.304,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SSN"
+            },
+            {
+              "x_mm": 76.363,
+              "y_mm": 96.071,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SSN"
+            },
+            {
+              "x_mm": 78.736,
+              "y_mm": 83.529,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SCK"
+            },
+            {
+              "x_mm": 77.125,
+              "y_mm": 97.061,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SCK"
+            },
+            {
+              "x_mm": 74.61,
+              "y_mm": 99.906,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_FLASH_IO2"
+            },
+            {
+              "x_mm": 76.171,
+              "y_mm": 97.074,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SO"
+            },
+            {
+              "x_mm": 77.099,
+              "y_mm": 96.325,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_SI"
+            },
+            {
+              "x_mm": 77.861,
+              "y_mm": 94.42,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_21"
+            },
+            {
+              "x_mm": 79.487,
+              "y_mm": 91.448,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_26"
+            },
+            {
+              "x_mm": 74.636,
+              "y_mm": 89.873,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_26"
+            },
+            {
+              "x_mm": 77.963,
+              "y_mm": 90.813,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_23"
+            },
+            {
+              "x_mm": 77.861,
+              "y_mm": 95.156,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_20_G3"
+            },
+            {
+              "x_mm": 77.76,
+              "y_mm": 96.655,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_18"
+            },
+            {
+              "x_mm": 68.54,
+              "y_mm": 109.423,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A1"
+            },
+            {
+              "x_mm": 69.064,
+              "y_mm": 109.79,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A2"
+            },
+            {
+              "x_mm": 70.091,
+              "y_mm": 110.742,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A3"
+            },
+            {
+              "x_mm": 68.514,
+              "y_mm": 110.219,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_A4"
+            },
+            {
+              "x_mm": 67.903,
+              "y_mm": 109.914,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B1"
+            },
+            {
+              "x_mm": 69.725,
+              "y_mm": 113.384,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B2"
+            },
+            {
+              "x_mm": 70.211,
+              "y_mm": 115.246,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B3"
+            },
+            {
+              "x_mm": 69.754,
+              "y_mm": 115.694,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PICO_PMOD_B4"
+            },
+            {
+              "x_mm": 77.497,
+              "y_mm": 100.779,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/ICE_DONE_ADC0"
+            },
+            {
+              "x_mm": 67.346,
+              "y_mm": 84.641,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_G"
+            },
+            {
+              "x_mm": 77.48,
+              "y_mm": 105.164,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_G"
+            },
+            {
+              "x_mm": 69.53,
+              "y_mm": 103.767,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_G"
+            },
+            {
+              "x_mm": 66.939,
+              "y_mm": 83.828,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_B"
+            },
+            {
+              "x_mm": 76.287,
+              "y_mm": 106.586,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_B"
+            },
+            {
+              "x_mm": 81.798,
+              "y_mm": 101.633,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_R"
+            },
+            {
+              "x_mm": 77.023,
+              "y_mm": 105.774,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_R"
+            },
+            {
+              "x_mm": 68.032,
+              "y_mm": 84.311,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/LED_R"
+            },
+            {
+              "x_mm": 75.474,
+              "y_mm": 108.263,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/SRAM_SS"
+            },
+            {
+              "x_mm": 76.363,
+              "y_mm": 105.316,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PWR_EN"
+            },
+            {
+              "x_mm": 69.606,
+              "y_mm": 105.037,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PWR_EN"
+            },
+            {
+              "x_mm": 81.925,
+              "y_mm": 109.228,
+              "diameter_mm": 0.508,
+              "drill_mm": 0.254,
+              "net": "/PWR_EN"
+            }
+          ]
+        },
+        "zones": {
+          "before_fills": 64,
+          "after_fills": 58,
+          "identical_fills": 0,
+          "before_area_mm2": 2281.5,
+          "after_area_mm2": 2333.4
+        },
+        "nets": [
+          {
+            "name": "/+1.2V_CORE",
+            "routed_length_mm": {
+              "from": 13.556,
+              "to": 13.69,
+              "delta": 0.134,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 10.233,
+              "to": 10.233,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/+3V3_STDBY",
+            "routed_length_mm": {
+              "from": 77.99,
+              "to": 77.088,
+              "delta": -0.902,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 47.306,
+              "to": 46.518,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/~{ICE_RST}",
+            "routed_length_mm": {
+              "from": 50.899,
+              "to": 51.329,
+              "delta": 0.43,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 4,
+              "to": 4
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 36.575,
+              "to": 36.575,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/~{RESET}",
+            "routed_length_mm": {
+              "from": 35.341,
+              "to": 34.458,
+              "delta": -0.883,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 24.597,
+              "to": 24.597,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ADC2|PB",
+            "routed_length_mm": {
+              "from": 58.617,
+              "to": 59,
+              "delta": 0.383,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 30.135,
+              "to": 30.135,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ADC3",
+            "routed_length_mm": {
+              "from": 26.703,
+              "to": 27.04,
+              "delta": 0.337,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 15.046,
+              "to": 15.046,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_6",
+            "routed_length_mm": {
+              "from": 17.839,
+              "to": 12.615,
+              "delta": -5.224,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 8.138,
+              "to": 8.138,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_10|PB",
+            "routed_length_mm": {
+              "from": 42.935,
+              "to": 43.655,
+              "delta": 0.72,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 35.475,
+              "to": 35.719,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_18",
+            "routed_length_mm": {
+              "from": 42.439,
+              "to": 36.374,
+              "delta": -6.065,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 28.69,
+              "to": 26.281,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_19",
+            "routed_length_mm": {
+              "from": 33.71,
+              "to": 31.091,
+              "delta": -2.619,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 28.659,
+              "to": 25.791,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_20_G3",
+            "routed_length_mm": {
+              "from": 34.754,
+              "to": 36.596,
+              "delta": 1.842,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 27.511,
+              "to": 28.163,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_21",
+            "routed_length_mm": {
+              "from": 30.021,
+              "to": 34.351,
+              "delta": 4.33,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 27.035,
+              "to": 27.756,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_23",
+            "routed_length_mm": {
+              "from": 46.553,
+              "to": 38.892,
+              "delta": -7.661,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 32.012,
+              "to": 30.524,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_25",
+            "routed_length_mm": {
+              "from": 45.594,
+              "to": 41.013,
+              "delta": -4.581,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 32.67,
+              "to": 31.152,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_26",
+            "routed_length_mm": {
+              "from": 42.712,
+              "to": 43.321,
+              "delta": 0.609,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 32.248,
+              "to": 33.91,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_27",
+            "routed_length_mm": {
+              "from": 50.046,
+              "to": 46.395,
+              "delta": -3.651,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 31.858,
+              "to": 33.903,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_28",
+            "routed_length_mm": {
+              "from": 19.618,
+              "to": 19.761,
+              "delta": 0.143,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 10.365,
+              "to": 10.365,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_31",
+            "routed_length_mm": {
+              "from": 11.516,
+              "to": 11.333,
+              "delta": -0.183,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 6.339,
+              "to": 6.339,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_32",
+            "routed_length_mm": {
+              "from": 15.361,
+              "to": 14.254,
+              "delta": -1.107,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 8.549,
+              "to": 8.549,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_34",
+            "routed_length_mm": {
+              "from": 6.97,
+              "to": 7.126,
+              "delta": 0.156,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 5.152,
+              "to": 5.152,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_35_G0",
+            "routed_length_mm": {
+              "from": 35.796,
+              "to": 37.647,
+              "delta": 1.851,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 23.427,
+              "to": 23.427,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_36",
+            "routed_length_mm": {
+              "from": 9.194,
+              "to": 9.03,
+              "delta": -0.164,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": 0
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 7.721,
+              "to": 7.721,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_DONE",
+            "routed_length_mm": {
+              "from": 40.713,
+              "to": 41.945,
+              "delta": 1.232,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 28.121,
+              "to": 26.995,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_DONE_ADC0",
+            "routed_length_mm": {
+              "from": 35.07,
+              "to": 36.62,
+              "delta": 1.55,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": 2
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 18.551,
+              "to": 20.114,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_FLASH_IO2",
+            "routed_length_mm": {
+              "from": 44.84,
+              "to": 43.537,
+              "delta": -1.303,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 4,
+              "to": 4
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 31.948,
+              "to": 31.948,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_FLASH_IO3",
+            "routed_length_mm": {
+              "from": 38.144,
+              "to": 39.593,
+              "delta": 1.449,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 4,
+              "to": 4
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 28.547,
+              "to": 28.547,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_SCK",
+            "routed_length_mm": {
+              "from": 50.581,
+              "to": 54.218,
+              "delta": 3.637,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 5,
+              "to": 5
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 41.515,
+              "to": 41.515,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_SI",
+            "routed_length_mm": {
+              "from": 59.9,
+              "to": 61.32,
+              "delta": 1.42,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 4,
+              "to": 4
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 43.481,
+              "to": 43.481,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_SO",
+            "routed_length_mm": {
+              "from": 49.673,
+              "to": 48.874,
+              "delta": -0.799,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 4,
+              "to": 4
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 38.351,
+              "to": 38.351,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/ICE_SSN",
+            "routed_length_mm": {
+              "from": 59.303,
+              "to": 63.391,
+              "delta": 4.088,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 5,
+              "to": 5
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 46.837,
+              "to": 46.837,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/LED_B",
+            "routed_length_mm": {
+              "from": 75.655,
+              "to": 78.19,
+              "delta": 2.535,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 5,
+              "to": 5
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 43.739,
+              "to": 43.739,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/LED_G",
+            "routed_length_mm": {
+              "from": 64.728,
+              "to": 69.961,
+              "delta": 5.233,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 6,
+              "to": 6
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 41.624,
+              "to": 41.624,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/LED_R",
+            "routed_length_mm": {
+              "from": 73.93,
+              "to": 74.349,
+              "delta": 0.419,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 5,
+              "to": 5
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 43.252,
+              "to": 43.252,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_A1",
+            "routed_length_mm": {
+              "from": 14.771,
+              "to": 15.8,
+              "delta": 1.029,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 10.438,
+              "to": 10.046,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_A2",
+            "routed_length_mm": {
+              "from": 14.75,
+              "to": 12.652,
+              "delta": -2.098,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 11.105,
+              "to": 10.26,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_A3",
+            "routed_length_mm": {
+              "from": 14.419,
+              "to": 13.572,
+              "delta": -0.847,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 10.316,
+              "to": 11.308,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_A4",
+            "routed_length_mm": {
+              "from": 17.63,
+              "to": 14.451,
+              "delta": -3.179,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 12.072,
+              "to": 11.919,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_B1",
+            "routed_length_mm": {
+              "from": 21.456,
+              "to": 21.071,
+              "delta": -0.385,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 14.208,
+              "to": 14.1,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_B2",
+            "routed_length_mm": {
+              "from": 21.251,
+              "to": 21.752,
+              "delta": 0.501,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 13.887,
+              "to": 13.705,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_B3",
+            "routed_length_mm": {
+              "from": 21.287,
+              "to": 19.788,
+              "delta": -1.499,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 13.699,
+              "to": 13.625,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PICO_PMOD_B4",
+            "routed_length_mm": {
+              "from": 21.222,
+              "to": 20.18,
+              "delta": -1.042,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 13.905,
+              "to": 13.83,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/PWR_EN",
+            "routed_length_mm": {
+              "from": 43.205,
+              "to": 31.106,
+              "delta": -12.099,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 4,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 27.644,
+              "to": 24.922,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/SRAM_SS",
+            "routed_length_mm": {
+              "from": 64.854,
+              "to": 64.062,
+              "delta": -0.792,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 42.946,
+              "to": 42.946,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/SWCLK",
+            "routed_length_mm": {
+              "from": 27.091,
+              "to": 22.338,
+              "delta": -4.753,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 18.235,
+              "to": 18.235,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "/SWD",
+            "routed_length_mm": {
+              "from": 20.735,
+              "to": 18.323,
+              "delta": -2.412,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": 1
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 15.863,
+              "to": 15.863,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "+1V2",
+            "routed_length_mm": {
+              "from": 28.603,
+              "to": 29.34,
+              "delta": 0.737,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 3
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 21.572,
+              "to": 21.336,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "+3V3",
+            "routed_length_mm": {
+              "from": 63.113,
+              "to": 58.712,
+              "delta": -4.401,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 23,
+              "to": 22
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 116.529,
+              "to": 119.68,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "GND",
+            "routed_length_mm": {
+              "from": 34.561,
+              "to": 40.083,
+              "delta": 5.522,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 37,
+              "to": 31
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 196.981,
+              "to": 197.62,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(C31-Pad1)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 3.015,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 2.913,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(C32-Pad1)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 5.489,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 4.818,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(C36-Pad1)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 4.197,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 3.769,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D1-K)",
+            "routed_length_mm": {
+              "from": 2.619,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 2.522,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-A)",
+            "routed_length_mm": {
+              "from": 5.489,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 4.818,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-BK)",
+            "routed_length_mm": {
+              "from": 2.676,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 2.218,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-GK)",
+            "routed_length_mm": {
+              "from": 1.164,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 1.162,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-Pad2)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 1.308,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 1.214,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-Pad3)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 1.164,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 1.162,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-Pad4)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 2.676,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 2.218,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D2-RK)",
+            "routed_length_mm": {
+              "from": 1.308,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 1.214,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D5-K)",
+            "routed_length_mm": {
+              "from": 1.275,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 1.275,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D5-Pad1)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 1.275,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 1.275,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(D6-A)",
+            "routed_length_mm": {
+              "from": 3.581,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 3.571,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(J1-CC1)",
+            "routed_length_mm": {
+              "from": 11.447,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 2,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 6.583,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(J1-CC2)",
+            "routed_length_mm": {
+              "from": 3.641,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 3.509,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(J1-PadA5)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 11.447,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 2
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 6.583,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(J1-PadB5)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 3.641,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 3.509,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(J4-Pad2)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 12.147,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 1
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 5.054,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(J4-Pin_2)",
+            "routed_length_mm": {
+              "from": 12.147,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 1,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 5.054,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(Q1-D)",
+            "routed_length_mm": {
+              "from": 6.088,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 5.163,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(Q1-Pad3)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 6.088,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 5.163,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(R9-Pad2)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 1.874,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 1.871,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(R23-Pad2)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 1.318,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 1.269,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(U3-GPIO10)",
+            "routed_length_mm": {
+              "from": 1.874,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 1.871,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "Net-(U3-GPIO25)",
+            "routed_length_mm": {
+              "from": 1.318,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "joined",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 1.269,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "unconnected-(J1-PadA8)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 0,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "single-pad"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 0,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "unconnected-(J1-PadB8)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 0,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "single-pad"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 0,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "unconnected-(J1-SBU1-PadA8)",
+            "routed_length_mm": {
+              "from": 0,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "single-pad",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 0,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "unconnected-(J1-SBU2-PadB8)",
+            "routed_length_mm": {
+              "from": 0,
+              "to": null,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 0,
+              "to": null
+            },
+            "copper": {
+              "from": "single-pad",
+              "to": null
+            },
+            "estimate_mm": {
+              "from": 0,
+              "to": null,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "unconnected-(U1-Pad4)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 0,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "single-pad"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 0,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "unconnected-(U4-Pad4)",
+            "routed_length_mm": {
+              "from": null,
+              "to": 0,
+              "delta": null,
+              "class": "measured"
+            },
+            "vias": {
+              "from": null,
+              "to": 0
+            },
+            "copper": {
+              "from": null,
+              "to": "single-pad"
+            },
+            "estimate_mm": {
+              "from": null,
+              "to": 0,
+              "class": "estimate"
+            }
+          },
+          {
+            "name": "VBUS",
+            "routed_length_mm": {
+              "from": 15.139,
+              "to": 20.993,
+              "delta": 5.854,
+              "class": "measured"
+            },
+            "vias": {
+              "from": 3,
+              "to": 4
+            },
+            "copper": {
+              "from": "joined",
+              "to": "joined"
+            },
+            "estimate_mm": {
+              "from": 31.067,
+              "to": 35.374,
+              "class": "estimate"
+            }
+          }
+        ],
+        "method": {
+          "tolerance_mm": 0.001,
+          "offset_mm": [
+            0,
+            0
+          ],
+          "comparesNets": true,
+          "compares": "segments and arcs: layer, width, end points (either order), net",
+          "resplit": "A straight piece counts as cut differently when pieces on the other side cover its whole length on the same line, layer and width and net. Arcs are not examined for this",
+          "zones": "Filled polygons are compared by layer, net and outline. Area is the sum of polygon areas, so overlapping fills count twice",
+          "notCompared": "pads, text, graphics"
+        }
+      }
+    }
+  ],
+  "limits": [
+    "A difference is what the two files say. It is not a judgement about which candidate is better or correct.",
+    "Placement estimates are straight lines between pad centres. They are not routes and they ignore layers, keep-outs and design rules.",
+    "Joined by drawn copper means the copper outlines in the file touch. It is not a design rule check and says nothing about clearance, current or signal quality.",
+    "Zone fills are read as stored. A board saved without refilling its zones may show nets as not joined that KiCad would join after a refill.",
+    "Pads, text and graphics other than tracks, vias and zone fills are not compared geometrically."
+  ]
+}

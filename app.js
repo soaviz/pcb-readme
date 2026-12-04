@@ -1,6 +1,7 @@
 import { createScene } from './viz/SceneController.js';
 import { initHero } from './viz/hero.js';
 import { createStudio } from './studio/bootstrap.js';
+import { createWorkspace } from './workspace/workspace.js';
 import { initFaq } from './faq.js';
 import { buildSchematic, crossCheck, loadBoard, licenseInFile, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
@@ -40,7 +41,7 @@ const I18N = {
     try: 'Digital hardware museum', jump: '',
     tryLede: 'Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.',
     sampleDl: 'Download a sample .kicad_pcb file to test the upload', openCard: 'Open exhibit', cardFacts: (l, p, v) => `${l} copper layers, ${p} components, ${v} vias`,
-    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', modeStudio: 'Studio', explode: 'Pull layers apart',
+    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', modeStudio: 'Studio', modeWorkspace: 'Workspace', explode: 'Pull layers apart',
     keys: 'Keys on the board view: arrows pan, + and - zoom, 0 fits, period and comma step through components, Escape releases.',
     rdOutline: (w, h) => `Outline, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, ${pl(n, 'track segment')}`, rdParts: (c, p, v) => `${pl(c, 'component')}, ${pl(p, 'pad')}, ${pl(v, 'via')}`, rdSilk: 'Silkscreen', rdReady: 'Select a component to focus on it.',
     fFront: 'Front side', fBack: 'Back side', fRelease: 'Release', fValue: 'Value', fPackage: 'Footprint', fPads: 'Pads', fNets: 'Nets', fNetsLabel: 'Nets on this component',
@@ -109,7 +110,7 @@ const I18N = {
     try: '디지털 하드웨어 뮤지엄', jump: '',
     tryLede: '오픈 하드웨어 보드 여섯 점입니다. 모두 각자의 설계 파일에서 그렸습니다. 하나를 열면 이 화면에서 바로 깨어납니다.',
     sampleDl: '업로드 테스트용 샘플 .kicad_pcb 파일 받기', openCard: '전시 열기', cardFacts: (l, p, v) => `구리 ${l}층, 부품 ${p}개, 비아 ${v}개`,
-    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', modeStudio: '스튜디오', explode: '레이어 분리',
+    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', modeStudio: '스튜디오', modeWorkspace: '워크스페이스', explode: '레이어 분리',
     keys: '보드 화면 단축키: 방향키 이동, +와 - 확대·축소, 0 전체 보기, 마침표와 쉼표로 부품 이동, Esc로 선택 해제.',
     rdOutline: (w, h) => `외곽선, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, 배선 구간 ${n}개`, rdParts: (c, p, v) => `부품 ${c}개, 패드 ${p}개, 비아 ${v}개`, rdSilk: '실크스크린', rdReady: '부품을 선택하면 가까이 보여 줍니다.',
     fFront: '앞면', fBack: '뒷면', fRelease: '선택 해제', fValue: '값', fPackage: '풋프린트', fPads: '패드', fNets: '넷', fNetsLabel: '이 부품에 연결된 넷',
@@ -181,13 +182,13 @@ const state = {
   lang: params.get('lang') || ((navigator.language || 'en').toLowerCase().startsWith('ko') ? 'ko' : 'en'),
   theme: params.get('theme') === 'layers' ? 'layers' : 'real',
   side: params.get('side') === 'B' ? 'B' : 'F',
-  mode: (() => { const m = params.get('mode'); if (m === 'engineering' || m === 'immersive' || m === 'studio') return m; try { return localStorage.getItem('pcb-readme:mode') === 'engineering' ? 'engineering' : 'immersive'; } catch { return 'immersive'; } })(),
+  mode: (() => { const m = params.get('mode'); if (m === 'engineering' || m === 'immersive' || m === 'studio' || m === 'workspace') return m; try { return localStorage.getItem('pcb-readme:mode') === 'engineering' ? 'engineering' : 'immersive'; } catch { return 'immersive'; } })(),
   board: null, other: null, view: 'A', sample: null, link: '', source: { kind: 'local' }, consent: { publicListing: false, aiTraining: false }, retry: null, titleEdited: false, hidden: new Set(), vb: null, vb0: null,
 };
 if (!I18N[state.lang]) state.lang = 'en';
 const t = (k) => I18N[state.lang][k] ?? I18N.en[k] ?? k;
 const cur = () => (state.view === 'B' && state.other ? state.other : state.board);
-let scene = null, studio = null;
+let scene = null, studio = null, workspace = null;
 
 /* ---------- small helpers ---------- */
 let toastTimer;
@@ -236,6 +237,7 @@ function applyLang() {
   if (state.board) { renderPanel(); renderLayerBar(); showSchematic(); }
   if (scene) scene.onLang();
   if (studio) studio.onLang();
+  if (workspace) workspace.onLang();
 }
 
 /* ---------- loading ---------- */
@@ -375,6 +377,7 @@ async function show(text, meta) {
   try { board = loadBoard(text, { filename: meta.filename }); } catch (e) { toast(e.message, true); return; }
   if (meta.title) board.title = meta.title;
   state.board = board;
+  state.text = text;
   state.other = null; state.view = 'A';
   state.sample = meta.sample || null;
   state.link = meta.link || '';
@@ -396,8 +399,8 @@ async function show(text, meta) {
   $('#title').value = board.title;
   document.title = `${board.title} · pcb-readme`;
   const keep = new URLSearchParams(meta.query || '');
-  for (const k of ['cta', 'lang', 'vs', 'scene']) if (params.get(k)) keep.set(k, params.get(k));
-  if (state.mode === 'studio') keep.set('mode', 'studio');
+  for (const k of ['cta', 'lang', 'vs', 'scene', 'tab']) if (params.get(k)) keep.set(k, params.get(k));
+  if (state.mode === 'studio' || state.mode === 'workspace') keep.set('mode', state.mode);
   history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : ''));
   mount();
   renderLayerBar();
@@ -405,7 +408,8 @@ async function show(text, meta) {
   window.scrollTo(0, 0);
   scene.onBoard();
   studio.onBoard();
-  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); scene.refreshIdentity(); studio.onBoard(); } } catch { /* hash is optional */ }
+  workspace.onBoard();
+  try { const h = await sha256(text); if (state.board === board) { state.source.sha256 = h; refreshPreview(); scene.refreshIdentity(); studio.onBoard(); workspace.onBoard(); } } catch { /* hash is optional */ }
 }
 
 /* ---------- viewer ---------- */
@@ -821,7 +825,9 @@ function init() {
     view: { get: () => state.vb, set: (vb) => { state.vb = vb; applyView(); }, home: () => state.vb0 },
     onFocus: (index) => { if (studio && studio.model) studio.store.select(index === null ? null : `component:${index}`, 'immersive'); },
     onStudio: (on) => { if (!studio) return; if (on && state.board) { if (!studio.active) studio.open(studioScene); } else studio.close(); },
+    onWorkspace: (on) => { if (!workspace) return; if (on && state.board) { if (!workspace.active) workspace.open(workspaceTab); } else workspace.close(); },
   });
+  let workspaceTab = params.get('tab') || undefined;
   let studioScene = params.get('scene') || undefined;
   const setUrl = (k, v) => { const q = new URLSearchParams(location.search); if (v) q.set(k, v); else q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '')); };
   studio = createStudio({
@@ -829,7 +835,18 @@ function init() {
     setMode: (m) => scene.setMode(m), focusIndex: () => scene.focusIndex,
     onScene: (id) => { studioScene = id; setUrl('scene', id); setUrl('mode', 'studio'); },
   });
-  for (const b of $$('[data-mode]')) b.addEventListener('click', () => { if (b.dataset.mode !== 'studio' && b.dataset.mode !== 'exhibition') { setUrl('mode', null); setUrl('scene', null); } });
+  workspace = createWorkspace({
+    root: $('#workspace'), state, num, slug, download, toast, passport,
+    setMode: (m) => scene.setMode(m),
+    onTab: (id) => { workspaceTab = id; setUrl('tab', id); setUrl('mode', 'workspace'); },
+  });
+  for (const b of $$('[data-mode]')) b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    if (m === 'exhibition') return;
+    if (m !== 'studio') setUrl('scene', null);
+    if (m !== 'workspace') setUrl('tab', null);
+    if (m !== 'studio' && m !== 'workspace') setUrl('mode', null);
+  });
   loadCommunity();
   faq = initFaq($('#faq'), () => state.lang);
   applyLang();
@@ -847,6 +864,7 @@ function init() {
   $('#navFaq').onclick = () => { if (!$('#board').hidden) $('#back').click(); };
   $('#back').onclick = () => {
     studio.close();
+    workspace.close();
     scene.onLeave();
     state.board = null;
     $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false; $('#faq').hidden = false;
