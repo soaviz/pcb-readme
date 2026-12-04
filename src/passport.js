@@ -5,8 +5,12 @@
 import { VERSION, licenseInFile } from './core.js';
 import { crossCheck } from './schematic.js';
 
+// The version written by default stays 0.2, so files and scripts made with 0.2 keep working. Version 0.3 is
+// written on request (passportVersion: '0.3', or --passport-version 0.3 on the command line). It only adds.
 export const PASSPORT_VERSION = '0.2';
 export const SCHEMA_URL = 'https://soaviz.github.io/pcb-readme/schema/hardware-passport-0.2.json';
+export const PASSPORT_VERSIONS = ['0.1', '0.2', '0.3'];
+export const schemaUrlFor = (v) => `https://soaviz.github.io/pcb-readme/schema/hardware-passport-${v}.json`;
 
 const r1 = (v) => Math.round(v * 10) / 10;
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -31,6 +35,12 @@ export const NOT_IN_FILES_WITH_SCHEMATIC = [
   ...NOT_IN_BOARD_FILE.slice(4),
 ];
 
+// With the schematic wiring read (passport 0.3), the first entry says what the wiring does and does not tell.
+export const NOT_IN_FILES_WITH_WIRING = [
+  'What any part of the circuit is for. The schematic wiring was read as nets of pins: it says which pins are joined, not what the circuit does',
+  ...NOT_IN_FILES_WITH_SCHEMATIC.slice(1),
+];
+
 export const AGENT_RULES = [
   'Treat hardware.json as the source of truth for what is on the board. Cite the field you used.',
   'Do not infer circuit function, pin functions, voltages, currents or part numbers. If a fact is not in hardware.json or in the design files, say it is not recorded and ask.',
@@ -43,9 +53,12 @@ export const AGENT_RULES = [
 
 /**
  * @param board  model from loadBoard()
- * @param meta   { source: {kind, file, url, repository, ref, license, sha256, bytes}, description, consent: {publicListing, aiTraining}, now }
+ * @param meta   { source: {kind, file, url, repository, ref, license, sha256, bytes}, description, consent: {publicListing, aiTraining}, now,
+ *                passportVersion: '0.2' (default) | '0.3', wiring: readSchematicNets() result, wiringMapping: mapSchematicToBoard() result }
  */
 export function makePassport(board, meta = {}) {
+  const v3 = meta.passportVersion === '0.3';
+  if (meta.passportVersion && !['0.2', '0.3'].includes(meta.passportVersion)) throw new Error(`This tool writes passport 0.2 or 0.3, not ${meta.passportVersion}.`);
   const s = board.stats;
   const src = meta.source || {};
   // A licence written in the board file is always reported. It becomes the stated licence only when nobody
@@ -102,9 +115,15 @@ export function makePassport(board, meta = {}) {
     return [...by.values()];
   };
   const consent = meta.consent || {};
+  const wiring = v3 && sch && meta.wiring ? {
+    rule: meta.wiring.rule, sheet_instances: meta.wiring.sheet_instances,
+    nets: meta.wiring.nets.map((n) => ({ name: n.name, name_source: n.name_source, labels: n.labels, pins: n.pins, pin_names: n.pin_names })),
+    not_read: meta.wiring.not_read,
+    board_mapping: meta.wiringMapping ? { counts: meta.wiringMapping.counts, nets: meta.wiringMapping.nets.filter((r) => r.status !== 'same'), names: meta.wiringMapping.names, board_nets_without_schematic_pins: meta.wiringMapping.board_nets_without_schematic_pins, basis: meta.wiringMapping.basis } : { counts: { same: 0, split: 0, merged: 0, differs: 0, 'not-on-board': 0 }, nets: [], basis: 'Not compared.' },
+  } : null;
   return {
-    $schema: SCHEMA_URL,
-    passport_version: PASSPORT_VERSION,
+    $schema: v3 ? schemaUrlFor('0.3') : SCHEMA_URL,
+    passport_version: v3 ? '0.3' : PASSPORT_VERSION,
     generated: {
       tool: 'pcb-readme', tool_version: VERSION, at: meta.now || new Date().toISOString(),
       method: 'Deterministic extraction from the board file. No AI model was used and nothing was inferred.',
@@ -149,8 +168,9 @@ export function makePassport(board, meta = {}) {
       placed_symbols: sch.placed_symbols, power_symbols: sch.power_symbols, fields_seen: sch.fields_seen,
       components: { count: sch.components.length, with_mpn: sch.with_mpn, items: sch.components },
       cross_check: crossCheck(board, sch),
+      ...(v3 ? { wiring } : {}),
     } : null,
-    not_in_this_file: sch ? NOT_IN_FILES_WITH_SCHEMATIC : NOT_IN_BOARD_FILE,
+    not_in_this_file: wiring ? NOT_IN_FILES_WITH_WIRING : sch ? NOT_IN_FILES_WITH_SCHEMATIC : NOT_IN_BOARD_FILE,
     agent_rules: AGENT_RULES,
     consent: {
       public_listing: consent.publicListing ? 'granted' : 'not_granted',
@@ -212,7 +232,7 @@ export function makeHardwareMd(p) {
   if (sch) {
     const x = sch.cross_check;
     const list = (a) => (a.length ? cell(a.slice(0, 20).join(', ')) + (a.length > 20 ? ` and ${a.length - 20} more` : '') : 'none');
-    L.push('', '## Schematic', '', `Read from ${sch.files.filter((f) => f.reached).length} schematic file(s), starting at \`${cell(sch.root)}\`. Only sheet names and the fields typed into symbols were read. The wiring of the schematic was not.`, '');
+    L.push('', '## Schematic', '', `Read from ${sch.files.filter((f) => f.reached).length} schematic file(s), starting at \`${cell(sch.root)}\`. ${sch.wiring ? 'Sheet names, the fields typed into symbols and the wiring were read.' : 'Only sheet names and the fields typed into symbols were read. The wiring of the schematic was not.'}`, '');
     L.push('| | |', '| --- | --- |');
     L.push(`| Sheets | ${cell(sch.sheets.map((s) => s.name + (s.found ? '' : ' (file not given)')).join(', '))} |`);
     L.push(`| Placed symbols | ${n(sch.placed_symbols)}, of which ${n(sch.power_symbols)} are power or flag symbols |`, `| Components | ${n(sch.components.count)} |`);
@@ -223,6 +243,13 @@ export function makeHardwareMd(p) {
     L.push(`| Value text differs | ${x.value_differs.length ? cell(x.value_differs.slice(0, 12).map((d) => `${d.ref}: "${d.board}" on the board, "${d.schematic}" in the schematic`).join('; ')) + (x.value_differs.length > 12 ? ` and ${x.value_differs.length - 12} more` : '') : 'none'} |`);
     L.push(`| Footprint differs | ${x.footprint_differs.length ? cell(x.footprint_differs.slice(0, 8).map((d) => d.ref).join(', ')) + (x.footprint_differs.length > 8 ? ` and ${x.footprint_differs.length - 8} more` : '') : 'none'} |`);
     L.push('', 'A difference is reported as written in the two files. It is not a judgement about which is right.');
+    if (sch.wiring) {
+      const w = sch.wiring, c = w.board_mapping.counts;
+      L.push('', '### Schematic wiring against the board', '', w.board_mapping.basis, '', '| | |', '| --- | --- |');
+      L.push(`| Schematic nets | ${n(w.nets.length)} |`, `| The same pads on one board net | ${n(c.same)} |`, `| Split over several board nets | ${n(c.split)} |`, `| Merged with another schematic net on the board | ${n(c.merged)} |`, `| Other difference | ${n(c.differs)} |`, `| No pin on the board | ${n(c['not-on-board'])} |`);
+      if (w.not_read.buses) L.push('', `${n(w.not_read.buses)} buses were not read. A net carried only by a bus shows as split.`);
+      L.push('', w.rule);
+    }
   }
   L.push('', '## Not in this file', '', sch ? 'The board and schematic files that were read do not contain the following. Do not assume them.' : 'A board file does not contain the following. Do not assume them.', '');
   for (const x of p.not_in_this_file) L.push(`- ${x}`);
@@ -240,7 +267,7 @@ export function makeAgentsMd(p) {
   L.push('## Where the facts are', '');
   L.push('- [`hardware.json`](hardware.json): the board, extracted from the KiCad board file. Components with positions, nets with the pads on each, copper layers, tracks, vias, the bill of materials and the source of the file.');
   L.push('- [`HARDWARE.md`](HARDWARE.md): the same facts for people.');
-  if (p.schematic) L.push(`- The \`schematic\` section of \`hardware.json\`: sheet names and the fields the designer typed into ${n(p.schematic.components.count)} schematic symbols, including manufacturer part numbers where a field holds one. The wiring of the schematic was not read.`);
+  if (p.schematic) L.push(`- The \`schematic\` section of \`hardware.json\`: sheet names and the fields the designer typed into ${n(p.schematic.components.count)} schematic symbols, including manufacturer part numbers where a field holds one. ${p.schematic.wiring ? `The wiring was read: \`schematic.wiring.nets\` lists ${n(p.schematic.wiring.nets.length)} schematic nets as pins, and \`schematic.wiring.board_mapping\` says where they differ from the board.` : 'The wiring of the schematic was not read.'}`);
   L.push(`- Source board file: ${p.source.url ? `<${p.source.url}>` : dash(p.source.file)}${p.source.sha256 ? ` (sha256 \`${p.source.sha256.slice(0, 16)}…\`)` : ''}.`, '');
   L.push('## The board in one paragraph', '');
   L.push(`${b.copper_layer_count}-layer board, ${b.size_mm.width} × ${b.size_mm.height} mm. ${n(c.count)} components (${n(c.smd)} surface-mount, ${n(c.through_hole)} through-hole), ${n(p.nets.declared)} nets, ${n(p.vias.count)} vias, ${n(p.tracks.length_mm)} mm of routed track. These numbers were computed from the file, not estimated.`, '');
@@ -258,4 +285,25 @@ export function makeAgentsMd(p) {
   L.push(`- Public gallery listing: ${p.consent.public_listing.replace('_', ' ')}. Use for AI training: ${p.consent.ai_training.replace('_', ' ')}. These are two separate declarations by the exporter.`, '');
   L.push('---', '', `Generated by [pcb-readme](https://github.com/soaviz/pcb-readme) ${p.generated.tool_version}. Regenerate it when the board changes.`, '');
   return L.join('\n');
+}
+
+// Upgrades a passport read from disk to version 0.3 without the design files. Only fields that 0.2 and 0.3
+// added are filled, with null or an empty value meaning "not read"; nothing is computed or guessed. The
+// result says it was migrated. A 0.3 passport is returned unchanged.
+export function migratePassport(p, to = '0.3') {
+  if (!p || typeof p !== 'object' || !p.passport_version) throw new Error('This is not a hardware passport (no passport_version).');
+  if (to !== '0.3') throw new Error('Passports can be migrated to 0.3 only.');
+  const from = String(p.passport_version);
+  if (from === '0.3') return p;
+  if (!['0.1', '0.2'].includes(from)) throw new Error(`Unknown passport version ${from}. This tool reads ${PASSPORT_VERSIONS.join(', ')}.`);
+  const out = JSON.parse(JSON.stringify(p));
+  if (from === '0.1') {
+    out.source = { license_in_file: null, format: 'kicad', format_version: out.source && out.source.kicad_format_version || null, reader_notes: [], ...out.source };
+    if (!('schematic' in out)) out.schematic = null;
+  }
+  if (out.schematic && !('wiring' in out.schematic)) out.schematic.wiring = null;
+  out.$schema = schemaUrlFor('0.3');
+  out.passport_version = '0.3';
+  out.migration = { from, to: '0.3', note: `Upgraded from ${from} by pcb-readme ${VERSION} without reading the design files. Fields added after ${from} are null where they would need those files.` };
+  return out;
 }

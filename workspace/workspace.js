@@ -12,7 +12,9 @@ import { makeTranslator } from './i18n.js';
 export const TABS = [
   { id: 'explore', file: 'explore.js' },
   { id: 'understand', file: 'understand.js' },
+  { id: 'intent', file: 'intent.js' },
   { id: 'compare', file: 'compare.js' },
+  { id: 'review', file: 'review.js' },
   { id: 'passport', file: 'passport.js' },
 ];
 
@@ -26,7 +28,7 @@ export function createWorkspace(api) {
   const t = makeTranslator(() => state.lang);
   let active = false, tabId = TABS[0].id, renderToken = 0;
   // State that belongs to the workspace and lives as long as the loaded board.
-  const ws = { boardRef: null, candidates: [], baseline: 0, overlayTo: null, cache: new Map() };
+  const ws = { boardRef: null, candidates: [], baseline: 0, overlayTo: null, cache: new Map(), intent: null, intentText: null, intentFile: null, reports: [] };
 
   const navList = h('ol', { class: 'ws-tabs', role: 'tablist', 'aria-orientation': 'vertical' });
   const nav = h('nav', { class: 'ws-nav', 'aria-label': t('navAria') }, navList);
@@ -40,7 +42,7 @@ export function createWorkspace(api) {
 
   function resetIfNewBoard() {
     if (ws.boardRef === state.board) return;
-    ws.boardRef = state.board; ws.candidates = []; ws.baseline = 0; ws.overlayTo = null; ws.cache.clear();
+    ws.boardRef = state.board; ws.candidates = []; ws.baseline = 0; ws.overlayTo = null; ws.cache.clear(); ws.intent = null; ws.intentText = null; ws.intentFile = null; ws.reports = [];
     if (api.onNewBoard) for (const fn of api.onNewBoard) fn(ws);
   }
   // Memoised per board: expensive figures are computed once.
@@ -49,7 +51,7 @@ export function createWorkspace(api) {
   function ctx() {
     return {
       h, button, t, badge: (c) => badge(t, c), legend, state, ws, memo, board: state.board, text: state.text,
-      passport: api.passport, download: api.download, toast: api.toast, num: api.num, slug: api.slug, setMode: api.setMode,
+      passport: api.passport, setSchematic: api.setSchematic, download: api.download, toast: api.toast, num: api.num, slug: api.slug, setMode: api.setMode,
       lang: () => state.lang, rerender: () => open(tabId),
     };
   }

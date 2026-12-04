@@ -339,6 +339,8 @@ export function loadBoard(text, meta = {}) {
       if (t && /SilkS$|Silkscreen$/.test(t.layer)) b.texts.push(t);
     } else if (k === 'zone') {
       const zl = layerOf(c);
+      // Every zone the file defines, filled or not (a zone saved without a fill has no filled_polygon).
+      (b.zoneDefs || (b.zoneDefs = [])).push({ layer: zl || ((kid(c, 'layers') || [])[1] ?? ''), net: String((kid(c, 'net_name') || [])[1] ?? ''), filled: kids(c, 'filled_polygon').length > 0, keepout: !!kid(c, 'keepout') });
       for (const fpoly of kids(c, 'filled_polygon')) {
         const p = kid(fpoly, 'pts');
         if (!p) continue;

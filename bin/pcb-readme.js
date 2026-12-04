@@ -10,6 +10,10 @@ import { serveMcp } from '../src/mcp.js';
 import { boardSignature, buildGalaxy, galaxySvg, galaxyMarkdown } from '../src/intelligence/galaxy.js';
 import { compareCandidates, comparisonJson, comparisonMarkdown, candidateSource } from '../src/review/compare.js';
 import { overlayFor } from '../src/review/overlay.js';
+import { readSchematicNets, mapSchematicToBoard } from '../src/schematic-nets.js';
+import { evaluateIntent, intentMarkdown, intentTemplate } from '../src/intent/intent.js';
+import { makeReview, reviewMarkdown } from '../src/review/review.js';
+import { readKicadReport } from '../src/review/reports.js';
 import { execFileSync } from 'node:child_process';
 
 const HELP = `pcb-readme <board.kicad_pcb | board.brd> [options]
@@ -18,6 +22,9 @@ pcb-readme compare <board> <board> [more boards ...] [--json] [-o dir] [--baseli
 pcb-readme query <hardware.json | board.kicad_pcb> <question> [name=value ...]
 pcb-readme mcp <hardware.json | board.kicad_pcb>
 pcb-readme galaxy <board> <board> [more boards ...] [-o dir]
+pcb-readme intent <board> <design-intent.json> [--json] [-o dir]
+pcb-readme intent <board> --template
+pcb-readme preflight <board> [--drc drc.json] [--erc erc.json] [--json] [-o dir]
 
 Options
   -o, --out <dir>     output folder (default: ./pcb-readme-out)
@@ -40,7 +47,11 @@ Options
   --align <mode>      compare: file (default) compares coordinates as written; bbox-min puts the corners of
                       the two bounding boxes on top of each other
   --nets              compare: add per-net figures for every candidate to comparison.json
-  --no-connectivity   compare: skip the check of which nets the drawn copper joins (faster on large boards)
+  --no-connectivity   compare, preflight: skip the check of which nets the drawn copper joins (faster on large boards)
+  --passport-version  0.2 (default) or 0.3. Version 0.3 adds the schematic wiring as nets, set against the board
+  --drc <file>        preflight: a DRC report written by KiCad as JSON (kicad-cli pcb drc --format json)
+  --erc <file>        preflight: an ERC report written by KiCad as JSON (kicad-cli sch erc --format json)
+  --template          intent: print a starting design-intent.json for the board
   -h, --help          show this help
 
 Board files: KiCad .kicad_pcb, and Eagle .brd in XML form (Eagle 6 and later).
@@ -58,7 +69,14 @@ ${QUERY_TOOLS.map((t) => `  ${t.name.padEnd(21)}${t.description.split('. ')[0]}`
 "galaxy" compares several boards by what their files share (same value in the same package, footprint
 names, net names) and writes galaxy.md, galaxy.svg and galaxy.json when -o is given.
 
-"mcp" serves the same questions to an AI agent as a Model Context Protocol server on stdin/stdout.`;
+"mcp" serves the same questions to an AI agent as a Model Context Protocol server on stdin/stdout.
+
+"intent" checks the requirements you wrote in design-intent.json against the board and writes
+intent-report.json and INTENT_REPORT.md with -o. Each result is pass, fail, unknown or not applicable.
+
+"preflight" checks that the design files are complete and consistent (outline, references, values, nets,
+zone fills, board against schematic). It is not a design rule check. Reports from KiCad's own checkers are
+added with --drc and --erc, as they were written. With -o it writes review.json and REVIEW.md.`;
 
 const argv = process.argv.slice(2);
 const opt = { out: 'pcb-readme-out', theme: 'real', side: 'F' };
@@ -84,6 +102,10 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--align') opt.align = argv[++i];
   else if (a === '--nets') opt.nets = true;
   else if (a === '--no-connectivity') opt.noConnectivity = true;
+  else if (a === '--passport-version') opt.passportVersion = argv[++i];
+  else if (a === '--drc') (opt.drc || (opt.drc = [])).push(argv[++i]);
+  else if (a === '--erc') (opt.erc || (opt.erc = [])).push(argv[++i]);
+  else if (a === '--template') opt.template = true;
   else files.push(a);
 }
 const read = (p, title) => loadBoard(readFileSync(p, 'utf8'), { filename: basename(p), title });
@@ -104,7 +126,9 @@ const readSchematic = (rootPath) => {
     }
   };
   visit(rootPath);
-  return { schematic: buildSchematic(files, { root: basename(rootPath) }), schematicFiles: files.map((f) => ({ file: f.name, sha256: f.sha256, bytes: f.bytes })) };
+  let wiring = null;
+  try { wiring = readSchematicNets(files, { root: basename(rootPath) }); } catch (e) { console.error(`pcb-readme: the schematic wiring could not be read: ${e.message}`); }
+  return { schematic: buildSchematic(files, { root: basename(rootPath) }), schematicFiles: files.map((f) => ({ file: f.name, sha256: f.sha256, bytes: f.bytes })), wiring };
 };
 const schematicFor = (boardPath) => {
   if (opt.noSch) return {};
@@ -149,8 +173,36 @@ function readRevision(arg) {
   return { text, name: basename(path), label: `${basename(path)}@${ref}`, git: { ref, path: rel, commit, commit_date: date, uncommitted_changes: false } };
 }
 
+const boardSource = (p, text) => ({ file: basename(p), sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) });
+const writeOut = (names) => { const dir = resolve(opt.out); mkdirSync(dir, { recursive: true }); for (const [n, data] of names) writeFileSync(join(dir, n), data); return dir; };
+const checkTime = () => { if (opt.generatedAt && Number.isNaN(Date.parse(opt.generatedAt))) throw new Error(`--generated-at needs an ISO 8601 time, got "${opt.generatedAt}"`); return opt.generatedAt; };
+const outGivenAny = argv.includes('-o') || argv.includes('--out');
+
 try {
-  if (files[0] === 'galaxy') {
+  if (files[0] === 'intent') {
+    if (!files[1]) throw new Error('intent needs a board file, then a design-intent.json (or --template)');
+    const text = readFileSync(files[1], 'utf8');
+    const b = loadBoard(text, { filename: basename(files[1]) });
+    if (opt.template) { console.log(JSON.stringify(intentTemplate(b, boardSource(files[1], text)), null, 2)); process.exit(0); }
+    if (!files[2]) throw new Error('intent needs a design-intent.json after the board file');
+    const intentText = readFileSync(files[2], 'utf8');
+    let intent;
+    try { intent = JSON.parse(intentText); } catch { throw new Error(`${files[2]} is not JSON`); }
+    const sch = schematicFor(files[1]);
+    const rep = evaluateIntent(intent, b, { schematic: sch.schematic || null, source: boardSource(files[1], text), now: checkTime(), intentText });
+    if (outGivenAny) { const dir = writeOut([['intent-report.json', JSON.stringify(rep, null, 2) + '\n'], ['INTENT_REPORT.md', intentMarkdown(rep)]]); console.log(`${rep.counts.pass} pass, ${rep.counts.fail} fail, ${rep.counts.unknown} unknown. Wrote intent-report.json and INTENT_REPORT.md to ${dir}`); }
+    else process.stdout.write(opt.json ? JSON.stringify(rep, null, 2) + '\n' : intentMarkdown(rep));
+    if (rep.counts.fail) process.exitCode = 2;
+  } else if (files[0] === 'preflight') {
+    if (files.length !== 2) throw new Error('preflight needs one board file');
+    const text = readFileSync(files[1], 'utf8');
+    const b = loadBoard(text, { filename: basename(files[1]) });
+    const sch = schematicFor(files[1]);
+    const reports = [...(opt.drc || []), ...(opt.erc || [])].map((f) => readKicadReport(readFileSync(f, 'utf8'), { file: basename(f) }));
+    const r = makeReview(b, { source: boardSource(files[1], text), schematic: sch.schematic || null, wiring: sch.wiring || null, reports, connectivity: !opt.noConnectivity, now: checkTime() });
+    if (outGivenAny) { const dir = writeOut([['review.json', JSON.stringify(r, null, 2) + '\n'], ['REVIEW.md', reviewMarkdown(r)]]); console.log(`${r.preflight.counts.pass} checks pass, ${r.preflight.counts.finding} with findings, ${reports.length} report(s) imported. Wrote review.json and REVIEW.md to ${dir}`); }
+    else process.stdout.write(opt.json ? JSON.stringify(r, null, 2) + '\n' : reviewMarkdown(r));
+  } else if (files[0] === 'galaxy') {
     const list = files.slice(1);
     if (list.length < 2) throw new Error('galaxy needs at least two board files');
     const seen = new Map();
@@ -216,8 +268,11 @@ try {
       const prev = join(resolve(opt.out), 'hardware.json');
       try { if (existsSync(prev)) { const old = JSON.parse(readFileSync(prev, 'utf8')); if (old.source && old.source.sha256 === sha256 && old.generated && old.generated.at) now = old.generated.at; } } catch { /* unreadable: write a fresh one */ }
     }
+    if (opt.passportVersion && !['0.2', '0.3'].includes(opt.passportVersion)) throw new Error(`--passport-version is 0.2 or 0.3, got "${opt.passportVersion}"`);
+    const schInfo = schematicFor(files[0]);
     const passport = makePassport(b, {
-      now, ...schematicFor(files[0]),
+      now, ...schInfo,
+      passportVersion: opt.passportVersion || '0.2', wiringMapping: schInfo.wiring ? mapSchematicToBoard(schInfo.wiring, b) : undefined,
       titleFrom: opt.title ? 'typed by the exporter' : undefined,
       source: {
         kind: opt.sourceUrl || opt.repo ? 'url' : 'local', file: basename(files[0]), url: opt.sourceUrl, repository: opt.repo,
@@ -236,6 +291,7 @@ try {
     writeFileSync(join(dir, 'HARDWARE.md'), makeHardwareMd(passport));
     writeFileSync(join(dir, 'AGENTS.md'), makeAgentsMd(passport));
     console.log(`${b.title}: ${summary(b)}`);
+    if (passport.schematic && passport.schematic.wiring) { const c = passport.schematic.wiring.board_mapping.counts; console.log(`Schematic wiring: ${passport.schematic.wiring.nets.length} nets, ${c.same} the same on the board, ${c.split + c.merged + c.differs} different`); }
     if (passport.schematic) console.log(`Schematic: ${passport.schematic.files.filter((f) => f.reached).length} file(s), ${passport.schematic.components.count} components, ${passport.schematic.components.with_mpn} with a part number typed in${passport.schematic.missing_files.length ? `, ${passport.schematic.missing_files.length} sheet file(s) not found` : ''}`);
     console.log(`Wrote hardware.json, HARDWARE.md, AGENTS.md, BOARD.md, bom.csv, board.svg and card.svg to ${dir}`);
   } else {

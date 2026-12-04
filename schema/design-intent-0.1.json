@@ -1,0 +1,629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soaviz.github.io/pcb-readme/schema/design-intent-0.1.json",
+  "title": "Design Intent 0.1",
+  "description": "Requirements a person writes for a board. Kept apart from the hardware passport, which holds facts read from the design files. pcb-readme checks each requirement against those facts and reports pass, fail, unknown or not applicable.",
+  "type": "object",
+  "required": [
+    "intent_version",
+    "requirements"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "intent_version": {
+      "const": "0.1"
+    },
+    "title": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "board_size_max",
+              "component_in_region",
+              "component_present",
+              "component_rotation",
+              "component_side",
+              "copper_layers",
+              "distance_max",
+              "distance_min",
+              "edge_clearance_min",
+              "net_layers",
+              "net_length_match",
+              "net_length_max",
+              "net_routed",
+              "net_vias_max",
+              "net_width_min",
+              "pads_on_net",
+              "part_number_present"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "component_constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "match"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string"
+          },
+          "match": {
+            "type": "object",
+            "properties": {
+              "refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ref_prefix": {
+                "type": "string",
+                "minLength": 1
+              },
+              "footprint": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "side": {
+            "enum": [
+              "front",
+              "back"
+            ]
+          },
+          "rotation_deg": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number"
+            }
+          },
+          "region": {
+            "type": "object",
+            "required": [
+              "x_mm",
+              "y_mm"
+            ],
+            "properties": {
+              "x_mm": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "y_mm": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "min_edge_clearance_mm": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kinds": {
+      "component_present": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "component_present"
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "component_side": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "side"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "component_side"
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "side": {
+            "enum": [
+              "front",
+              "back"
+            ]
+          }
+        }
+      },
+      "component_rotation": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "allowed_deg"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "component_rotation"
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed_deg": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "component_in_region": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "region"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "component_in_region"
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "object",
+            "required": [
+              "x_mm",
+              "y_mm"
+            ],
+            "properties": {
+              "x_mm": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "y_mm": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "edge_clearance_min": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "min_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "edge_clearance_min"
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "distance_max": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "a",
+          "b",
+          "max_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "distance_max"
+          },
+          "a": {
+            "type": "string",
+            "minLength": 1
+          },
+          "b": {
+            "type": "string",
+            "minLength": 1
+          },
+          "max_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "distance_min": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "a",
+          "b",
+          "min_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "distance_min"
+          },
+          "a": {
+            "type": "string",
+            "minLength": 1
+          },
+          "b": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "net_routed": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "net"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "net_routed"
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "net_length_max": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "net",
+          "max_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "net_length_max"
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1
+          },
+          "max_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "net_length_match": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "nets",
+          "tolerance_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "net_length_match"
+          },
+          "nets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "tolerance_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "net_width_min": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "net",
+          "min_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "net_width_min"
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "net_vias_max": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "net",
+          "max"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "net_vias_max"
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1
+          },
+          "max": {
+            "type": "number"
+          }
+        }
+      },
+      "net_layers": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "net",
+          "allowed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "net_layers"
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "pads_on_net": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "net",
+          "pads"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "pads_on_net"
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pads": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "board_size_max": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "width_mm",
+          "height_mm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "board_size_max"
+          },
+          "width_mm": {
+            "type": "number"
+          },
+          "height_mm": {
+            "type": "number"
+          }
+        }
+      },
+      "copper_layers": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "copper_layers"
+          },
+          "count": {
+            "type": "number"
+          }
+        }
+      },
+      "part_number_present": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "refs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "const": "part_number_present"
+          },
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": []
+}
