@@ -2,6 +2,8 @@ import { createScene } from './viz/SceneController.js';
 import { initHero } from './viz/hero.js';
 import { createStudio } from './studio/bootstrap.js';
 import { createWorkspace } from './workspace/workspace.js';
+import { createSelectionStore } from './studio/state/selection-store.js';
+import { buildModel } from './src/intelligence/board-adapter.js';
 import { initFaq } from './faq.js';
 import { buildSchematic, crossCheck, loadBoard, licenseInFile, renderSVG, makeReadme, makeCard, bomCsv, summary, compareStats, makeCompare, CARD_PRESETS, makePassport, passportJson, makeHardwareMd, makeAgentsMd } from './src/index.js';
 
@@ -32,16 +34,22 @@ const I18N = {
     cPublic: 'This board may be listed in a public gallery.', cTrain: "This board's data may be used to train AI models.",
     consentWarn: 'Nothing is sent. There is no collection service. Your choices are only written into the hardware.json and HARDWARE.md that you export.',
     preview: 'File preview',
-    overline: 'Open-source hardware intelligence', headline: 'Hardware, decoded.', sub: 'Turn any KiCad board into interactive visualizations and AI-readable context.',
+    intelTitle: 'Hardware intelligence, from the file outward', intelLede: 'Four parts of the Intelligence workspace. The figures below are computed in your browser from the bundled pico-ice board when this section comes into view.',
+    intelGraphK: 'Understand', intelGraphT: 'Hardware knowledge graph', intelGraphP: 'Components, pads, nets, layers and vias as one graph. Every relation names its evidence; a shared net name is never shown as drawn copper.',
+    intelEvK: 'Trace', intelEvT: 'Evidence explorer', intelEvP: 'Pick a part on the board and see each fact, its class and the exact record in hardware.json, checked against the value there.',
+    intelCmpK: 'Compare', intelCmpT: 'Design intelligence', intelCmpP: 'Two or more revisions side by side: parts moved, nets changed, copper added. Measured and estimated figures stay apart, and nothing is ranked.',
+    intelCnK: 'Connect', intelCnT: 'AI agent context', intelCnP: 'ai-context.json and read-only MCP tools give agents the same facts, each with its class and evidence, and a list of what is not known.',
+    intelOpen: 'Open in the workspace',
+    overline: 'Open-source hardware intelligence', headline: 'Hardware, decoded.', sub: 'Explore, analyze and transform hardware design data into evidence-linked context for humans and AI agents.',
     heroHint: 'Scroll to take the board apart', heroToggle: 'Take apart / assemble', heroReset: 'Reset view', heroRange: 'Explode',
     heroLbComponents: 'Components, lifted by pad count', heroLbCopper: 'Copper layers, in file order', heroLbLeads: 'Lines mark where each part sits',
     drop: 'Upload KiCad PCB', dropSub: 'or drop a .kicad_pcb or Eagle .brd file anywhere on this page', open: 'Open',
-    explore: 'Explore a board', viewGh: 'View on GitHub', urlLabel: 'Paste GitHub URL',
+    explore: 'Explore hardware', openIntel: 'Open Intelligence Workspace', viewGh: 'View on GitHub', urlLabel: 'Paste GitHub URL',
     plate: (g, l, p, v) => `On display: ${g.title} by ${g.by}. ${g.license.name} licence. ${l} copper layers, ${p} components and ${v} vias, drawn from the board file.`,
     try: 'Digital hardware museum', jump: '',
     tryLede: 'Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.',
     sampleDl: 'Download a sample .kicad_pcb file to test the upload', openCard: 'Open exhibit', cardFacts: (l, p, v) => `${l} copper layers, ${p} components, ${v} vias`,
-    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', modeStudio: 'Studio', modeWorkspace: 'Workspace', explode: 'Pull layers apart',
+    modeImmersive: 'Immersive', modeEngineering: 'Engineering', modeExhibition: 'Exhibition', modeStudio: 'Studio', modeWorkspace: 'Intelligence', explode: 'Pull layers apart',
     keys: 'Keys on the board view: arrows pan, + and - zoom, 0 fits, period and comma step through components, Escape releases.',
     rdOutline: (w, h) => `Outline, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, ${pl(n, 'track segment')}`, rdParts: (c, p, v) => `${pl(c, 'component')}, ${pl(p, 'pad')}, ${pl(v, 'via')}`, rdSilk: 'Silkscreen', rdReady: 'Select a component to focus on it.',
     fFront: 'Front side', fBack: 'Back side', fRelease: 'Release', fValue: 'Value', fPackage: 'Footprint', fPads: 'Pads', fNets: 'Nets', fNetsLabel: 'Nets on this component',
@@ -101,16 +109,22 @@ const I18N = {
     cPublic: '이 보드를 공개 갤러리에 소개해도 좋습니다.', cTrain: '이 보드의 데이터를 AI 학습에 사용해도 좋습니다.',
     consentWarn: '아무것도 전송되지 않습니다. 수집 서비스가 없습니다. 선택 내용은 직접 내보내는 hardware.json과 HARDWARE.md에만 기록됩니다.',
     preview: '파일 미리보기',
-    overline: '오픈소스 하드웨어 인텔리전스', headline: '하드웨어를, 해독하다.', sub: 'KiCad 보드를 인터랙티브 시각화와 AI가 읽을 수 있는 컨텍스트로 바꿉니다.',
+    intelTitle: '파일에서 시작하는 하드웨어 인텔리전스', intelLede: '인텔리전스 워크스페이스의 네 부분. 아래 수치는 이 구역이 보일 때 내장된 pico-ice 보드로 브라우저에서 직접 계산합니다.',
+    intelGraphK: '이해', intelGraphT: '하드웨어 지식 그래프', intelGraphP: '부품, 패드, 넷, 레이어, 비아를 하나의 그래프로. 모든 관계에 근거가 붙고, 같은 넷 이름을 그려진 구리로 표시하지 않습니다.',
+    intelEvK: '추적', intelEvT: '근거 탐색기', intelEvP: '보드에서 부품을 고르면 각 사실, 그 구분, hardware.json의 정확한 레코드를 그 값과 대조해 보여줍니다.',
+    intelCmpK: '비교', intelCmpT: '설계 인텔리전스', intelCmpP: '두 개 이상의 리비전을 나란히: 옮겨진 부품, 바뀐 넷, 추가된 구리. 측정과 추정은 섞지 않고 순위도 매기지 않습니다.',
+    intelCnK: '연결', intelCnT: 'AI 에이전트 컨텍스트', intelCnP: 'ai-context.json과 읽기 전용 MCP 도구가 같은 사실을 구분과 근거, 그리고 모르는 것의 목록과 함께 에이전트에 줍니다.',
+    intelOpen: '워크스페이스에서 열기',
+    overline: '오픈소스 하드웨어 인텔리전스', headline: '하드웨어를, 해독하다.', sub: '하드웨어 설계 데이터를 탐색하고 분석해, 사람과 AI 에이전트가 쓰는 근거 연결 컨텍스트로 바꿉니다.',
     heroHint: '스크롤하면 보드가 분해됩니다', heroToggle: '분해 / 조립', heroReset: '보기 초기화', heroRange: '분해',
     heroLbComponents: '부품: 패드 수에 따라 올라갑니다', heroLbCopper: '구리 층: 파일에 적힌 순서', heroLbLeads: '선: 각 부품이 놓이는 자리',
     drop: 'KiCad PCB 올리기', dropSub: '또는 .kicad_pcb, Eagle .brd 파일을 이 화면 아무 곳에나 놓으세요', open: '열기',
-    explore: '보드 둘러보기', viewGh: 'GitHub에서 보기', urlLabel: 'GitHub 주소 붙여넣기',
+    explore: '하드웨어 둘러보기', openIntel: '인텔리전스 워크스페이스 열기', viewGh: 'GitHub에서 보기', urlLabel: 'GitHub 주소 붙여넣기',
     plate: (g, l, p, v) => `전시 중: ${g.by}의 ${g.title}. ${g.license.name} 라이선스. 구리 ${l}층, 부품 ${p}개, 비아 ${v}개. 보드 파일에서 그렸습니다.`,
     try: '디지털 하드웨어 뮤지엄', jump: '',
     tryLede: '오픈 하드웨어 보드 여섯 점입니다. 모두 각자의 설계 파일에서 그렸습니다. 하나를 열면 이 화면에서 바로 깨어납니다.',
     sampleDl: '업로드 테스트용 샘플 .kicad_pcb 파일 받기', openCard: '전시 열기', cardFacts: (l, p, v) => `구리 ${l}층, 부품 ${p}개, 비아 ${v}개`,
-    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', modeStudio: '스튜디오', modeWorkspace: '워크스페이스', explode: '레이어 분리',
+    modeImmersive: '몰입', modeEngineering: '엔지니어링', modeExhibition: '전시', modeStudio: '스튜디오', modeWorkspace: '인텔리전스', explode: '레이어 분리',
     keys: '보드 화면 단축키: 방향키 이동, +와 - 확대·축소, 0 전체 보기, 마침표와 쉼표로 부품 이동, Esc로 선택 해제.',
     rdOutline: (w, h) => `외곽선, ${w} × ${h} mm`, rdLayer: (name, n) => `${name}, 배선 구간 ${n}개`, rdParts: (c, p, v) => `부품 ${c}개, 패드 ${p}개, 비아 ${v}개`, rdSilk: '실크스크린', rdReady: '부품을 선택하면 가까이 보여 줍니다.',
     fFront: '앞면', fBack: '뒷면', fRelease: '선택 해제', fValue: '값', fPackage: '풋프린트', fPads: '패드', fNets: '넷', fNetsLabel: '이 부품에 연결된 넷',
@@ -188,7 +202,12 @@ const state = {
 if (!I18N[state.lang]) state.lang = 'en';
 const t = (k) => I18N[state.lang][k] ?? I18N.en[k] ?? k;
 const cur = () => (state.view === 'B' && state.other ? state.other : state.board);
-let scene = null, studio = null, workspace = null;
+let scene = null, studio = null, workspace = null, landingIntel = null;
+// One selection shared by the board view, the studio and the workspace. Entity ids are scoped to the loaded
+// board (component:<index>, net:<name>, ...), so a selection is checked against that board before it is kept.
+let shared = { board: null, model: null };
+const sharedModel = () => { if (shared.board !== state.board) shared = { board: state.board, model: state.board ? buildModel(state.board, { source: state.source }) : null }; return shared.model; };
+const selection = createSelectionStore((id) => !!state.board && sharedModel().has(id));
 
 /* ---------- small helpers ---------- */
 let toastTimer;
@@ -238,6 +257,7 @@ function applyLang() {
   if (scene) scene.onLang();
   if (studio) studio.onLang();
   if (workspace) workspace.onLang();
+  if (landingIntel) landingIntel.render();
 }
 
 /* ---------- loading ---------- */
@@ -392,7 +412,7 @@ async function show(text, meta) {
   state.hidden.clear();
   state.vb = null;
   $('#toast').hidden = true;
-  $('#hero').hidden = true; $('#try').hidden = true; $('#status').hidden = true; $('#faq').hidden = true;
+  $('#hero').hidden = true; $('#try').hidden = true; $('#status').hidden = true; $('#faq').hidden = true; $('#intel').hidden = true;
   $('#board').hidden = false;
   $('#picker').hidden = true;
   $$('[data-ab]').forEach((x) => x.classList.toggle('on', x.dataset.ab === 'A'));
@@ -406,6 +426,7 @@ async function show(text, meta) {
   renderLayerBar();
   renderPanel();
   window.scrollTo(0, 0);
+  selection.reset(null);
   scene.onBoard();
   studio.onBoard();
   workspace.onBoard();
@@ -834,7 +855,7 @@ function init() {
   scene = createScene({
     $, $$, state, t, cur, highlight, download, toast, num, slug,
     view: { get: () => state.vb, set: (vb) => { state.vb = vb; applyView(); }, home: () => state.vb0 },
-    onFocus: (index) => { if (studio && studio.model) studio.store.select(index === null ? null : `component:${index}`, 'immersive'); },
+    onFocus: (index) => { if (state.board) selection.select(index === null ? null : `component:${index}`, 'immersive'); },
     onStudio: (on) => { if (!studio) return; if (on && state.board) { if (!studio.active) studio.open(studioScene); } else studio.close(); },
     onWorkspace: (on) => { if (!workspace) return; if (on && state.board) { if (!workspace.active) workspace.open(workspaceTab); } else workspace.close(); },
   });
@@ -842,13 +863,16 @@ function init() {
   let studioScene = params.get('scene') || undefined;
   const setUrl = (k, v) => { const q = new URLSearchParams(location.search); if (v) q.set(k, v); else q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '')); };
   studio = createStudio({
-    root: $('#studio'), state, num, slug, perf: scene.perf, motion: scene.motion, renderSVG, download, toast, passport, fileText, setOther,
+    root: $('#studio'), state, num, slug, perf: scene.perf, motion: scene.motion, renderSVG, download, toast, passport, fileText, setOther, store: selection,
     setMode: (m) => scene.setMode(m), focusIndex: () => scene.focusIndex,
     onScene: (id) => { studioScene = id; setUrl('scene', id); setUrl('mode', 'studio'); },
   });
   workspace = createWorkspace({
-    root: $('#workspace'), state, num, slug, download, toast, passport, setSchematic,
+    root: $('#workspace'), state, num, slug, download, toast, passport, setSchematic, renderSVG, store: selection,
     setMode: (m) => scene.setMode(m),
+    // From the workspace to the board view (Immersive, where a part can be focused), on the exact footprint.
+    focusBoard: (e) => { scene.setMode('immersive'); scene.focus(e.ref, { index: e.index, scroll: true }); },
+    openStudio: (id, e) => { if (e) selection.select(e.id, 'workspace'); studioScene = id; if (state.mode === 'studio') studio.open(id); else scene.setMode('studio'); },
     onTab: (id) => { workspaceTab = id; setUrl('tab', id); setUrl('mode', 'workspace'); },
   });
   for (const b of $$('[data-mode]')) b.addEventListener('click', () => {
@@ -862,6 +886,8 @@ function init() {
   faq = initFaq($('#faq'), () => state.lang);
   applyLang();
   faq.openFromHash();
+  // The four intelligence sections compute their figures from the bundled sample only once they are seen.
+  if ('IntersectionObserver' in globalThis) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); import('./landing-intel.js').then((m) => { landingIntel = m.mountLandingIntel({ file: GALLERY[0].file, vs: GALLERY[0].vs.file, lang: () => state.lang }); }).catch(() => {}); } }, { rootMargin: '200px' }); io.observe($('#intel')); }
   initHero({ el: $('#heroBoard'), section: $('#hero'), perf: scene.perf, dataSrc: 'assets/hero/pico-ice.hero.json', fallbackSrc: 'assets/hero/pico-ice.svg', ui: { range: $('#heroRange'), toggle: $('#heroToggle'), reset: $('#heroReset') } });
   $('#explore').onclick = () => openSample(GALLERY[0]);
   $('#lang').onclick = () => { state.lang = state.lang === 'ko' ? 'en' : 'ko'; applyLang(); };
@@ -878,7 +904,7 @@ function init() {
     workspace.close();
     scene.onLeave();
     state.board = null;
-    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false; $('#faq').hidden = false;
+    $('#board').hidden = true; $('#hero').hidden = false; $('#try').hidden = false; $('#status').hidden = false; $('#faq').hidden = false; $('#intel').hidden = false;
     clearError();
     document.title = 'pcb-readme · Hardware context compiler for KiCad boards';
     const keep = new URLSearchParams();

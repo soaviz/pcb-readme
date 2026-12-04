@@ -1,0 +1,120 @@
+{
+  "work": "Hardware Intelligence workspace",
+  "branch": "feat/hardware-intelligence-workspace",
+  "base": "feat/open-core-saas (adc6754)",
+  "updated": "2026-12-04",
+  "phases": [
+    {
+      "id": "A",
+      "name": "Audit, shell, overview, evidence explorer",
+      "status": "done",
+      "items": [
+        "branch audit (docs/INTELLIGENCE_ARCHITECTURE.md)",
+        "grouped navigation",
+        "shared inspector",
+        "overview and source coverage",
+        "evidence registry",
+        "evidence explorer"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Knowledge graph, query console, shared selection, analytics",
+      "status": "done",
+      "items": [
+        "knowledge graph with typed, evidence-linked relations",
+        "query console over the MCP tools",
+        "one selection for board view, studio and workspace",
+        "design analytics and region"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Intent, preflight, revisions, imported reports",
+      "status": "done_reused",
+      "items": [
+        "existing sections kept and grouped under Validate and Compare",
+        "their data joins the graph and coverage"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Agent connect, exports, landing",
+      "status": "done",
+      "items": [
+        "Connect states what is verified",
+        "tool directory",
+        "All exports and evolution package",
+        "landing copy, CTA and four live sections"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Regression, security, performance, preview, documents",
+      "status": "done",
+      "items": [
+        "138 unit, 59+46+159+137 browser checks on Chromium and WebKit",
+        "security review",
+        "performance on pico-ice and HackRF One",
+        "Vercel Preview READY for 53fa3b2",
+        "screenshots and 27 s demo",
+        "documents"
+      ]
+    }
+  ],
+  "tests": {
+    "npm_test": "138/138",
+    "e2e_intelligence": {
+      "chromium": "59/59",
+      "webkit": "59/59"
+    },
+    "e2e_workspace": {
+      "chromium": "46/46",
+      "webkit": "46/46"
+    },
+    "e2e": {
+      "chromium": "159/159",
+      "webkit": "159/159"
+    },
+    "e2e_studio": {
+      "chromium": "137/137",
+      "webkit": "137/137"
+    }
+  },
+  "deploy": {
+    "preview": {
+      "url": "https://pcb-readme-634ykmont-soavizs-projects.vercel.app",
+      "commit": "53fa3b2",
+      "state": "READY",
+      "protected": true
+    },
+    "production": {
+      "url": "https://pcb-readme.vercel.app",
+      "commit": "af03522",
+      "branch": "feat/hardware-intelligence-workspace",
+      "deployment": "dpl_8voiBFVYEmYiB6z9999sK1iRLTwL",
+      "changed": true,
+      "changed_on": "2026-12-04",
+      "approved_by": "owner, in chat",
+      "previous": {
+        "commit": "89a6b0f",
+        "branch": "feat/roadmap-build",
+        "deployment": "dpl_6LbeAJ7PUN14hDgmdUV3fu69LYbp",
+        "note": "rollback target"
+      },
+      "verified": "test/e2e_intelligence.py 59/59 against the production domain"
+    },
+    "github_main": "1802f9c",
+    "production_matches_main": false
+  },
+  "not_verified": [
+    "a real MCP client session",
+    "Preview pages fetched (protected; same commit tested locally)",
+    "boards larger than HackRF One"
+  ],
+  "blocked_on_owner": [
+    "merging (needs the owner's word)",
+    "a release that contains the context tools, so the MCP setup can name it",
+    "feat/open-hardware-workbench (#1) is not in this branch and needs its own reconciliation"
+  ]
+}

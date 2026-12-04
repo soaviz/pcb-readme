@@ -32,7 +32,8 @@ export function createStudio(api) {
   root.replaceChildren(nav, main, inspector);
   root.classList.add('studio-workspace');
 
-  const store = createSelectionStore((id) => !!model && model.has(id));
+  // The application may pass the selection it shares with the board view and the workspace.
+  const store = api.store || createSelectionStore((id) => !!model && model.has(id));
   const getEvidence = () => evidence || (evidence = mapEvidence(model, api.passport()));
 
   const otherBoard = () => (state.other ? { board: state.other, title: state.other.title } : null);
@@ -96,7 +97,7 @@ export function createStudio(api) {
     model.sha = state.source.sha256;
     model.capabilities.revision = !!state.other;
     evidence = null;
-    store.reset(model.boardId);
+    if (store.getState().boardId !== model.boardId) store.reset(model.boardId);
     inspector_.setModel(model);
   }
   async function open(id = sceneId, opts = {}) {

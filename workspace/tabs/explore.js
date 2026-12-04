@@ -1,4 +1,8 @@
-// Explore: the board in a few facts read from the file, and the existing ways to look at it.
+// Explore: the board in a few facts read from the file, and the existing ways to look at it: the board viewer,
+// the interactive studio, the exhibition and the hardware museum (the gallery of open boards).
+import { addWords } from '../i18n.js';
+
+addWords({ museum: 'Hardware museum' }, { museum: '하드웨어 박물관' });
 export function render({ h, button, t, badge, state, board, num, setMode }) {
   const s = board.stats, src = state.source || {};
   const row = (label, value, cls) => h('tr', {}, h('th', { scope: 'row', text: label }), h('td', {}, value === null || value === undefined || value === '' ? h('span', { class: 'ws-unknown', text: t('notRecorded') }) : String(value)), h('td', {}, badge(cls)));
@@ -20,6 +24,6 @@ export function render({ h, button, t, badge, state, board, num, setMode }) {
       h('p', { class: 'ws-note', text: t('notInFile') })),
     h('section', { class: 'ws-card', 'aria-labelledby': 'wsExModes' },
       h('h3', { id: 'wsExModes', text: t('exploreModes') }),
-      h('div', { class: 'ws-actions' }, ...modes.map(([m, k]) => button(t(k), () => setMode(m), { id: `wsMode-${m}` })))),
+      h('div', { class: 'ws-actions' }, ...modes.map(([m, k]) => button(t(k), () => setMode(m), { id: `wsMode-${m}` })), h('a', { class: 'ghost', id: 'wsMuseum', href: './#try', text: t('museum') }))),
   );
 }

@@ -34,13 +34,13 @@ main { max-width: none; padding: 0; }
 .herosticky::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(circle at 1px 1px, #14201a 1px, transparent 1.5px) 0 0 / 28px 28px; mask-image: linear-gradient(90deg, transparent 20%, #000 75%); -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%); }
 
 .herosticky::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, var(--void) 0%, var(--void) 26%, rgba(5, 10, 8, .6) 50%, rgba(5, 10, 8, 0) 70%), radial-gradient(46% 42% at 76% 26%, rgba(35, 147, 106, .13), transparent 70%); }
+  background: linear-gradient(90deg, var(--void) 0%, var(--void) 24%, rgba(5, 10, 8, .55) 40%, rgba(5, 10, 8, 0) 52%), radial-gradient(46% 42% at 76% 30%, rgba(35, 147, 106, .2), transparent 70%); }
 .herotext { position: relative; z-index: 2; width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
 .overline { margin: 0 0 1rem; color: var(--signal); font: 500 .95rem var(--sans); font-stretch: var(--narrow); }
 #hero h1 { font: 300 clamp(2.5rem, 7.4vw, 6.4rem)/.98 var(--sans); font-stretch: var(--wide); letter-spacing: -.028em; max-width: 9.2em; margin: 0; text-wrap: balance; }
 :lang(ko) #hero h1 { font-weight: 300; letter-spacing: -.04em; line-height: 1.12; font-size: clamp(2.1rem, 6vw, 5rem); }
 #hero .subhead { font: 400 clamp(1.08rem, 2vw, 1.45rem)/1.35 var(--sans); color: var(--soft); max-width: 30ch; margin: 1.5rem 0 2.4rem; }
-.heroacts { display: flex; flex-wrap: wrap; gap: .7rem; align-items: stretch; }
+.heroacts { display: flex; flex-wrap: wrap; gap: .7rem; align-items: stretch; max-width: 40rem; } /* the actions wrap before they reach the board */
 .heroacts .ghost { display: inline-flex; align-items: center; padding: .7rem 1.1rem; font-size: 1rem; background: rgba(5, 10, 8, .55); border-color: #2a3a32; }
 #hero .drop { flex-direction: column; align-items: flex-start; justify-content: center; gap: .1rem; padding: .7rem 1.2rem; border: 1px solid var(--copper); border-radius: 4px; background: var(--copper); color: #1a1405; }
 #hero .drop:hover { filter: brightness(1.07); }
@@ -59,15 +59,16 @@ main { max-width: none; padding: 0; }
 .heroboard { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .heroboard svg { position: absolute; left: 74%; top: 51%; height: 132%; width: auto; opacity: 0; transition: opacity .7s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
   transform: translate(-50%, -50%); }
-.heroboard svg { width: 56vw; height: 118%; }
+/* The assembled board fits the first screen whole: about 91% of its height, nothing cut at the top or bottom. */
+.heroboard svg { left: 76%; width: 56vw; height: 96%; }
 .heroboard.awake svg, html[data-motion="off"] .heroboard svg { opacity: 1; }
-.heroboard .sub { fill: #07241a; stroke: #1c7355; stroke-width: .18; stroke-linejoin: round; fill-rule: evenodd; }
+.heroboard .sub { fill: #0b3727; stroke: #34b585; stroke-width: .18; stroke-linejoin: round; fill-rule: evenodd; }
 .heroboard .trk { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.heroboard .bcu .trk { stroke: #0f5a43; opacity: .6; } .heroboard .icu .trk { stroke: #1a6d70; opacity: .5; } .heroboard .fcu .trk { stroke: #2aa97b; }
-.heroboard .pad, .heroboard .via { fill: #c9a65a; } .heroboard .padb { opacity: .35; }
+.heroboard .bcu .trk { stroke: #17865f; opacity: .85; } .heroboard .icu .trk { stroke: #27a3a3; opacity: .75; } .heroboard .fcu .trk { stroke: #46e0a4; }
+.heroboard .pad, .heroboard .via { fill: #f0c96a; } .heroboard .padb { opacity: .6; }
 .heroboard .hplane .sub { fill-opacity: .93; }
-.hblock polygon { fill: #10241c; stroke: #2aa97b; stroke-width: .06; stroke-linejoin: round; } .hblock .t { fill: #173328; }
-.hleads line { stroke: #7fd8b4; stroke-width: .05; stroke-dasharray: .25 .2; }
+.hblock polygon { fill: #143528; stroke: #46e0a4; stroke-width: .06; stroke-linejoin: round; } .hblock .t { fill: #173328; }
+.hleads line { stroke: #a6ecd0; stroke-width: .05; stroke-dasharray: .25 .2; }
 .heroctl { position: absolute; z-index: 2; right: clamp(1rem, 4vw, 2.5rem); bottom: 3.6rem; display: grid; gap: .5rem; justify-items: end; max-width: min(30rem, 46vw); }
 .herohint { margin: 0; color: var(--soft); text-shadow: 0 0 3px var(--void), 0 0 10px var(--void); font: 500 .9rem var(--sans); font-stretch: var(--narrow); }
 #hero.hero-static .herohint, #hero.hero-static .herorange { display: none; }
@@ -78,7 +79,7 @@ main { max-width: none; padding: 0; }
 .herobtns .ghost { padding: .4rem .7rem; font-size: .86rem; background: rgba(5, 10, 8, .6); }
 .herorange { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font: 500 .82rem var(--sans); font-stretch: var(--narrow); } .herorange input { width: 110px; accent-color: var(--signal); }
 .heroboard .hole { fill: var(--void); }
-.heroboard .silk { stroke: var(--paper); fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .5; } .heroboard .silk .f, .heroboard .silk text { fill: var(--paper); stroke: none; }
+.heroboard .silk { stroke: var(--paper); fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .8; } .heroboard .silk .f, .heroboard .silk text { fill: var(--paper); stroke: none; }
 .heroboard .silkb, .heroboard .zone { display: none; }
 
 @keyframes aw-fade { from { opacity: 0; } }
@@ -246,6 +247,7 @@ html.exhibiting { overflow: hidden; }
   .herosticky::after { background: linear-gradient(0deg, var(--void) 0%, var(--void) 52%, rgba(5, 10, 8, .55) 70%, rgba(5, 10, 8, .1) 100%); }
   .herosticky::before { mask-image: none; -webkit-mask-image: none; }
   .heroboard svg { left: 50%; top: 21%; width: 96vw; height: 40%; }
+  .overline, #hero h1 { text-shadow: 0 0 4px var(--void), 0 0 14px var(--void); } /* legible over the brighter board */
   .heroctl { position: relative; right: auto; bottom: auto; justify-items: start; max-width: none; margin: .7rem clamp(1rem, 4vw, 2.5rem) 0; } .herolabels { display: none; } .herobtns { justify-content: flex-start; }
   .heroacts { gap: .45rem; } #hero .drop { padding-block: .5rem; } .heroacts .ghost { padding-block: .5rem; }
   #hero .subhead { margin-bottom: 1.2rem; } #hero .urlform { margin-top: 1rem; }

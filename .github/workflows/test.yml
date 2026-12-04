@@ -30,6 +30,12 @@ jobs:
       - run: python3 test/e2e_studio.py http://localhost:8080/
         env:
           BROWSER: ${{ matrix.engine }}
+      - run: python3 test/e2e_workspace.py http://localhost:8080/
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - run: python3 test/e2e_intelligence.py http://localhost:8080/
+        env:
+          BROWSER: ${{ matrix.engine }}
   action:
     # Runs the published action from this checkout, twice. The second run must change nothing.
     runs-on: ubuntu-latest

@@ -44,7 +44,7 @@
     <div class="herotext">
       <p class="overline" data-i18n="overline">Open-source hardware intelligence</p>
       <h1 id="heroTitle" data-i18n="headline">Hardware, decoded.</h1>
-      <p class="subhead" data-i18n="sub">Turn any KiCad board into interactive visualizations and AI-readable context.</p>
+      <p class="subhead" data-i18n="sub">Explore, analyze and transform hardware design data into evidence-linked context for humans and AI agents.</p>
 
       <div class="heroacts">
         <label id="drop" class="drop" for="file">
@@ -52,7 +52,8 @@
           <strong data-i18n="drop">Upload KiCad PCB</strong>
           <span data-i18n="dropSub">or drop a .kicad_pcb or Eagle .brd file anywhere on this page</span>
         </label>
-        <button id="explore" type="button" class="ghost" data-i18n="explore">Explore a board</button>
+        <button id="explore" type="button" class="ghost" data-i18n="explore">Explore hardware</button>
+        <a id="openIntel" class="ghost" href="?sample=pico-ice&amp;mode=workspace&amp;tab=overview" data-i18n="openIntel">Open Intelligence Workspace</a>
         <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener" data-i18n="viewGh">View on GitHub</a>
       </div>
 
@@ -89,6 +90,17 @@
     </div>
     <p id="heroPlate" class="plate"></p>
    </div>
+  </section>
+
+  <section id="intel" aria-labelledby="intelTitle">
+    <h2 id="intelTitle" data-i18n="intelTitle">Hardware intelligence, from the file outward</h2>
+    <p class="intel-lede" data-i18n="intelLede">Four parts of the Intelligence workspace. The figures below are computed in your browser from the bundled pico-ice board when this section comes into view.</p>
+    <div class="intel-grid">
+      <article class="intel-card" data-part="graph"><p class="label" data-i18n="intelGraphK">Understand</p><h3 data-i18n="intelGraphT">Hardware knowledge graph</h3><p data-i18n="intelGraphP">Components, pads, nets, layers and vias as one graph. Every relation names its evidence; a shared net name is never shown as drawn copper.</p><p class="intel-live" id="intelLiveGraph">Waiting to compute…</p><a class="ghost" href="?sample=pico-ice&amp;mode=workspace&amp;tab=graph" data-i18n="intelOpen">Open in the workspace</a></article>
+      <article class="intel-card" data-part="evidence"><p class="label" data-i18n="intelEvK">Trace</p><h3 data-i18n="intelEvT">Evidence explorer</h3><p data-i18n="intelEvP">Pick a part on the board and see each fact, its class and the exact record in hardware.json, checked against the value there.</p><p class="intel-live" id="intelLiveEvidence">Waiting to compute…</p><a class="ghost" href="?sample=pico-ice&amp;mode=workspace&amp;tab=evidence" data-i18n="intelOpen">Open in the workspace</a></article>
+      <article class="intel-card" data-part="compare"><p class="label" data-i18n="intelCmpK">Compare</p><h3 data-i18n="intelCmpT">Design intelligence</h3><p data-i18n="intelCmpP">Two or more revisions side by side: parts moved, nets changed, copper added. Measured and estimated figures stay apart, and nothing is ranked.</p><p class="intel-live" id="intelLiveCompare">Waiting to compute…</p><a class="ghost" href="?sample=pico-ice&amp;mode=workspace&amp;tab=compare" data-i18n="intelOpen">Open in the workspace</a></article>
+      <article class="intel-card" data-part="connect"><p class="label" data-i18n="intelCnK">Connect</p><h3 data-i18n="intelCnT">AI agent context</h3><p data-i18n="intelCnP">ai-context.json and read-only MCP tools give agents the same facts, each with its class and evidence, and a list of what is not known.</p><p class="intel-live" id="intelLiveConnect">Waiting to compute…</p><a class="ghost" href="?sample=pico-ice&amp;mode=workspace&amp;tab=connect" data-i18n="intelOpen">Open in the workspace</a></article>
+    </div>
   </section>
 
   <section id="try" aria-labelledby="tryTitle">
@@ -181,7 +193,7 @@
         <button type="button" data-mode="engineering" aria-pressed="false" data-i18n="modeEngineering">Engineering</button>
         <button type="button" data-mode="exhibition" aria-pressed="false" data-i18n="modeExhibition">Exhibition</button>
         <button type="button" data-mode="studio" aria-pressed="false" data-i18n="modeStudio">Studio</button>
-        <button type="button" data-mode="workspace" aria-pressed="false" data-i18n="modeWorkspace">Workspace</button>
+        <button type="button" data-mode="workspace" aria-pressed="false" data-i18n="modeWorkspace">Intelligence</button>
       </div>
     </div>
     <p id="source" class="source"></p>

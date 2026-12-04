@@ -57,6 +57,8 @@ async def main():
         check('W01 the other modes are still offered', all([await pg.is_visible(f'[data-mode="{m}"]') for m in ['immersive', 'engineering', 'exhibition', 'studio']]))
 
         # W02 Explore shows facts with classes and switches to an existing experience
+        # (the workspace now opens on Intelligence → Overview; Explore is one click away)
+        await pg.click('#wsTab-explore'); await ready(pg)
         facts = await pg.inner_text('#wsPanel')
         check('W02 Explore states facts read from the file with their class', '97' in facts and 'extracted' in facts and 'measured' in facts and 'not in a board file' in facts.lower())
         await pg.click('#wsMode-studio')
