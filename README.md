@@ -12,7 +12,7 @@ Every value is extracted from the board file. No AI model is used, nothing is in
 
 ## Studio preview
 
-On the branch `feat/circuit-awakening-studio`, not on the live site yet. The landing board comes apart as you scroll, and a new Studio mode shows one board in ten ways: as a graph, as separated copper layers, as the exact lines of its `hardware.json`, as a difference between two revisions, as a density map, one via at a time. Pick a part in one scene and it stays picked in the next. Every shape and number still comes from the file, and each scene says what it cannot know. Details: [studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md).
+On the live site since 4 December 2026. The landing board comes apart as you scroll, and a new Studio mode shows one board in ten ways: as a graph, as separated copper layers, as the exact lines of its `hardware.json`, as a difference between two revisions, as a density map, one via at a time. Pick a part in one scene and it stays picked in the next. Every shape and number still comes from the file, and each scene says what it cannot know. Details: [studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md).
 
 ![The landing board separates into copper layers and parts as the page scrolls](docs/media/studio/hero-explode.gif)
 
@@ -74,7 +74,7 @@ Each item below is covered by the tests in `test/`.
 | EDA adapter registry and placement import | What pcb-readme exchanges with KiCad, Eagle, MODI Factory, Altium, EasyEDA and any placement engine, each marked verified or not. `pcb-readme placement export/import` applies a placement CSV to a copy and compares. No vendor API is integrated. [EDA integration](docs/EDA_INTEGRATION.md) |
 | Context for agents | `ai-context.json`: facts, measurements, requirements, imported reports and unknowns, each with its class and evidence. Nine read-only MCP context tools with `pcb-readme mcp --context`. `pcb-readme ci` and an optional check step in the GitHub Action. [Agent infrastructure](docs/AGENT_INFRASTRUCTURE.md) |
 
-Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ to Community gallery are on `feat/roadmap-build`. The rows Hardware review and Engineering workspace are on `feat/hardware-review`, the three after them on `feat/hardware-context`, Context for agents on `feat/agent-infrastructure`, the adapter registry on `feat/open-core-saas`. None of them is on the live site yet.
+Every row above was merged into `main` on 4 December 2026 (pull requests #2 to #9) and is on the live site. None of it is in a tagged release yet.
 
 ## Roadmap: not built
 

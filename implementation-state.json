@@ -10,17 +10,22 @@
         "feat/hardware-review",
         "feat/hardware-context",
         "feat/agent-infrastructure",
-        "feat/open-core-saas"
+        "feat/open-core-saas",
+        "feat/hardware-intelligence-workspace"
       ],
       "backup_branch": "backup/pre-saas-2026-12-01",
-      "merged_to_main": false,
+      "merged_to_main": true,
       "pushed": true,
       "pull_requests": [
-        "soaviz/pcb-readme#5",
-        "soaviz/pcb-readme#6",
-        "soaviz/pcb-readme#7",
-        "soaviz/pcb-readme#8"
-      ]
+        "soaviz/pcb-readme#4 (merged)",
+        "soaviz/pcb-readme#5 (merged)",
+        "soaviz/pcb-readme#6 (merged)",
+        "soaviz/pcb-readme#7 (merged)",
+        "soaviz/pcb-readme#8 (merged)",
+        "soaviz/pcb-readme#9 (merged)"
+      ],
+      "merged_on": "2026-12-04",
+      "main_head": "c5d8a12"
     },
     "private": {
       "path": "~/pcb-readme-cloud",

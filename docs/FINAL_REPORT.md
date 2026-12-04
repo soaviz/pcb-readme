@@ -41,8 +41,8 @@ PCB 시각화 도구 위에 흩어져 있던 엔진(패스포트, 근거 매핑,
 | 대상 | 커밋 | 비고 |
 | --- | --- | --- |
 | Vercel Preview | `53fa3b2` (이 브랜치) | READY. https://pcb-readme-634ykmont-soavizs-projects.vercel.app (Vercel 로그인 보호) |
-| Production pcb-readme.vercel.app | `af03522` (이 브랜치) | 2026-12-04 소유자 요청으로 반영. 이전 배포 `89a6b0f`(`feat/roadmap-build`)는 롤백 대상으로 남음. 운영 도메인에서 `e2e_intelligence.py` 59/59 |
-| GitHub `main` | `1802f9c` | Production과 **다름**. PR #4~#9가 병합되기 전까지 공개 소스(main)와 배포본이 일치하지 않음 |
+| Production pcb-readme.vercel.app | `c5d8a12` (`main`) | 2026-12-04 소유자 요청으로 먼저 `af03522`를 반영한 뒤, 병합 후 Vercel이 `main`을 자동 배포. 운영 도메인에서 `e2e_intelligence.py` 59/59 |
+| GitHub `main` | `c5d8a12` | PR #4~#9 병합(2026-12-04). **Production과 일치** |
 
 ## 미검증
 
@@ -57,13 +57,11 @@ PCB 시각화 도구 위에 흩어져 있던 엔진(패스포트, 근거 매핑,
 - 스루홀 패드의 내층 구리는 레이어별로 기록하지 않습니다(바깥 레이어만).
 - 그래프는 선택한 항목 주변(1~2단계)만 그립니다. 패드가 많은 부품은 개수 제한과 "더 있음" 안내로 처리합니다.
 - 사용자 가중치를 쓰는 AI Design Benchmark 모드는 만들지 않았습니다. 비교 결과에 순위를 매기지 않는다는 기존 원칙과 부딪히기 때문입니다.
-- `feat/open-hardware-workbench`(PR #1)의 커밋 2개는 이 브랜치에 없습니다. index.html, style.css, e2e.py가 겹쳐서 따로 정리해야 합니다.
+- `feat/open-hardware-workbench`(PR #1)의 커밋 2개는 main에 없습니다(PR #1은 열려 있음). index.html, style.css, e2e.py가 겹쳐서 따로 정리해야 합니다.
 
 ## 승인이 필요한 항목
 
-- 병합("병합해" 지시 필요). 이 브랜치는 PR #4~#8 위에 쌓여 있습니다.
 - 컨텍스트 도구가 들어간 릴리스. 릴리스가 있어야 MCP 설정이 그 버전을 가리킬 수 있습니다.
-- 이 브랜치의 draft PR 생성 여부.
 
 ## 산출물
 

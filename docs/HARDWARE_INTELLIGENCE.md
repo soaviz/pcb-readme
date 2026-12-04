@@ -55,8 +55,8 @@ Every step is a check in `test/e2e_intelligence.py`, run on Chromium and WebKit.
 - A shared net name is never shown as a drawn connection. Copper connectivity is measured on request (Net Trace)
   and drawn as its own relation.
 - No natural-language box and no AI model. The query console takes a tool name and JSON arguments only.
-- The browser does not start an MCP server. The MCP tools for context are on the development branches; `main`
-  and any release do not have them yet, so the configuration runs a local checkout.
+- The browser does not start an MCP server. The MCP tools for context are on `main` since 4 December 2026 but in no
+  tagged release yet, so the configuration runs a local checkout.
 - Nothing is uploaded. Supabase and the cloud package are not dependencies of this workspace.
 
 See [INTELLIGENCE_ARCHITECTURE.md](INTELLIGENCE_ARCHITECTURE.md), [INTELLIGENCE_DATA_CONTRACT.md](INTELLIGENCE_DATA_CONTRACT.md)

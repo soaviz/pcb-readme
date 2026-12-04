@@ -90,22 +90,20 @@
     },
     "production": {
       "url": "https://pcb-readme.vercel.app",
-      "commit": "af03522",
-      "branch": "feat/hardware-intelligence-workspace",
-      "deployment": "dpl_8voiBFVYEmYiB6z9999sK1iRLTwL",
-      "changed": true,
+      "commit": "c5d8a12",
+      "branch": "main",
+      "deployment": "dpl_GnXNhwSAZ7XD95WCHRW2vfA1WifX",
       "changed_on": "2026-12-04",
-      "approved_by": "owner, in chat",
-      "previous": {
-        "commit": "89a6b0f",
-        "branch": "feat/roadmap-build",
-        "deployment": "dpl_6LbeAJ7PUN14hDgmdUV3fu69LYbp",
-        "note": "rollback target"
-      },
+      "how": "Vercel deploys every push to main to Production",
+      "history": [
+        "89a6b0f (feat/roadmap-build) until 2026-12-04",
+        "af03522 redeployed from this branch at the owner's request",
+        "c5d8a12 after #4–#9 were merged into main"
+      ],
       "verified": "test/e2e_intelligence.py 59/59 against the production domain"
     },
-    "github_main": "1802f9c",
-    "production_matches_main": false
+    "github_main": "c5d8a12",
+    "production_matches_main": true
   },
   "not_verified": [
     "a real MCP client session",
@@ -113,8 +111,26 @@
     "boards larger than HackRF One"
   ],
   "blocked_on_owner": [
-    "merging (needs the owner's word)",
     "a release that contains the context tools, so the MCP setup can name it",
     "feat/open-hardware-workbench (#1) is not in this branch and needs its own reconciliation"
-  ]
+  ],
+  "merged": {
+    "date": "2026-12-04",
+    "pull_requests": [
+      "#4",
+      "#5",
+      "#6",
+      "#7",
+      "#8",
+      "#9"
+    ],
+    "method": "merge commits, in stack order",
+    "closed_as_merged": [
+      "#2",
+      "#3"
+    ],
+    "still_open": [
+      "#1 feat/open-hardware-workbench"
+    ]
+  }
 }

@@ -197,7 +197,7 @@ async def main():
         check('I10 and includes it when the box is ticked', len(json.loads(data)['original_files']) == 1)
         await tab(pg, 'connect')
         txt = await pg.inner_text('#wsPanel')
-        check('I11 MCP setup names the files and does not claim a tested client', '--context' in txt and 'wired-board.kicad_pcb' in txt and 'Connection not tested' in txt and 'not on main' in txt)
+        check('I11 MCP setup names the files and does not claim a tested client', '--context' in txt and 'wired-board.kicad_pcb' in txt and 'Connection not tested' in txt and 'not in a tagged release' in txt)
         check('I11 the tool directory lists the read-only tools', await pg.locator('#wsCnTools li').count() == 17)
 
         # Create section opens the studio's DNA
