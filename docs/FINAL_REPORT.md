@@ -41,8 +41,8 @@ PCB 시각화 도구 위에 흩어져 있던 엔진(패스포트, 근거 매핑,
 | 대상 | 커밋 | 비고 |
 | --- | --- | --- |
 | Vercel Preview | `53fa3b2` (이 브랜치) | READY. https://pcb-readme-634ykmont-soavizs-projects.vercel.app (Vercel 로그인 보호) |
-| Production pcb-readme.vercel.app | `89a6b0f` (`feat/roadmap-build`) | **변경하지 않음** |
-| GitHub `main` | `1802f9c` | Production과 **다름**. 공개 소스(main)와 배포본이 일치하지 않음 |
+| Production pcb-readme.vercel.app | `af03522` (이 브랜치) | 2026-12-04 소유자 요청으로 반영. 이전 배포 `89a6b0f`(`feat/roadmap-build`)는 롤백 대상으로 남음. 운영 도메인에서 `e2e_intelligence.py` 59/59 |
+| GitHub `main` | `1802f9c` | Production과 **다름**. PR #4~#9가 병합되기 전까지 공개 소스(main)와 배포본이 일치하지 않음 |
 
 ## 미검증
 
@@ -62,7 +62,6 @@ PCB 시각화 도구 위에 흩어져 있던 엔진(패스포트, 근거 매핑,
 ## 승인이 필요한 항목
 
 - 병합("병합해" 지시 필요). 이 브랜치는 PR #4~#8 위에 쌓여 있습니다.
-- Production 승격. 지금은 `feat/roadmap-build` 커밋이 배포되어 있습니다.
 - 컨텍스트 도구가 들어간 릴리스. 릴리스가 있어야 MCP 설정이 그 버전을 가리킬 수 있습니다.
 - 이 브랜치의 draft PR 생성 여부.
 
