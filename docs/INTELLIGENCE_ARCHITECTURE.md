@@ -67,4 +67,8 @@ landing-intel.js (live landing figures). CLI, MCP and CI are unchanged and use t
 | feat/open-hardware-workbench (#1) | 9f7fdb7 | **no**: 2 commits apart (gallery and phone navigation) | not merged here; its changes touch index.html, style.css and e2e.py and need their own reconciliation |
 
 `feat/hardware-intelligence-workspace` starts from `feat/open-core-saas`, the verified branch that holds every
-other branch. Nothing was merged into `main` and Production was not changed.
+other branch.
+
+**After the audit:** on 4 December 2026 the owner had Production redeployed from this branch (af03522), then
+merged #4 to #9 into `main` in order (#2 and #3 closed as merged, their commits being in the stack). `main` is
+`c5d8a12` and Vercel deploys it to Production, so the public source and the live site now match. #1 is still open.

@@ -13,7 +13,7 @@ addWords({
   cnMcp: 'Local MCP server (read-only)', cnMcpHint: 'Add to your agent\'s MCP configuration. The context tools answer only from the files named here.',
   cnCli: 'Command line', cnAction: 'GitHub Action', cnActionHint: 'Regenerates the passport on every push. With check: true it adds the comparison with the pull request base, the intent check and the review to the job summary.',
   cnCopy: 'Copy',
-  cnStatus: 'What is verified', cnStVersion: 'Version: the context tools, ci and the Action check step are on the development branches, not on main and not in a release yet. The commands below run a local checkout of this branch.',
+  cnStatus: 'What is verified', cnStVersion: 'Version: the context tools, ci and the Action check step are on main since 4 December 2026, but not in a tagged release yet. The commands below run a local checkout of main.',
   cnStServer: 'Server: answers MCP initialize, tools/list and tools/call over stdio; covered by pcb-readme\'s own tests.',
   cnStClient: 'Client connection: not tested with a specific MCP client. Connection not tested.',
   cnStBrowser: 'This page does not start the server. You run it on your machine; it reads only the files named in the command.',
@@ -26,7 +26,7 @@ addWords({
   cnMcp: '로컬 MCP 서버 (읽기 전용)', cnMcpHint: '에이전트의 MCP 설정에 추가하세요. 컨텍스트 도구는 여기 적힌 파일만으로 답합니다.',
   cnCli: '명령줄', cnAction: 'GitHub Action', cnActionHint: '푸시마다 패스포트를 다시 만듭니다. check: true를 주면 PR 기준 리비전과의 비교, 인텐트 검사, 검토 결과를 작업 요약에 추가합니다.',
   cnCopy: '복사',
-  cnStatus: '검증된 범위', cnStVersion: '버전: 컨텍스트 도구, ci, Action 검사 단계는 개발 브랜치에 있으며 main과 릴리스에는 아직 없습니다. 아래 명령은 이 브랜치의 로컬 체크아웃을 실행합니다.',
+  cnStatus: '검증된 범위', cnStVersion: '버전: 컨텍스트 도구, ci, Action 검사 단계는 2026년 12월 4일부터 main에 있지만, 태그가 붙은 릴리스에는 아직 없습니다. 아래 명령은 main의 로컬 체크아웃을 실행합니다.',
   cnStServer: '서버: stdio로 MCP initialize, tools/list, tools/call에 응답합니다. pcb-readme 자체 테스트로 확인합니다.',
   cnStClient: '클라이언트 연결: 특정 MCP 클라이언트로는 시험하지 않았습니다. 연결 미검증.',
   cnStBrowser: '이 페이지는 서버를 실행하지 않습니다. 사용자의 컴퓨터에서 실행하며, 명령에 적힌 파일만 읽습니다.',
@@ -41,7 +41,7 @@ export function render({ h, button, t, state, ws, board, intel, download, toast,
   const name = slug(board.title);
 
   const extra = [ws.intentFile ? `--intent ${ws.intentFile}` : '', ...ws.reports.map((r) => `--${r.kind} ${r.file || r.kind + '.json'}`), ...ws.candidates.map((c) => `--candidate ${c.file}`)].filter(Boolean).join(' ');
-  // The context tools are not on main yet, so the setup runs a local checkout of a version that has them.
+  // The context tools are on main but in no tagged release, so the setup runs a local checkout rather than a version name.
   const mcp = JSON.stringify({ mcpServers: { [name]: { command: 'node', args: ['/path/to/pcb-readme/bin/pcb-readme.js', 'mcp', `/path/to/${file}`, '--context', ...extra.split(' ').filter(Boolean)] } } }, null, 2);
   const cli = 'node /path/to/pcb-readme/bin/pcb-readme.js';
   const cliText = [`${cli} ${file} -o hardware${wiring ? ' --passport-version 0.3' : ''}`, `${cli} context ${file}${extra ? ' ' + extra : ''} -o context`, `${cli} preflight ${file}${ws.reports.length ? ' ' + ws.reports.map((r) => `--${r.kind} ${r.file}`).join(' ') : ''}`].join('\n');
