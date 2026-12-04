@@ -1,6 +1,6 @@
 # pico-ice
 
-[![Interactive board view](https://img.shields.io/badge/PCB-interactive%20view-1f8a63)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
+[![Interactive board view](https://img.shields.io/badge/PCB-interactive%20view-1f8a63)](https://pcb-readme.vercel.app/?sample=pico-ice)
 
 ![pico-ice PCB](board.svg)
 

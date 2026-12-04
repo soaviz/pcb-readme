@@ -1,91 +1,109 @@
-# Hardware Passport: hosted service design (proposal)
+# pcb-readme: open core and cloud architecture
 
-Status: **design only. Nothing in this document is built.** pcb-readme today is a static page and a command-line tool with no login, no database and no data collection, and the open source tool will keep working that way.
+Status, 1 December 2026. **The open core is built and tested. The cloud control plane is built and tested in
+development mode only, in a separate private repository that is not deployed.** No account,
+payment, storage bucket or AI call exists in production. The live site keeps working exactly as before:
+no login, no upload, no analytics.
 
-This document sketches how a hosted service could be added later on Supabase (Postgres, Auth, Storage) and Vercel without changing those properties for people who do not sign in.
+Positioning: make hardware readable by humans and AI. pcb-readme owns hardware context, review, provenance,
+collaboration and agent access. It does not place or route boards, and it complements KiCad, MODI Factory,
+Altium, EasyEDA and other design tools through files they document.
 
-## Principles
+## Five parts
 
-1. **Local first.** Compiling a board never requires an account. The hosted service only stores what a signed-in user chooses to save.
-2. **No automatic collection.** A board file or passport reaches the server only through an explicit save or submit action.
-3. **Two consents, never merged.** Listing a project in the public gallery and offering its data for AI training are separate records with separate timestamps. One never implies the other.
-4. **Row level security on every user-owned table.** The anonymous key can read only rows that are public by an explicit flag.
-5. **Provenance is data.** Every stored passport keeps its source, licence statement and file hash.
-
-## Data model
-
-| Table | Purpose | Key columns |
-| --- | --- | --- |
-| `profiles` | One row per user | `id` (= `auth.users.id`), `handle`, `display_name`, `created_at` |
-| `projects` | A hardware project | `id`, `owner_id`, `slug`, `title`, `created_at` |
-| `project_versions` | One compiled revision | `id`, `project_id`, `label`, `board_sha256`, `created_at` |
-| `hardware_passports` | The passport JSON | `id`, `version_id`, `passport` (jsonb), `passport_version`, `tool_version` |
-| `source_provenance` | Where the board came from | `id`, `version_id`, `kind`, `repository`, `ref`, `file_url`, `license_name`, `license_url`, `stated_by` |
-| `project_visibility` | Who can see a project | `project_id`, `visibility` (`private`, `unlisted`, `public`), `updated_at` |
-| `consent_records` | Append-only consent log | `id`, `project_id`, `user_id`, `kind` (`public_listing`, `ai_training`), `granted` (bool), `text_version`, `created_at` |
-| `gallery_submissions` | Request to appear in the gallery | `id`, `project_id`, `status` (`pending`, `approved`, `rejected`, `withdrawn`), `reviewed_by`, `created_at` |
-| `feedback` | Messages from users | `id`, `user_id` (nullable), `kind`, `body`, `created_at` |
-| `analytics_events` | Privacy-minimal counters | `id`, `name`, `day`, `props` (jsonb, allow-listed keys only) |
-| `integrations` | Connected accounts | `id`, `owner_id`, `provider`, `external_id`, `created_at`. Tokens live in Supabase Vault, not in this table |
-
-Board files themselves are optional. If stored, they go to a private Storage bucket keyed by `owner_id/project_id/version_id`, with the same ownership policy.
-
-## Row level security
-
-RLS is enabled on every table. Sketch of the policies:
-
-```sql
-alter table projects enable row level security;
-
-create policy "owner reads own projects" on projects
-  for select using (owner_id = auth.uid());
-
-create policy "anyone reads public projects" on projects
-  for select using (exists (
-    select 1 from project_visibility v
-    where v.project_id = projects.id and v.visibility = 'public'));
-
-create policy "owner writes own projects" on projects
-  for all using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+```
+           ┌──────────────────────── public, MIT: github.com/soaviz/pcb-readme ────────────────────────┐
+  board ──▶│ 1 Local engine   parser · passport · compare · wiring · intent · preflight · context · MCP │──▶ files on the user's disk
+  files    │                  browser page and CLI, no network, no account                             │
+           └───────────────────────────────────────────┬────────────────────────────────────────────────┘
+                                                       │ versioned dependency (pinned tag)
+           ┌──────────────── private: github.com/soaviz/pcb-readme-cloud ───────────────────────────────┐
+           │ 2 Control plane  Supabase Auth + Postgres (RLS) · organizations · projects · revisions      │
+           │ 3 Compute        Postgres job queue · isolated workers running the local engine            │
+           │ 4 Billing        plans · entitlements · credit ledger · billing adapter · webhooks         │
+           │ 5 Integration    EDA adapters (registry in the core) · GitHub Action · hosted MCP (later)  │
+           └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- `project_versions`, `hardware_passports`, `source_provenance` and `project_visibility` inherit access through their project: readable by the owner, and by anyone when the project is public. Writable by the owner only.
-- `consent_records`: the owner can insert and read. Nobody can update or delete, so the history of consent cannot be rewritten. Withdrawal is a new row with `granted = false`.
-- `gallery_submissions`: the owner can insert, read and withdraw. Status changes are made by a reviewer role through a server function.
-- `feedback`: anyone can insert. Only the reviewer role can read.
-- `analytics_events`: insert only, through a server function that drops any key not on the allow list. No client can read it.
-- `integrations`: owner only.
+| Part | Where | State |
+| --- | --- | --- |
+| Local engine | `src/` of this repository | Released parts on the live site; v0.3–0.5 on branches |
+| Control plane | `pcb-readme-cloud/supabase/migrations`, `src/api` | Built in development mode, 20 tests on Postgres 18 (PGlite), including a JSON API for projects and revisions. Not deployed |
+| Compute workers | `pcb-readme-cloud/src/jobs` | Built: claim, isolated child process with time and heap limits, settle. Container hardening is a deployment task |
+| Billing and entitlements | `pcb-readme-cloud/src/billing`, migrations 0002 and 0004 | Built with a development provider that moves no money. No real provider chosen |
+| Integration | `src/adapters/` (core), `action.yml`, `src/mcp.js` | Registry and generic placement import built; hosted MCP not built |
 
-## Consent rules
+## Why two repositories
 
-- A project appears in the gallery only when its latest `public_listing` consent is granted, its visibility is `public`, and its submission is approved.
-- A passport is eligible for any training export only when the latest `ai_training` consent for that project is granted. Public visibility alone is never enough.
-- Each consent row stores the version of the text the user agreed to.
-- Withdrawing consent removes the project from future exports. What happens to data already exported must be stated in the consent text before any export exists.
+The core stays MIT and complete on its own: every free feature keeps working with no account and no network.
+Billing internals, server code and operational configuration live in `pcb-readme-cloud`, which depends on a
+pinned version of the core. With the owner's approval it is a private GitHub repository,
+`soaviz/pcb-readme-cloud`, created on 1 December 2026; nothing from it is deployed.
 
-## Analytics
+## Local mode and cloud mode
 
-Planned, not collecting. The live site today sends no analytics at all.
+| | Local mode (today) | Cloud mode (development only) |
+| --- | --- | --- |
+| Where files are parsed | the browser or the CLI on the user's machine | the browser first; a worker only for a paid job the user starts |
+| Account | none | Supabase Auth: email, GitHub, Google when configured |
+| Upload | never | only after an explicit `cloud_storage` consent record, per organization |
+| Wording on screen | "Your files stay on your device." (Workspace → Connect) | "Save, collaborate, and automate in your private workspace." |
+| Cost to the user | 0, always | credits for metered jobs; local work costs 0 credits |
 
-| Event | Properties allowed |
+## Data model (migrations 0001–0006)
+
+Tenant: the **organization**. Every user gets a personal organization on first sign-in.
+
+| Group | Tables |
 | --- | --- |
-| `landing_visit` | language, referrer host |
-| `demo_board_open` | gallery id (one of the six public ids) |
-| `import_success`, `import_error` | source kind (`local`, `github`, `bundled`), error class |
-| `passport_export` | file type |
-| `github_outbound_click` | none |
-| `feedback_submitted` | kind |
+| Identity and tenancy | `profiles`, `organizations`, `organization_members` (owner, admin, engineer, reviewer, viewer), `organization_invitations` |
+| Hardware | `workspaces`, `projects`, `board_revisions` (SHA-256, format, git ref), `hardware_artifacts` (kind, schema and engine version), `design_intents`, `design_candidates`, `review_reports`, `storage_objects` |
+| Consent | `cloud_consents` (append-only by policy: insert and read only) |
+| Billing | `plans`, `plan_entitlements`, `subscriptions`, `credit_accounts`, `credit_ledger` (append-only), `usage_events`, `webhook_events`, `api_keys` |
+| Compute and cost | `compute_jobs`, `job_kinds`, `analysis_cache`, `rate_limit_windows`, `cost_events`, `budget_settings` |
+| Operations | `feature_flags`, `platform_admins`, `audit_logs` (append-only) |
 
-Never recorded: file names, repository URLs of user boards, net names, component values, bills of materials or any file content. No cookies and no cross-site identifiers. Stars, forks and contributors are read from GitHub's public API, not collected from visitors.
+Every tenant table has row level security; 0005 then revokes all privileges and grants back only what the
+policies were written for, so Supabase's default grants cannot open a table. Money and credits are integers.
+Clients cannot write subscriptions, credits, jobs, audit or webhook state: only security-definer functions
+called by the server can. Details: [SECURITY_MODEL.md](SECURITY_MODEL.md).
 
-## Deployment shape
+## Request paths
 
-- GitHub Pages keeps serving the open source build.
-- A separate Vercel project serves the hosted app. It shares no environment variables with other projects.
-- A separate Supabase project holds the data. Service-role keys stay on the server side only.
+- **Metered job**: estimate (credits per kind, shown before running) → `enqueue_job` checks kill switch,
+  organization status, job kind enabled, budget level, entitlement, per-organization and per-user rate,
+  concurrency, queue depth, duplicate key, then reserves credits atomically → worker `claim_job` (SKIP
+  LOCKED) → isolated run → `finish_job` settles actual credits or releases all on failure →
+  `expire_stale_jobs` retries or releases timed-out jobs. [COST_CONTROL.md](COST_CONTROL.md).
+- **Subscription**: checkout URL from the adapter → provider → signed webhook → `handleWebhook` verifies the
+  signature → `apply_billing_event` records the event once, ignores older events, applies, grants the period's
+  credits once, audits. A browser redirect changes nothing. [BILLING_SPEC.md](BILLING_SPEC.md).
+- **Upload**: type, size and real structure checked with the open-source parser → consent and quota checked
+  in `register_upload` → private bucket, short-lived signed URLs (Supabase Storage; not wired yet).
 
-## Open questions
+## Infrastructure (proposed, nothing created)
 
-- Whether storing board files is needed at all, or passports are enough
-- A reviewed consent text for AI training, and an audit process, before any collection is built
-- Pricing, which is undecided
+Vercel for the hosted app, one Supabase project (Postgres, Auth, Storage), container workers when the first
+metered kind is enabled, Cloudflare R2 only if storage grows past Supabase's tier. No Kubernetes, no Redis, one
+database. Target base budget about $80 per month before usage growth; the budget is a setting
+(`budget_settings`) and the guards act on it. Nothing is provisioned without the owner's approval.
+
+## Consent rules (from the earlier proposal, still binding)
+
+- Cloud storage, AI processing, public sharing and AI training are four separate consents with separate
+  records and the version of the text agreed to. One never implies another. Withdrawal is a new record.
+- Uploaded files are not used for AI training. A training export, if one is ever built, requires the latest
+  `ai_training` consent of that organization to be granted; public visibility alone is never enough.
+- What happens to data already exported must be stated in the consent text before any export exists.
+
+## Analytics (from the earlier proposal, still binding)
+
+Planned, not collecting. The live site sends no analytics. If added: allow-listed counters only (landing
+visit, demo board opened, import success or error class, export file type), never file names, user board URLs,
+net names, values, BOMs or file content, no cookies and no cross-site identifiers.
+
+## Documents
+
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [SECURITY_MODEL.md](SECURITY_MODEL.md) ·
+[COST_CONTROL.md](COST_CONTROL.md) · [BILLING_SPEC.md](BILLING_SPEC.md) · [EDA_INTEGRATION.md](EDA_INTEGRATION.md) ·
+[`implementation-state.json`](../implementation-state.json)

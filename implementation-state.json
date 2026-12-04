@@ -1,0 +1,343 @@
+{
+  "updated": "2026-12-01",
+  "note": "Resume point for the open-core and cloud work. Human-readable twin: docs/IMPLEMENTATION_PLAN.md. 'built' means implemented and tested, not deployed.",
+  "repositories": {
+    "public": {
+      "path": "~/pcb-readme",
+      "remote": "github.com/soaviz/pcb-readme",
+      "licence": "MIT",
+      "branches": [
+        "feat/hardware-review",
+        "feat/hardware-context",
+        "feat/agent-infrastructure",
+        "feat/open-core-saas"
+      ],
+      "backup_branch": "backup/pre-saas-2026-12-01",
+      "merged_to_main": false,
+      "pushed": true,
+      "pull_requests": [
+        "soaviz/pcb-readme#5",
+        "soaviz/pcb-readme#6",
+        "soaviz/pcb-readme#7",
+        "soaviz/pcb-readme#8"
+      ]
+    },
+    "private": {
+      "path": "~/pcb-readme-cloud",
+      "remote": "github.com/soaviz/pcb-readme-cloud (private)",
+      "licence": "UNLICENSED",
+      "branch": "main",
+      "pushed": true
+    }
+  },
+  "baseline": {
+    "npm_test": "85/85",
+    "e2e": "159/159 chromium and webkit",
+    "e2e_studio": "137/137 chromium and webkit"
+  },
+  "phases": [
+    {
+      "id": 0,
+      "name": "Repository audit",
+      "status": "done",
+      "dependencies": [],
+      "completed": [
+        "branches and PRs inspected",
+        "baseline tests run",
+        "backup branch created",
+        "exists/extend/new map written"
+      ],
+      "remaining": [],
+      "modified_files": [],
+      "tests": "baseline recorded",
+      "blockers": [],
+      "next": null
+    },
+    {
+      "id": 1,
+      "name": "Open core engineering",
+      "status": "done",
+      "dependencies": [
+        0
+      ],
+      "completed": [
+        "multi-candidate compare",
+        "component and net semantic diff",
+        "track, via, zone diff reuse",
+        "overlay SVG",
+        "comparison schema 0.1",
+        "SHA-256 and git provenance",
+        "placement estimate vs routed measurement",
+        "workspace Compare"
+      ],
+      "remaining": [],
+      "modified_files": [
+        "src/review/compare.js",
+        "src/review/overlay.js",
+        "src/hash.js",
+        "schema/hardware-comparison-0.1.json",
+        "bin/pcb-readme.js",
+        "workspace/"
+      ],
+      "tests": "test/review.test.js 13/13; e2e_workspace",
+      "blockers": [],
+      "next": null
+    },
+    {
+      "id": 2,
+      "name": "Cloud MVP",
+      "status": "built_dev_mode",
+      "dependencies": [
+        1
+      ],
+      "completed": [
+        "migrations 0001 and 0005: tenancy, roles, RLS, explicit privileges",
+        "workspaces, projects, revisions, artifacts, storage registry",
+        "consent records",
+        "account deletion",
+        "development sign-in",
+        "development HTTP API: consents, projects, revision upload, comparison job, result",
+        "plan limit on private projects enforced by a database trigger (migration 0006)"
+      ],
+      "remaining": [
+        "Supabase project",
+        "Auth providers",
+        "Storage bucket and signed URLs"
+      ],
+      "modified_files": [
+        "pcb-readme-cloud/supabase/migrations/0001_tenancy.sql",
+        "pcb-readme-cloud/supabase/migrations/0005_privileges.sql",
+        "pcb-readme-cloud/src/api/"
+      ],
+      "tests": "pcb-readme-cloud test/db.test.js D01-D03, D09, D10; test/api.test.js A01",
+      "blockers": [
+        "owner approval and accounts for Supabase and Vercel"
+      ],
+      "next": "wire Supabase Storage signed URLs in place of the in-memory development store (needs a Supabase project)"
+    },
+    {
+      "id": 3,
+      "name": "Revenue infrastructure",
+      "status": "built_dev_mode",
+      "dependencies": [
+        2
+      ],
+      "completed": [
+        "plans and entitlements from config",
+        "billing adapter interface",
+        "development provider",
+        "signed, idempotent, order-safe webhooks",
+        "credit ledger with reserve and settle",
+        "usage and billing page",
+        "pricing page in the cloud package",
+        "Team and Enterprise behind flags"
+      ],
+      "remaining": [
+        "real provider adapter",
+        "public pricing page after approval"
+      ],
+      "modified_files": [
+        "pcb-readme-cloud/supabase/migrations/0002_billing_credits.sql",
+        "pcb-readme-cloud/supabase/migrations/0004_billing_events.sql",
+        "pcb-readme-cloud/src/billing/adapter.js",
+        "pcb-readme-cloud/config/plans.json"
+      ],
+      "tests": "D04, D05, D08, S01, S02, S05, V01-V03",
+      "blockers": [
+        "payment provider eligibility and choice",
+        "legal review"
+      ],
+      "next": "provider evaluation by the owner"
+    },
+    {
+      "id": 4,
+      "name": "Cost-controlled compute",
+      "status": "built_dev_mode",
+      "dependencies": [
+        3
+      ],
+      "completed": [
+        "Postgres job queue with SKIP LOCKED",
+        "guards inside enqueue_job",
+        "budget thresholds 50/75/90/100",
+        "kill switch, audited",
+        "rate limits",
+        "isolated worker with time and heap limits",
+        "tenant-scoped cache keys",
+        "integer cost model",
+        "first local measurement"
+      ],
+      "remaining": [
+        "container hardening",
+        "host benchmarks",
+        "provider spending limits"
+      ],
+      "modified_files": [
+        "pcb-readme-cloud/supabase/migrations/0003_compute_cost.sql",
+        "pcb-readme-cloud/src/jobs/",
+        "pcb-readme-cloud/src/cost/model.js",
+        "pcb-readme-cloud/config/compute.json"
+      ],
+      "tests": "D06, D07, S04, S06",
+      "blockers": [
+        "worker host"
+      ],
+      "next": "worker container image"
+    },
+    {
+      "id": 5,
+      "name": "Hardware review",
+      "status": "done_deterministic",
+      "dependencies": [
+        1
+      ],
+      "completed": [
+        "schematic wiring and mapping, checked on two real projects",
+        "passport 0.3 opt-in with migration",
+        "design-intent.json and compiler",
+        "preflight",
+        "imported KiCad DRC and ERC JSON",
+        "workspace Intent and Review"
+      ],
+      "remaining": [
+        "AI explanation and AI review (need provider)",
+        "cloud review reports",
+        "schematic buses",
+        "a real KiCad 8 and 10 project for the wiring check"
+      ],
+      "modified_files": [
+        "src/schematic-nets.js",
+        "src/intent/intent.js",
+        "src/review/preflight.js",
+        "src/review/reports.js",
+        "src/review/review.js",
+        "src/passport.js",
+        "schema/"
+      ],
+      "tests": "test/context.test.js 12/12; e2e_workspace",
+      "blockers": [
+        "AI provider"
+      ],
+      "next": "schematic buses"
+    },
+    {
+      "id": 6,
+      "name": "Developer ecosystem",
+      "status": "local_done",
+      "dependencies": [
+        5
+      ],
+      "completed": [
+        "ai-context.json with evidence",
+        "MCP context tools (read-only)",
+        "pcb-readme ci",
+        "Action check step",
+        "adapter registry",
+        "generic placement import"
+      ],
+      "remaining": [
+        "hosted MCP",
+        "public SDK package release"
+      ],
+      "modified_files": [
+        "src/agent/",
+        "src/mcp.js",
+        "action.yml",
+        "src/adapters/"
+      ],
+      "tests": "test/agent.test.js 6/6; test/adapters.test.js 5/5",
+      "blockers": [
+        "production auth for hosted MCP"
+      ],
+      "next": null
+    },
+    {
+      "id": 7,
+      "name": "Enterprise readiness",
+      "status": "schema_only",
+      "dependencies": [
+        2
+      ],
+      "completed": [
+        "organizations and roles",
+        "api_keys table",
+        "audit logs"
+      ],
+      "remaining": [
+        "SSO",
+        "API endpoints with scoped keys",
+        "white-label",
+        "vendor adapter contracts"
+      ],
+      "modified_files": [],
+      "tests": "D02",
+      "blockers": [
+        "customer requirements"
+      ],
+      "next": null
+    },
+    {
+      "id": 8,
+      "name": "Release validation",
+      "status": "partial",
+      "dependencies": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "completed": [
+        "full test runs",
+        "security model written"
+      ],
+      "remaining": [
+        "staging deployment",
+        "sandbox billing with a real provider",
+        "penetration test",
+        "accessibility audit beyond automated checks"
+      ],
+      "modified_files": [
+        "docs/"
+      ],
+      "tests": "see test_results",
+      "blockers": [
+        "staging environment"
+      ],
+      "next": null
+    }
+  ],
+  "test_results": {
+    "date": "2026-12-01",
+    "core_npm_test": "121/121",
+    "e2e": {
+      "chromium": "159/159",
+      "webkit": "159/159"
+    },
+    "e2e_studio": {
+      "chromium": "137/137",
+      "webkit": "137/137"
+    },
+    "e2e_workspace": {
+      "chromium": "46/46",
+      "webkit": "46/46"
+    },
+    "cloud_npm_test": "20/20"
+  },
+  "blockers": [
+    "Supabase and Vercel projects need owner accounts and cost approval",
+    "Payment provider: eligibility for a Korean business, terms, owner decision",
+    "AI provider and token budget",
+    "kicad-cli in a worker container",
+    "MODI Factory export format or API not confirmed",
+    "Legal review of terms, refund and consent texts"
+  ],
+  "ci": {
+    "date": "2026-12-01",
+    "soaviz/pcb-readme#5": "pass",
+    "soaviz/pcb-readme#6": "pass (one WebKit rerun pending at last check)",
+    "soaviz/pcb-readme#7": "pass",
+    "soaviz/pcb-readme#8": "pass"
+  }
+}

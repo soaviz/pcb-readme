@@ -4,11 +4,11 @@
 
 Every value is extracted from the board file. No AI model is used, nothing is inferred, and nothing is uploaded.
 
-**[Open the live demo →](https://soaviz.github.io/pcb-readme/?sample=pico-ice)**
+**[Open the live demo →](https://pcb-readme.vercel.app/?sample=pico-ice)**
 
 [![test](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml/badge.svg)](https://github.com/soaviz/pcb-readme/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-1f8a63)](LICENSE) [![version 0.2.0](https://img.shields.io/badge/version-0.2.0-e2bd62)](CHANGELOG.md)
 
-[![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
+[![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://pcb-readme.vercel.app/?sample=pico-ice)
 
 ## Studio preview
 
@@ -70,9 +70,10 @@ Each item below is covered by the tests in `test/`.
 | Schematic wiring | Pins, wires, labels, power symbols and hierarchical sheets joined into nets and set against the board by pads. On two real projects every net matched. Passport 0.3 on request; 0.2 stays the default. [Hardware context](docs/HARDWARE_CONTEXT.md) |
 | Design intent | `design-intent.json`: requirements you write, checked against the files as pass, fail, unknown or not applicable, with evidence. `pcb-readme intent` |
 | Preflight and imported reports | File-hygiene checks (not a DRC), and DRC and ERC reports written by KiCad, imported as they are. `pcb-readme preflight` |
+| EDA adapter registry and placement import | What pcb-readme exchanges with KiCad, Eagle, MODI Factory, Altium, EasyEDA and any placement engine, each marked verified or not. `pcb-readme placement export/import` applies a placement CSV to a copy and compares. No vendor API is integrated. [EDA integration](docs/EDA_INTEGRATION.md) |
 | Context for agents | `ai-context.json`: facts, measurements, requirements, imported reports and unknowns, each with its class and evidence. Nine read-only MCP context tools with `pcb-readme mcp --context`. `pcb-readme ci` and an optional check step in the GitHub Action. [Agent infrastructure](docs/AGENT_INFRASTRUCTURE.md) |
 
-Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ to Community gallery are on `feat/roadmap-build`. The rows Hardware review and Engineering workspace are on `feat/hardware-review`, the three after them on `feat/hardware-context`, Context for agents on `feat/agent-infrastructure`. None of them is on the live site yet.
+Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ to Community gallery are on `feat/roadmap-build`. The rows Hardware review and Engineering workspace are on `feat/hardware-review`, the three after them on `feat/hardware-context`, Context for agents on `feat/agent-infrastructure`, the adapter registry on `feat/open-core-saas`. None of them is on the live site yet.
 
 ## Roadmap: not built
 
@@ -84,6 +85,7 @@ None of this exists yet. It is listed so nobody assumes it does.
 - Altium and EasyEDA import
 - Design rule checks or any electrical analysis
 - AI-written descriptions. If they are ever added, they will be labelled and kept apart from extracted facts.
+- A hosted service. Accounts, private cloud projects, credits and billing are designed and built in development mode in a separate private package; none of it is deployed and nothing is for sale. Local features stay free. [Architecture](docs/SAAS_ARCHITECTURE.md)
 - A web view for the galaxy of several boards. It is a command today.
 - Simulation of any kind. No scene shows current, voltage, heat or timing.
 
@@ -91,14 +93,14 @@ None of this exists yet. It is listed so nobody assumes it does.
 
 ### In the browser
 
-1. Open <https://soaviz.github.io/pcb-readme/>.
+1. Open <https://pcb-readme.vercel.app/>.
 2. Drop a `.kicad_pcb` file, or paste a GitHub URL (a repository, or a link to the board file). No board at hand? Tap one of the six open hardware boards at the bottom of the page.
 3. Download the passport files, the cards, or everything as a zip.
 
 A board that lives on GitHub gets a shareable page with no setup:
 
 ```
-https://soaviz.github.io/pcb-readme/?src=https://github.com/OWNER/REPO/blob/main/path/to/board.kicad_pcb
+https://pcb-readme.vercel.app/?src=https://github.com/OWNER/REPO/blob/main/path/to/board.kicad_pcb
 ```
 
 ### On the command line
@@ -181,7 +183,7 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 
 ## Project documents
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md) · [Hardware review](docs/HARDWARE_REVIEW.md) · [Hardware context](docs/HARDWARE_CONTEXT.md) · [Agent infrastructure](docs/AGENT_INFRASTRUCTURE.md)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md) · [Hardware review](docs/HARDWARE_REVIEW.md) · [Hardware context](docs/HARDWARE_CONTEXT.md) · [Agent infrastructure](docs/AGENT_INFRASTRUCTURE.md) · [EDA integration](docs/EDA_INTEGRATION.md) · [Open core and cloud architecture](docs/SAAS_ARCHITECTURE.md) · [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Security model](docs/SECURITY_MODEL.md) · [Cost control](docs/COST_CONTROL.md) · [Billing specification](docs/BILLING_SPEC.md)
 
 ## Development
 
