@@ -28,6 +28,10 @@ pcb-readme is a compiler with one input, a KiCad board file, and several outputs
 | `src/passport.js` | Passport object and its three text forms |
 | `src/index.js` | Re-exports both modules for library users |
 | `app.js`, `index.html`, `style.css` | The web app: loading, viewer, exports, zip writer, English and Korean text |
+| `viz/` | Immersive layer on top of the viewer: scene, camera, motion, geometry adapter, exhibition. See [docs/VISUALIZATION_ARCHITECTURE.md](docs/VISUALIZATION_ARCHITECTURE.md) |
+| `src/intelligence/` | Studio model over the board model: entity ids, capabilities, evidence, graph, revision comparison, density, Circuit DNA. No DOM |
+| `studio/` | Studio mode: ten scenes, selection store, scene controller, inspector, guided run. See [docs/STUDIO.md](docs/STUDIO.md) |
+| `scripts/build-hero.js` | Regenerates the landing hero drawing and its exploded-view data from the bundled board |
 | `bin/pcb-readme.js` | Command-line tool over the same modules |
 | `schema/` | JSON Schema of the passport |
 | `test/` | Node unit tests and the Playwright browser suite |
@@ -48,8 +52,8 @@ pcb-readme is a compiler with one input, a KiCad board file, and several outputs
 
 ## Testing
 
-- `npm test` runs 16 Node tests. Statistics are checked against an independent count of the sample file, and every net pad is checked against the component list.
-- `test/e2e.py` runs 76 browser checks at four screen widths in English and Korean. It answers GitHub requests itself, so failure and retry paths are tested without the network.
+- `npm test` runs 24 Node tests. Statistics are checked against an independent count of the sample file, and every net pad is checked against the component list.
+- `test/e2e.py` runs 123 browser checks at four screen widths in English and Korean. It answers GitHub requests itself, so failure and retry paths are tested without the network.
 - CI runs both, and runs the browser suite on Chromium and on Playwright's WebKit build. That is engine coverage. It is not a test on Safari or on an iPhone.
 
 ## Known limits

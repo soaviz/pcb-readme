@@ -14,7 +14,14 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="viz/immersive.css">
+<link rel="stylesheet" href="studio/studio.css">
+<link rel="stylesheet" href="faq.css">
+<!-- faq-ld:start -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is pcb-readme?","acceptedAnswer":{"@type":"Answer","text":"An open-source tool that reads a KiCad board file and gives you an interactive view of the board, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value comes from the file. Nothing is inferred, and no AI model is used."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The code is under the MIT licence. There is no account and no paid plan."}},{"@type":"Question","name":"Do I need to download or install anything?","acceptedAnswer":{"@type":"Answer","text":"No. It runs in your browser: drop a file on the page. For scripts there is a command line tool that needs only Node.js 18 or later: npx github:soaviz/pcb-readme board.kicad_pcb -o out."}},{"@type":"Question","name":"Who makes it?","acceptedAnswer":{"@type":"Answer","text":"One person, in the open. The history, the tests and the known limits are in the repository."}},{"@type":"Question","name":"Which files can it read?","acceptedAnswer":{"@type":"Answer","text":"KiCad board files (.kicad_pcb), and Eagle board files in XML form (.brd). KiCad boards from six open hardware projects, written by KiCad 5, 6, 7 and 8, have been run through every view, and so has one KiCad 9 board. For KiCad 10 only small test files have been tried. KiCad schematic files (.kicad_sch) can be added for sheet names and the fields typed into symbols, such as part numbers."}},{"@type":"Question","name":"Does it work with Altium, Eagle or EasyEDA files?","acceptedAnswer":{"@type":"Answer","text":"Eagle board files in XML form (.brd, Eagle 6 and later) can be opened. Parts, pads, tracks, vias, nets and the outline are read. Copper pours and text are not, and where Eagle leaves a via or pad diameter to its design rules the passport says \"unknown\" instead of a number. Altium and EasyEDA files are not read. If you can export your board to KiCad, that file works."}},{"@type":"Question","name":"Does it understand my schematic?","acceptedAnswer":{"@type":"Answer","text":"It reads sheet names and symbol fields from .kicad_sch files. It does not read the wiring, pin names or nets of the schematic, and it never says what a part or a sheet is for. A manufacturer part number is reported only when you typed one into a field, and the field name is reported with it."}},{"@type":"Question","name":"How large a board can it handle?","acceptedAnswer":{"@type":"Answer","text":"The largest board in the test suite has 418 components and about 3,800 track pieces. In our desktop browser tests it opens in under two seconds. Two of the angled scenes turn slowly on a board that size. Larger boards have not been measured."}},{"@type":"Question","name":"Is my board file uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The file is parsed in your browser and stays on your device. The page has no backend to upload to, no account and no analytics. When you paste a GitHub address, your browser fetches that public file from GitHub directly."}},{"@type":"Question","name":"Is my design used to train AI models?","acceptedAnswer":{"@type":"Answer","text":"No. Nothing is collected, so there is nothing to train on. The two consent boxes on the page only write your choice into the files you export. Listing a board publicly and allowing AI training are separate choices, and both are off unless you tick them."}},{"@type":"Question","name":"Does it use AI to describe my board?","acceptedAnswer":{"@type":"Answer","text":"No. The numbers and names are extracted by ordinary code, and the same file always gives the same result. The AGENTS.md it writes is for your own AI tools: it tells them where the facts are and what they must not assume."}},{"@type":"Question","name":"What happens to the licence of my design?","acceptedAnswer":{"@type":"Answer","text":"Nothing changes. The passport records the licence as its owner states it: from the repository, from what you type, or from the board file itself if you wrote one there. If none is found it says \"not declared\"."}},{"@type":"Question","name":"What is a hardware passport?","acceptedAnswer":{"@type":"Answer","text":"Three files for your repository. hardware.json holds the board as data: components with positions, nets with the pads on each, layers, tracks, vias, the bill of materials and where the file came from. HARDWARE.md is the same for people. AGENTS.md gives AI agents the rules for using it. It also lists what a board file cannot tell anyone: circuit function, voltages, currents and timing."}},{"@type":"Question","name":"Can I edit the board or run a design rule check?","acceptedAnswer":{"@type":"Answer","text":"No. It is a reader. It does not change your design, check design rules or simulate anything. No view shows current, voltage, heat or timing."}},{"@type":"Question","name":"How do I keep the files up to date?","acceptedAnswer":{"@type":"Answer","text":"Run the command line tool again, or let the GitHub Action do it on every push. The Action changes nothing while the board file is unchanged."}},{"@type":"Question","name":"Can an AI agent ask questions about my board?","acceptedAnswer":{"@type":"Answer","text":"Yes. pcb-readme query answers lookups such as \"which parts share a net with U6\", and pcb-readme mcp serves the same lookups to an agent over the Model Context Protocol. Answers are read from the passport and repeat its limits."}},{"@type":"Question","name":"How do I share a board?","acceptedAnswer":{"@type":"Answer","text":"A board that lives in a public GitHub repository gets a link that opens it directly. For posts there are PNG cards sized for GitHub, X, LinkedIn and Threads."}}]}</script>
+<!-- faq-ld:end -->
 </head>
 <body>
 <header class="top">
@@ -23,53 +30,82 @@
     <span>pcb-readme</span>
   </a>
   <nav>
+    <a class="ghost" id="navFaq" href="#faq" data-i18n="navFaq">FAQ</a>
     <button id="lang" class="ghost" type="button" aria-label="Switch language">한국어</button>
     <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>
 
 <main>
-  <section id="hero">
-    <p class="eyebrow" data-i18n="eyebrow">Open source hardware context compiler · runs in your browser</p>
-    <h1 data-i18n="headline">Every board deserves a README.</h1>
-    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.</p>
+  <section id="hero" aria-labelledby="heroTitle">
+   <div class="herosticky">
+    <div id="heroBoard" class="heroboard" aria-hidden="true"></div>
+    <div class="herotext">
+      <p class="overline" data-i18n="overline">Open-source hardware intelligence</p>
+      <h1 id="heroTitle" data-i18n="headline">Hardware, decoded.</h1>
+      <p class="subhead" data-i18n="sub">Turn any KiCad board into interactive visualizations and AI-readable context.</p>
 
-    <label id="drop" class="drop" for="file">
-      <input id="file" type="file" accept=".kicad_pcb" hidden>
-      <strong data-i18n="drop">Drop a .kicad_pcb file here</strong>
-      <span data-i18n="dropSub">or tap to choose one</span>
-    </label>
+      <div class="heroacts">
+        <label id="drop" class="drop" for="file">
+          <input id="file" class="vh" type="file" accept=".kicad_pcb,.brd">
+          <strong data-i18n="drop">Upload KiCad PCB</strong>
+          <span data-i18n="dropSub">or drop a .kicad_pcb or Eagle .brd file anywhere on this page</span>
+        </label>
+        <button id="explore" type="button" class="ghost" data-i18n="explore">Explore a board</button>
+        <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener" data-i18n="viewGh">View on GitHub</a>
+      </div>
 
-    <form id="urlform" class="urlform">
-      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-             placeholder="https://github.com/owner/repo  or  …/blob/main/board.kicad_pcb" aria-label="GitHub URL">
-      <button type="submit" data-i18n="open">Open</button>
-    </form>
+      <form id="urlform" class="urlform">
+        <label for="url" data-i18n="urlLabel">Paste GitHub URL</label>
+        <div class="urlrow">
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo">
+          <button type="submit" data-i18n="open">Open</button>
+        </div>
+      </form>
 
-    <div id="error" class="errorbox" role="alert" hidden>
-      <strong id="errTitle"></strong>
-      <p id="errDetail"></p>
-      <div class="errActions">
-        <button id="retry" type="button" data-i18n="retry">Try again</button>
-        <button id="errSample" type="button" class="ghost" data-i18n="errSample">Open the bundled sample instead</button>
+      <div id="error" class="errorbox" role="alert" hidden>
+        <strong id="errTitle"></strong>
+        <p id="errDetail"></p>
+        <div class="errActions">
+          <button id="retry" type="button" data-i18n="retry">Try again</button>
+          <button id="errSample" type="button" class="ghost" data-i18n="errSample">Open the bundled sample instead</button>
+        </div>
+      </div>
+      <ul id="picker" class="picker" hidden></ul>
+    </div>
+    <div class="heroctl" id="heroCtl">
+      <p id="heroHint" class="herohint" data-i18n="heroHint">Scroll to take the board apart</p>
+      <ul class="herolabels" aria-hidden="true">
+        <li data-at="mid" data-i18n="heroLbComponents">Components, lifted by pad count</li>
+        <li data-at="mid" data-i18n="heroLbCopper">Copper layers, in file order</li>
+        <li data-at="far" data-i18n="heroLbLeads">Lines mark where each part sits</li>
+      </ul>
+      <div class="herobtns">
+        <button id="heroToggle" type="button" class="ghost" aria-pressed="false" data-i18n="heroToggle">Take apart / assemble</button>
+        <button id="heroReset" type="button" class="ghost" data-i18n="heroReset">Reset view</button>
+        <label class="herorange"><span data-i18n="heroRange">Explode</span><input id="heroRange" type="range" min="0" max="100" value="0"></label>
       </div>
     </div>
-    <p class="jump"><a href="#try" data-i18n="jump">No board at hand? Try one below ↓</a></p>
-    <ul id="picker" class="picker" hidden></ul>
+    <p id="heroPlate" class="plate"></p>
+   </div>
   </section>
 
   <section id="try" aria-labelledby="tryTitle">
-    <span class="label" data-i18n="tryLabel">No install · no sign-up</span>
-    <h2 id="tryTitle" data-i18n="try">Try it now with a real board</h2>
-    <p class="trylede" data-i18n="tryLede">Tap a board. It opens right here, with the facts, the bill of materials and the README ready.</p>
+    <h2 id="tryTitle" data-i18n="try">Digital hardware museum</h2>
+    <p class="trylede" data-i18n="tryLede">Six open hardware boards, each drawn from its own design file. Open one and it wakes up right here.</p>
     <div id="cards" class="cards"></div>
+    <div id="community" hidden>
+      <h3 data-i18n="comTitle">Listed by their owners</h3>
+      <p class="hint" data-i18n="comHint">These owners asked for their boards to be shown here. Each file is fetched from the owner's repository when you open it. A listing gives no consent for AI training.</p>
+      <ul id="comList" class="comlist"></ul>
+    </div>
     <p class="sampledl"><a href="examples/pico-ice/pico-ice.kicad_pcb" download data-i18n="sampleDl">Download a sample .kicad_pcb file to test the drop zone</a></p>
     <p class="licnote" data-i18n="licNote">Each board belongs to its authors. Licences are shown as stated in each repository. Only pico-ice is stored here; the others are fetched from their own repositories when you open them.</p>
   </section>
 
   <section id="status" aria-labelledby="statusTitle">
-    <span class="label" data-i18n="statusLabel">Honest status</span>
     <h2 id="statusTitle" data-i18n="statusTitle">What works today, and what does not exist yet</h2>
+    <p class="lede" data-i18n="lede">Drop a KiCad board. Get an interactive view, a hardware passport (hardware.json), a README, an AGENTS.md for AI agents, a bill of materials and share cards. Every value is extracted from the file, never guessed. Nothing is uploaded.</p>
     <div class="cols">
       <div>
         <h3 data-i18n="worksTitle">Works today</h3>
@@ -82,10 +118,69 @@
     </div>
   </section>
 
+  <section id="faq" aria-labelledby="faqTitle">
+    <div class="faqwrap">
+<!-- faq:start (generated by scripts/build-faq.js, do not edit by hand) -->
+<div class="faqside">
+<h2 id="faqTitle">Frequently asked questions</h2>
+<p class="faqlede">Short answers. What the tool does not do is stated as plainly as what it does.</p>
+<label class="faqsearch"><span>Search the questions</span><input type="search" id="faqSearch" placeholder="For example: upload, licence, Altium" autocomplete="off" spellcheck="false"></label>
+<div class="faqcats" role="group" aria-label="Frequently asked questions">
+<button type="button" class="chip" data-cat="" aria-pressed="true">All</button>
+<button type="button" class="chip" data-cat="basics" aria-pressed="false">The basics</button>
+<button type="button" class="chip" data-cat="files" aria-pressed="false">Files and compatibility</button>
+<button type="button" class="chip" data-cat="privacy" aria-pressed="false">Privacy and your data</button>
+<button type="button" class="chip" data-cat="results" aria-pressed="false">Using the results</button>
+</div>
+<p class="faqcount" id="faqCount" role="status">17 questions</p>
+<div class="faqcontact"><h3>Still have a question?</h3><p>Ask it in the open, where the answer helps the next person too.</p><p class="faqlinks"><a class="ghost" href="https://github.com/soaviz/pcb-readme/issues/new" target="_blank" rel="noopener">Ask on GitHub</a> <a class="ghost" href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">Read the source</a></p></div>
+</div>
+<div class="faqlist">
+<section class="faqgroup" data-group="basics" aria-labelledby="faqg-basics">
+<h3 id="faqg-basics">The basics</h3>
+<details class="qa" id="faq-what"><summary><span>What is pcb-readme?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>An open-source tool that reads a KiCad board file and gives you an interactive view of the board, a hardware passport (<code>hardware.json</code>), a README, an <code>AGENTS.md</code> for AI agents, a bill of materials and share cards.</p><p>Every value comes from the file. Nothing is inferred, and no AI model is used.</p></div></details>
+<details class="qa" id="faq-free"><summary><span>Is it free?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>Yes. The code is under the MIT licence. There is no account and no paid plan.</p></div></details>
+<details class="qa" id="faq-install"><summary><span>Do I need to download or install anything?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>No. It runs in your browser: drop a file on the page. For scripts there is a command line tool that needs only Node.js 18 or later: <code>npx github:soaviz/pcb-readme board.kicad_pcb -o out</code>.</p></div></details>
+<details class="qa" id="faq-who"><summary><span>Who makes it?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>One person, in the open. The history, the tests and the known limits are in the <a href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">repository</a>.</p></div></details>
+</section>
+<section class="faqgroup" data-group="files" aria-labelledby="faqg-files">
+<h3 id="faqg-files">Files and compatibility</h3>
+<details class="qa" id="faq-formats"><summary><span>Which files can it read?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>KiCad board files (<code>.kicad_pcb</code>), and Eagle board files in XML form (<code>.brd</code>). KiCad boards from six open hardware projects, written by KiCad 5, 6, 7 and 8, have been run through every view, and so has one KiCad 9 board. For KiCad 10 only small test files have been tried.</p><p>KiCad schematic files (<code>.kicad_sch</code>) can be added for sheet names and the fields typed into symbols, such as part numbers.</p></div></details>
+<details class="qa" id="faq-other-eda"><summary><span>Does it work with Altium, Eagle or EasyEDA files?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>Eagle board files in XML form (<code>.brd</code>, Eagle 6 and later) can be opened. Parts, pads, tracks, vias, nets and the outline are read. Copper pours and text are not, and where Eagle leaves a via or pad diameter to its design rules the passport says &quot;unknown&quot; instead of a number.</p><p>Altium and EasyEDA files are not read. If you can export your board to KiCad, that file works.</p></div></details>
+<details class="qa" id="faq-schematic"><summary><span>Does it understand my schematic?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>It reads sheet names and symbol fields from <code>.kicad_sch</code> files. It does not read the wiring, pin names or nets of the schematic, and it never says what a part or a sheet is for.</p><p>A manufacturer part number is reported only when you typed one into a field, and the field name is reported with it.</p></div></details>
+<details class="qa" id="faq-big"><summary><span>How large a board can it handle?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>The largest board in the test suite has 418 components and about 3,800 track pieces. In our desktop browser tests it opens in under two seconds. Two of the angled scenes turn slowly on a board that size. Larger boards have not been measured.</p></div></details>
+</section>
+<section class="faqgroup" data-group="privacy" aria-labelledby="faqg-privacy">
+<h3 id="faqg-privacy">Privacy and your data</h3>
+<details class="qa" id="faq-upload"><summary><span>Is my board file uploaded anywhere?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>No. The file is parsed in your browser and stays on your device. The page has no backend to upload to, no account and no analytics.</p><p>When you paste a GitHub address, your browser fetches that public file from GitHub directly.</p></div></details>
+<details class="qa" id="faq-training"><summary><span>Is my design used to train AI models?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>No. Nothing is collected, so there is nothing to train on.</p><p>The two consent boxes on the page only write your choice into the files you export. Listing a board publicly and allowing AI training are separate choices, and both are off unless you tick them.</p></div></details>
+<details class="qa" id="faq-ai"><summary><span>Does it use AI to describe my board?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>No. The numbers and names are extracted by ordinary code, and the same file always gives the same result.</p><p>The <code>AGENTS.md</code> it writes is for your own AI tools: it tells them where the facts are and what they must not assume.</p></div></details>
+<details class="qa" id="faq-licence"><summary><span>What happens to the licence of my design?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>Nothing changes. The passport records the licence as its owner states it: from the repository, from what you type, or from the board file itself if you wrote one there. If none is found it says &quot;not declared&quot;.</p></div></details>
+</section>
+<section class="faqgroup" data-group="results" aria-labelledby="faqg-results">
+<h3 id="faqg-results">Using the results</h3>
+<details class="qa" id="faq-passport"><summary><span>What is a hardware passport?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>Three files for your repository. <code>hardware.json</code> holds the board as data: components with positions, nets with the pads on each, layers, tracks, vias, the bill of materials and where the file came from. <code>HARDWARE.md</code> is the same for people. <code>AGENTS.md</code> gives AI agents the rules for using it.</p><p>It also lists what a board file cannot tell anyone: circuit function, voltages, currents and timing.</p></div></details>
+<details class="qa" id="faq-edit"><summary><span>Can I edit the board or run a design rule check?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>No. It is a reader. It does not change your design, check design rules or simulate anything. No view shows current, voltage, heat or timing.</p></div></details>
+<details class="qa" id="faq-update"><summary><span>How do I keep the files up to date?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>Run the command line tool again, or let the GitHub Action do it on every push. The Action changes nothing while the board file is unchanged.</p></div></details>
+<details class="qa" id="faq-agents"><summary><span>Can an AI agent ask questions about my board?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>Yes. <code>pcb-readme query</code> answers lookups such as &quot;which parts share a net with U6&quot;, and <code>pcb-readme mcp</code> serves the same lookups to an agent over the Model Context Protocol. Answers are read from the passport and repeat its limits.</p></div></details>
+<details class="qa" id="faq-share"><summary><span>How do I share a board?</span><svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans"><p>A board that lives in a public GitHub repository gets a link that opens it directly. For posts there are PNG cards sized for GitHub, X, LinkedIn and Threads.</p></div></details>
+</section>
+<p class="faqnone" id="faqNone" hidden>No question matches that. Try another word, or ask it on GitHub. <a href="https://github.com/soaviz/pcb-readme/issues/new" target="_blank" rel="noopener">Ask on GitHub</a></p>
+</div>
+<!-- faq:end -->
+    </div>
+  </section>
+
   <section id="board" hidden>
     <div class="titlebar">
       <button id="back" class="ghost" type="button" data-i18n="back">← New board</button>
       <input id="title" class="title" type="text" aria-label="Board title" spellcheck="false">
+      <div id="modes" class="seg modes" role="group" aria-label="Experience mode">
+        <button type="button" data-mode="immersive" aria-pressed="true" data-i18n="modeImmersive">Immersive</button>
+        <button type="button" data-mode="engineering" aria-pressed="false" data-i18n="modeEngineering">Engineering</button>
+        <button type="button" data-mode="exhibition" aria-pressed="false" data-i18n="modeExhibition">Exhibition</button>
+        <button type="button" data-mode="studio" aria-pressed="false" data-i18n="modeStudio">Studio</button>
+      </div>
     </div>
     <p id="source" class="source"></p>
 
@@ -105,8 +200,15 @@
             <button type="button" data-ab="B">B</button>
           </div>
           <button id="fit" class="ghost" type="button" data-i18n="fit">Fit</button>
+          <button id="explode" class="ghost" type="button" aria-pressed="false" data-i18n="explode">Pull layers apart</button>
         </div>
-        <div id="stage" class="stage" tabindex="0" aria-label="Board view. Drag to pan, scroll or pinch to zoom."></div>
+        <div class="stagewrap">
+          <div id="stage" class="stage" tabindex="0" aria-label="Board view. Drag to pan, scroll or pinch to zoom." aria-describedby="keys"></div>
+          <div id="exploded" class="exploded" hidden></div>
+          <p id="readout" class="readout"></p>
+          <aside id="focus" class="focus" aria-live="polite" hidden></aside>
+        </div>
+        <p id="keys" class="keys" data-i18n="keys">Keys on the board view: arrows pan, + and - zoom, 0 fits, period and comma step through components, Escape releases.</p>
         <div id="layers" class="layerbar"></div>
         <div id="tip" class="tip" hidden></div>
       </div>
@@ -115,12 +217,22 @@
         <p id="summary" class="summary"></p>
         <div id="stats" class="stats"></div>
 
+        <section class="block identity" aria-labelledby="idTitle">
+          <h2 id="idTitle" data-i18n="idTitle">Hardware identity card</h2>
+          <p class="hint" data-i18n="idHint">Every field is read from the board file. The bar strip is the SHA-256 of the file.</p>
+          <img id="idCard" class="idcard" alt="" width="1012" height="638">
+          <div class="actions tight">
+            <button id="idPng" type="button" class="ghost" data-i18n="idPng">Identity card (PNG)</button>
+            <button id="idSvg" type="button" class="ghost" data-i18n="idSvg">Identity card (SVG)</button>
+          </div>
+        </section>
+
         <div class="compare">
           <div class="tablewrap" id="cmpWrap" hidden>
             <table id="cmp"><thead><tr><th></th><th id="cmpA">A</th><th id="cmpB">B</th><th data-i18n="change">Change</th></tr></thead><tbody></tbody></table>
           </div>
           <div class="cmpActions">
-            <label class="filebtn"><input id="file2" type="file" accept=".kicad_pcb" hidden><span data-i18n="compareBtn">Compare with another board</span></label>
+            <label class="filebtn"><input id="file2" type="file" accept=".kicad_pcb,.brd" hidden><span data-i18n="compareBtn">Compare with another board</span></label>
             <button id="cmpSample" class="ghost" type="button" hidden></button>
             <button id="cmpCopy" class="ghost" type="button" data-i18n="cmpCopy" hidden>Copy comparison</button>
           </div>
@@ -147,6 +259,11 @@
             <button type="button" class="ghost" data-export="BOM.csv">BOM.csv</button>
             <button type="button" id="dlZip" data-i18n="dlZip">Download all (.zip)</button>
           </div>
+          <div class="schrow">
+            <label class="ghostfile"><input type="file" id="schFile" accept=".kicad_sch" multiple><span data-i18n="schAdd">Add schematic files (.kicad_sch)</span></label>
+            <button type="button" class="ghost" id="schClear" hidden data-i18n="schClear">Remove schematic</button>
+          </div>
+          <p class="hint" id="schInfo" role="status" data-i18n="schHint">Optional. Sheet names and the fields typed into symbols, such as part numbers, are added to the passport. The files stay on this device.</p>
         </section>
 
         <section class="block" aria-labelledby="cardsTitle">
@@ -186,6 +303,7 @@
         </details>
       </div>
     </div>
+    <section id="studio" aria-label="Circuit Awakening studio" hidden></section>
   </section>
 </main>
 
@@ -193,6 +311,23 @@
   <p data-i18n="privacy">Files are parsed in your browser. Nothing is uploaded or stored.</p>
   <p><a href="https://github.com/soaviz/pcb-readme" target="_blank" rel="noopener">MIT licence · source on GitHub</a></p>
 </footer>
+<div id="exhibit" class="exhibit" role="dialog" aria-modal="true" aria-labelledby="exTitle" hidden>
+  <div id="exStage" class="exstage" aria-hidden="true"></div>
+  <div class="excaption" aria-live="polite">
+    <p id="exKicker" class="exkicker"></p>
+    <h2 id="exTitle"></h2>
+    <p id="exSub" class="exsub"></p>
+  </div>
+  <div class="exbar">
+    <button id="exPlay" type="button" aria-pressed="true">Pause</button>
+    <button id="exPrev" type="button" class="ghost">Previous</button>
+    <button id="exNext" type="button" class="ghost">Next</button>
+    <button id="exRestart" type="button" class="ghost">Restart</button>
+    <span id="exCount" class="excount"></span>
+    <button id="exSound" type="button" class="ghost" aria-pressed="false">Sound is off</button>
+    <button id="exExit" type="button" class="ghost">Exit</button>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="app.js"></script>
 </body>

@@ -1,0 +1,65 @@
+name: pcb-readme hardware passport
+description: Regenerate hardware.json, HARDWARE.md, AGENTS.md, the BOM and the board drawing from a KiCad board file.
+author: Eunkyo Lee
+branding:
+  icon: cpu
+  color: green
+inputs:
+  board:
+    description: Path to the .kicad_pcb file, relative to the repository root.
+    required: true
+  out:
+    description: Folder to write the files into.
+    default: hardware
+  title:
+    description: Board title. Default is the title block or the file name.
+    default: ''
+  license:
+    description: Licence of the design, as its owner states it. Leave empty to use what the board file says, if anything.
+    default: ''
+  commit:
+    description: 'Set to "true" to commit and push the files when they changed. Needs the contents write permission.'
+    default: 'false'
+  commit-message:
+    description: Message for that commit.
+    default: Update hardware passport
+outputs:
+  changed:
+    description: '"true" when the generated files differ from what is committed.'
+    value: ${{ steps.generate.outputs.changed }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - id: generate
+      shell: bash
+      env:
+        PCB_BOARD: ${{ inputs.board }}
+        PCB_OUT: ${{ inputs.out }}
+        PCB_TITLE: ${{ inputs.title }}
+        PCB_LICENSE: ${{ inputs.license }}
+      run: |
+        set -euo pipefail
+        # --stable keeps the recorded time while the board file is unchanged, so a push that does not touch
+        # the board makes no diff. The link uses the branch name, not the commit, for the same reason.
+        args=("$PCB_BOARD" -o "$PCB_OUT" --stable
+              --repo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+              --source-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/$PCB_BOARD")
+        if [ -n "$PCB_TITLE" ]; then args+=(--title "$PCB_TITLE"); fi
+        if [ -n "$PCB_LICENSE" ]; then args+=(--license "$PCB_LICENSE"); fi
+        node "$GITHUB_ACTION_PATH/bin/pcb-readme.js" "${args[@]}"
+        if [ -n "$(git status --porcelain -- "$PCB_OUT")" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "changed=false" >> "$GITHUB_OUTPUT"; fi
+    - if: inputs.commit == 'true' && steps.generate.outputs.changed == 'true'
+      shell: bash
+      env:
+        PCB_OUT: ${{ inputs.out }}
+        PCB_MESSAGE: ${{ inputs.commit-message }}
+      run: |
+        set -euo pipefail
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add -- "$PCB_OUT"
+        git commit -m "$PCB_MESSAGE"
+        git push

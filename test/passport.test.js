@@ -2,17 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { loadBoard, makeCard, CARD_PRESETS, makeReadme, makePassport, passportJson, makeHardwareMd, makeAgentsMd, NOT_IN_BOARD_FILE, AGENT_RULES } from '../src/index.js';
+import { loadBoard, licenseInFile, makeCard, CARD_PRESETS, makeReadme, makePassport, passportJson, makeHardwareMd, makeAgentsMd, NOT_IN_BOARD_FILE, AGENT_RULES } from '../src/index.js';
 
 const text = readFileSync(new URL('../examples/pico-ice/pico-ice.kicad_pcb', import.meta.url), 'utf8');
-const schema = JSON.parse(readFileSync(new URL('../schema/hardware-passport-0.1.json', import.meta.url), 'utf8'));
+const schema = JSON.parse(readFileSync(new URL('../schema/hardware-passport-0.2.json', import.meta.url), 'utf8'));
 const board = loadBoard(text, { filename: 'pico-ice.kicad_pcb' });
 const source = { kind: 'bundled', file: 'pico-ice.kicad_pcb', repository: 'https://github.com/tinyvision-ai-inc/pico-ice', license: { name: 'MIT', url: 'https://example.org/LICENSE' }, sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) };
 const p = makePassport(board, { source, now: '2026-12-01T00:00:00.000Z' });
 
 test('passport carries every top-level section the schema requires', () => {
   for (const key of schema.required) assert.ok(key in p, `missing ${key}`);
-  assert.equal(p.passport_version, '0.1');
+  assert.equal(p.passport_version, '0.2');
   assert.match(p.source.sha256, /^[0-9a-f]{64}$/);
   assert.deepEqual(JSON.parse(passportJson(p)), JSON.parse(JSON.stringify(p)));
 });
@@ -88,4 +88,37 @@ test('project cards match each platform size', () => {
     assert.ok(svg.includes('tinyvision-ai-inc/pico-ice · MIT'));
     assert.ok(!svg.includes('NaN') && !svg.includes('undefined') && !svg.includes('var(--'));
   }
+});
+
+// Licence written by the designer in the board file (roadmap: read the title block licence)
+const fx = (name) => loadBoard(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'), { filename: name });
+
+test('board text variables fill the title block, and only variables the file defines', () => {
+  const b = fx('licence-vars.kicad_pcb');
+  assert.equal(b.title, 'Variable Board');
+  assert.equal(b.rev, '7');
+  assert.equal(b.company, 'Copyright 2026 Example Lab');
+  assert.equal(b.date, '${DATE}', 'an undefined variable stays as written');
+  assert.deepEqual(b.comments.map((c) => [c.n, c.raw, c.text]), [[1, '${LICENSE}', 'Licensed under the CERN-OHL-P v2'], [2, 'Drawn by ${AUTHOR}', 'Drawn by ${AUTHOR}']]);
+});
+
+test('a licence written in the board file is reported with where it was read', () => {
+  assert.deepEqual(licenseInFile(fx('licence-vars.kicad_pcb')), { text: 'Licensed under the CERN-OHL-P v2', field: 'board text variable "LICENSE"' });
+  assert.deepEqual(licenseInFile(fx('licence-comment.kicad_pcb')), { text: 'CC-BY-SA 4.0', field: 'title block comment 3' });
+  assert.equal(licenseInFile(board), null, 'pico-ice writes no licence in its board file');
+  assert.equal(licenseInFile(fx('named-nets.kicad_pcb')), null);
+});
+
+test('the passport uses the in-file licence only when nobody declared one, and always reports it', () => {
+  const b = fx('licence-comment.kicad_pcb');
+  const local = makePassport(b, { source: { kind: 'local', file: 'x.kicad_pcb' } });
+  assert.deepEqual(local.source.license, { name: 'CC-BY-SA 4.0', url: null, stated_by: 'designer in the board file (title block comment 3)' });
+  assert.equal(local.source.license_note, null);
+  assert.deepEqual(local.source.license_in_file, { text: 'CC-BY-SA 4.0', field: 'title block comment 3' });
+  const declared = makePassport(b, { source: { kind: 'local', file: 'x.kicad_pcb', license: { name: 'MIT', statedBy: 'exporter' } } });
+  assert.equal(declared.source.license.name, 'MIT');
+  assert.equal(declared.source.license.stated_by, 'exporter');
+  assert.equal(declared.source.license_in_file.text, 'CC-BY-SA 4.0');
+  assert.equal(p.source.license_in_file, null);
+  assert.match(makeHardwareMd(local), /CC-BY-SA 4\.0 \(as stated by the designer in the board file \(title block comment 3\)\)/);
 });

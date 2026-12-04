@@ -10,6 +10,20 @@ Every value is extracted from the board file. No AI model is used, nothing is in
 
 [![15-second demo: open a board, flip it, read hardware.json and AGENTS.md](docs/media/demo.gif)](https://soaviz.github.io/pcb-readme/?sample=pico-ice)
 
+## Studio preview
+
+On the branch `feat/circuit-awakening-studio`, not on the live site yet. The landing board comes apart as you scroll, and a new Studio mode shows one board in ten ways: as a graph, as separated copper layers, as the exact lines of its `hardware.json`, as a difference between two revisions, as a density map, one via at a time. Pick a part in one scene and it stays picked in the next. Every shape and number still comes from the file, and each scene says what it cannot know. Details: [studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md).
+
+![The landing board separates into copper layers and parts as the page scrolls](docs/media/studio/hero-explode.gif)
+
+| | |
+| --- | --- |
+| ![Hardware Constellation: components and nets as a graph](docs/media/studio/s01-constellation.png) | ![Circuit Anatomy: copper layers pulled apart](docs/media/studio/s02-anatomy.png) |
+| ![Physical to Intelligence: a part and its lines in hardware.json](docs/media/studio/s03-intelligence.png) | ![Routing Awakening: track difference between two revisions](docs/media/studio/s04-routing.png) |
+| ![Circuit Universe: the assembled board with a part in focus](docs/media/studio/s07-universe.png) | ![Routing Density: track length per square](docs/media/studio/s08-density.png) |
+
+The earlier immersive layer (awakening, Component Focus, Net Pulse, layer stack, Exhibition) is part of the same branch: [interaction spec](docs/INTERACTION_SPEC.md).
+
 ## Why
 
 A software repository explains itself: there is a README, and an agent can read the code. A hardware repository holds a binary-looking design file that neither a visitor nor an AI agent can read without KiCad. So people see a photo, and agents guess.
@@ -33,17 +47,38 @@ Each item below is covered by the tests in `test/`.
 | GitHub loading | Paste a repository or file URL. A failed request shows the reason and a retry button |
 | Consent declaration | Two separate choices, public listing and AI training, written into the exported files only |
 | Command line | The same files from `npx` |
+| Immersive view | The board draws itself in on open. Select a part to focus on it, choose one of its nets to light everything the file connects to it, pull the copper layers apart. Connectivity as drawn, not a simulation |
+| Engineering view | The plain viewer, with no decorative motion |
+| Exhibition mode | A fullscreen presentation that states values read from the file. Sound is off until you turn it on |
+| Hardware identity card | One card, PNG or SVG, with the board facts and the SHA-256 of the file as a bar strip |
+| Studio, ten scenes | Hardware Constellation, Circuit Anatomy, Physical to Intelligence, Routing Awakening, Placement Evolution, Circuit DNA, Circuit Universe, Routing Density, Via Journey, AI Hardware Exhibition. One selection and one inspector across all of them. See [docs/STUDIO.md](docs/STUDIO.md) |
+| Revision comparison on the board | Track pieces added, removed and unchanged between two files, and parts that moved, with the matching rule stated |
+| Landing board that comes apart | Scroll, a slider or a button separates the sample board into layers and parts, and puts it back |
+
+| FAQ | Seventeen questions on the landing page, in English and Korean, searchable, readable without script |
+| Licence written in the board file | A `LICENSE` text variable or a title block comment is read and reported with where it was found |
+| Schematic files | Sheet names and the fields typed into symbols, including manufacturer part numbers with the field they came from. Board and schematic are compared by reference. [Passport 0.2](docs/PASSPORT_0.2.md) |
+| Eagle board files | XML `.brd` files from Eagle 6 and later, through the same viewer, passport and scenes. [What is and is not read](docs/EAGLE.md) |
+| KiCad 9 | A real KiCad 9 board was run through every view. [File versions checked](docs/KICAD_VERSIONS.md) |
+| Re-cut tracks and zone fills | The revision comparison tells copper that was only cut at other points from copper that is new or gone, and compares zone fills per layer |
+| Questions for agents | `pcb-readme query` and an MCP server answer lookups from the passport. [Agent query](docs/AGENT_QUERY.md) |
+| GitHub Action | Regenerates the passport files on every push, with no diff while the board is unchanged. [Action](docs/GITHUB_ACTION.md) |
+| Hardware Galaxy | `pcb-readme galaxy` relates several boards by the BOM lines, footprints and net names they share. Command and library only. [Galaxy](docs/GALAXY.md) |
+| Community gallery | A list that owners join by pull request. Empty today. [How to list a board](docs/GALLERY.md) |
+
+Rows from Immersive view to Landing board are on the branch `feat/circuit-awakening-studio`. Rows from FAQ down are on `feat/roadmap-build`. None of them is on the live site yet.
 
 ## Roadmap: not built
 
 None of this exists yet. It is listed so nobody assumes it does.
 
-- A collection service or a public gallery backend. Today a consent choice is only a line in the file you export. Nothing is sent anywhere.
-- Schematic reading: circuit function, pin names, manufacturer part numbers
-- Altium, Eagle and EasyEDA import
+- A collection service or a public gallery backend. Today a consent choice is only a line in the file you export. Nothing is sent anywhere. How consent to AI training could work is written up as a [proposal for review](docs/AI_TRAINING_CONSENT_PROPOSAL.md), and nothing in it is built.
+- Schematic wiring: circuit function, pin names and schematic nets. Sheets and symbol fields are read.
+- Altium and EasyEDA import
 - Design rule checks or any electrical analysis
-- A GitHub Action that regenerates the files on every push
 - AI-written descriptions. If they are ever added, they will be labelled and kept apart from extracted facts.
+- A web view for the galaxy of several boards. It is a command today.
+- Simulation of any kind. No scene shows current, voltage, heat or timing.
 
 ## Use it
 
@@ -91,7 +126,7 @@ renderSVG(board, { side: 'B', theme: 'layers' });
 
 ## The hardware passport
 
-`hardware.json` follows [`schema/hardware-passport-0.1.json`](schema/hardware-passport-0.1.json). The format is version 0.1 and may change.
+`hardware.json` follows [`schema/hardware-passport-0.1.json`](schema/hardware-passport-0.1.json) in the released version. The branch `feat/roadmap-build` writes format 0.2, which only adds fields: see the [migration note](docs/PASSPORT_0.2.md).
 
 ```json
 {
@@ -127,8 +162,8 @@ Your file never leaves your device. A board opened from a GitHub URL is fetched 
 
 This is version 0.2. It was built on 30 November and 1 December 2026 with heavy use of AI coding tools.
 
-- **KiCad only.** Board files in the formats written by KiCad 5, 6, 7 and 8 have been rendered and checked. Newer formats are untested.
-- **Board only.** The schematic is not read. The BOM comes from the footprints on the board.
+- **KiCad, and Eagle XML on the preview branch.** Board files written by KiCad 5 to 9 have been rendered and checked. KiCad 10 was tried on small test files only. Altium and EasyEDA files are not read.
+- **The board is the source.** The BOM comes from the footprints on the board. A schematic adds sheet names and typed fields, never wiring.
 - **A showcase render, not a fabrication preview.** Custom pad shapes are drawn as their bounding shape, zone fills are translucent, and text uses a system font. Do not use the picture to check clearances.
 - **Facts are computed from the file.** Track length is the sum of segment and arc centre-line lengths. The tests check the numbers against an independent count on the sample board.
 
@@ -136,15 +171,16 @@ Issues and pull requests are welcome. If a board renders wrong, please open an i
 
 ## Project documents
 
-[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Brand guide](docs/BRAND.md) · [Immersive design system](docs/IMMERSIVE_DESIGN_SYSTEM.md) · [Interaction spec](docs/INTERACTION_SPEC.md) · [Visualisation architecture](docs/VISUALIZATION_ARCHITECTURE.md) · [Studio](docs/STUDIO.md) · [QA report](docs/QA_REPORT.md) · [Release notes draft](docs/RELEASE_NOTES_DRAFT.md) · [Gallery licence review](docs/THIRD_PARTY_BOARDS.md)
 
 ## Development
 
 ```bash
 git clone https://github.com/soaviz/pcb-readme && cd pcb-readme
-npm test                 # 16 unit tests, no dependencies
+npm test                 # 75 unit tests, no dependencies
 npm start                # serves the web app on http://localhost:8080
-python3 test/e2e.py      # optional: 76 browser checks at four screen widths (needs Playwright)
+python3 test/e2e.py      # optional: 154 browser checks at four screen widths (needs Playwright)
+python3 test/e2e_studio.py           # 137 browser checks for the studio
 BROWSER=webkit python3 test/e2e.py   # the same checks on Playwright's WebKit build
 ```
 

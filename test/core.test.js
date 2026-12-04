@@ -66,3 +66,46 @@ test('compare reports the change between two revisions', () => {
   assert.equal(vias.b, 189);
   assert.equal(vias.delta, vias.b - vias.a);
 });
+
+// Command line: a rerun with --stable must not change anything while the board file is the same
+test('--stable keeps the recorded time for an unchanged board, and a changed board gets a new one', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtempSync, readFileSync: read, writeFileSync: write, copyFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'pcb-readme-'));
+  const cli = new URL('../bin/pcb-readme.js', import.meta.url).pathname;
+  const boardFile = join(dir, 'b.kicad_pcb');
+  copyFileSync(new URL('../examples/pico-ice/pico-ice.kicad_pcb', import.meta.url), boardFile);
+  const run = (...extra) => execFileSync(process.execPath, [cli, boardFile, '-o', join(dir, 'out'), ...extra], { encoding: 'utf8' });
+  run('--generated-at', '2026-01-02T03:04:05.000Z');
+  const first = read(join(dir, 'out', 'hardware.json'), 'utf8');
+  assert.equal(JSON.parse(first).generated.at, '2026-01-02T03:04:05.000Z');
+  run('--stable');
+  assert.equal(read(join(dir, 'out', 'hardware.json'), 'utf8'), first, 'unchanged board: byte-identical passport');
+  write(boardFile, read(boardFile, 'utf8') + '\n');
+  run('--stable');
+  assert.notEqual(JSON.parse(read(join(dir, 'out', 'hardware.json'), 'utf8')).generated.at, '2026-01-02T03:04:05.000Z', 'changed board: new time');
+  assert.throws(() => execFileSync(process.execPath, [cli, boardFile, '-o', join(dir, 'out'), '--generated-at', 'nope'], { stdio: 'pipe' }));
+});
+
+// Community gallery: the list that owners join by pull request
+test('gallery: the committed list is valid, and the validator refuses what a listing must not contain', async () => {
+  const { validateGallery } = await import('../scripts/validate-gallery.js');
+  const { readFileSync: read } = await import('node:fs');
+  assert.deepEqual(validateGallery(JSON.parse(read(new URL('../gallery/community.json', import.meta.url), 'utf8'))), []);
+  const good = { id: 'my-board', title: 'My Board', owner: 'Me', repository: 'https://github.com/me/my-board', board: 'https://github.com/me/my-board/blob/main/hw/b.kicad_pcb', license: { name: 'CERN-OHL-P v2', url: 'https://github.com/me/my-board/blob/main/LICENSE' }, consent: { public_listing: true, declared_by: 'me' }, added: '2026-12-01' };
+  const run = (b) => validateGallery({ format: 1, boards: [].concat(b) });
+  assert.deepEqual(run(good), []);
+  assert.deepEqual(run({ ...good, consent: { ...good.consent, ai_training: 'not_requested' } }), []);
+  assert.match(run({ ...good, consent: { ...good.consent, ai_training: 'granted' } })[0], /never grants AI training/);
+  assert.match(run({ ...good, consent: { public_listing: false, declared_by: 'me' } })[0], /public_listing must be true/);
+  assert.match(run({ ...good, consent: { public_listing: true } })[0], /declared_by/);
+  assert.match(run({ ...good, license: {} })[0], /license\.name is required/);
+  assert.match(run({ ...good, board: 'https://github.com/other/repo/blob/main/b.kicad_pcb' })[0], /must be in the listed repository/);
+  assert.match(run({ ...good, board: 'https://evil.example/b.kicad_pcb' })[0], /board must be a github\.com/);
+  assert.match(run({ ...good, license: { name: 'MIT', url: 'javascript:alert(1)' } })[0], /https link/);
+  assert.match(run({ ...good, extra: 1 })[0], /unknown field/);
+  assert.match(run([good, good])[0], /id is used twice/);
+  assert.match(validateGallery({ boards: [] })[0], /format/);
+});

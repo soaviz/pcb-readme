@@ -1,7 +1,7 @@
 name: test
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
   pull_request:
 jobs:
   unit:
@@ -11,6 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
+      - run: node scripts/validate-gallery.js
   browser:
     runs-on: ubuntu-latest
     strategy:
@@ -26,3 +27,28 @@ jobs:
       - run: sleep 2 && python3 test/e2e.py http://localhost:8080/
         env:
           BROWSER: ${{ matrix.engine }}
+      - run: python3 test/e2e_studio.py http://localhost:8080/
+        env:
+          BROWSER: ${{ matrix.engine }}
+  action:
+    # Runs the published action from this checkout, twice. The second run must change nothing.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: first
+        uses: ./
+        with:
+          board: examples/pico-ice/pico-ice.kicad_pcb
+          out: tmp-hardware
+      - run: |
+          set -euo pipefail
+          test "${{ steps.first.outputs.changed }}" = "true"
+          for f in hardware.json HARDWARE.md AGENTS.md BOARD.md bom.csv board.svg card.svg; do test -s "tmp-hardware/$f"; done
+          node -e "const p=require('./tmp-hardware/hardware.json'); if(p.components.count!==97||p.source.repository!==process.env.GITHUB_SERVER_URL+'/'+process.env.GITHUB_REPOSITORY) process.exit(1)"
+          cp -r tmp-hardware first-run
+      - run: sleep 2
+      - uses: ./
+        with:
+          board: examples/pico-ice/pico-ice.kicad_pcb
+          out: tmp-hardware
+      - run: diff -r tmp-hardware first-run
